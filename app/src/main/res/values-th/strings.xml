@@ -64,7 +64,7 @@
     <string name="app_desc">เครื่องเล่นเพลงมือถือ Android โอเพ่นซอร์ส</string>
     <string name="disconnect_wallet">ตัดการเชื่อมต่อกระเป๋า</string>
     <string name="share_with_friends">แชร์กับเพื่อน</string>
-    <string name="share_content">"พบเครื่องเล่นเพลงมือถือที่ดีมาก: https://www.pgyer.com/doramusic"</string>
+    <string name="share_content">"พบเครื่องเล่นเพลงมือถือที่ดีมาก: http://www.dorachat.com/doramusic-cn.apk"</string>
     <string name="select_sharing_method">เลือกวิธีการแชร์</string>
     <string name="music_scan_successfully">ตรวจพบ %1$d เพลง</string>
     <string name="no_songs_scanned">ไม่พบเพลงที่สแกน</string>

@@ -64,7 +64,7 @@
     <string name="app_desc">Open-Source-Musikplayer für Android.</string>
     <string name="disconnect_wallet">Wallet trennen</string>
     <string name="share_with_friends">Mit Freunden teilen</string>
-    <string name="share_content">"Ich habe einen tollen mobilen Musikplayer gefunden: https://www.pgyer.com/doramusic"</string>
+    <string name="share_content">"Ich habe einen tollen mobilen Musikplayer gefunden: http://www.dorachat.com/doramusic-cn.apk"</string>
     <string name="select_sharing_method">Teilmethode auswählen</string>
     <string name="music_scan_successfully">%1$d Lieder gefunden</string>
     <string name="no_songs_scanned">Keine Lieder beim Scannen gefunden</string>

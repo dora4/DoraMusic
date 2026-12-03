@@ -64,7 +64,7 @@
     <string name="app_desc">Reprodutor de música móvel Android de código aberto.</string>
     <string name="disconnect_wallet">Desconectar carteira</string>
     <string name="share_with_friends">Compartilhar com amigos</string>
-    <string name="share_content">"Encontrei um ótimo reprodutor de música: https://www.pgyer.com/doramusic"</string>
+    <string name="share_content">"Encontrei um ótimo reprodutor de música: http://www.dorachat.com/doramusic-cn.apk"</string>
     <string name="select_sharing_method">Escolher forma de compartilhamento</string>
     <string name="music_scan_successfully">Encontradas %1$d músicas</string>
     <string name="no_songs_scanned">Nenhuma música encontrada após o escaneamento</string>

@@ -64,7 +64,7 @@
     <string name="app_desc">Pemutar musik sumber terbuka Android.</string>
     <string name="disconnect_wallet">Putuskan Dompet</string>
     <string name="share_with_friends">Bagikan ke Teman</string>
-    <string name="share_content">&quot;Saya menemukan pemutar musik mobile yang bagus: https://www.pgyer.com/doramusic&quot;</string>
+    <string name="share_content">&quot;Saya menemukan pemutar musik mobile yang bagus: http://www.dorachat.com/doramusic-cn.apk&quot;</string>
     <string name="select_sharing_method">Pilih cara berbagi</string>
     <string name="music_scan_successfully">%1$d lagu ditemukan</string>
     <string name="no_songs_scanned">Tidak ada lagu ditemukan saat pemindaian</string>

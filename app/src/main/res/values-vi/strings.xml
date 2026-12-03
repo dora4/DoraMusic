@@ -64,7 +64,7 @@
     <string name="app_desc">Trình phát nhạc di động Android mã nguồn mở.</string>
     <string name="disconnect_wallet">Ngắt kết nối ví</string>
     <string name="share_with_friends">Chia sẻ với bạn bè</string>
-    <string name="share_content">"Tôi tìm thấy trình phát nhạc di động tuyệt vời: https://www.pgyer.com/doramusic"</string>
+    <string name="share_content">"Tôi tìm thấy trình phát nhạc di động tuyệt vời: http://www.dorachat.com/doramusic-cn.apk"</string>
     <string name="select_sharing_method">Chọn cách chia sẻ</string>
     <string name="music_scan_successfully">Đã phát hiện %1$d bài hát</string>
     <string name="no_songs_scanned">Không tìm thấy bài hát sau khi quét</string>
