@@ -659,15 +659,14 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     }
 
     /**
-     * 加载转盘封面，等View布局完成再设置，自动缩放到控件大小，防止偶发放大。
+     * 加载转盘封面，自动缩放并裁切为圆形图片。
      */
     fun loadRotateCover(bitmap: Bitmap) {
         rotateCoverView.post {
             val viewW = rotateCoverView.width
             val viewH = rotateCoverView.height
             val targetSize = minOf(viewW, viewH)
-            if (targetSize <= 0) {
-                // 还没拿到尺寸，放弃本次，等待下一次layout
+            if (targetSize <= 0 || bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) {
                 return@post
             }
             val srcW = bitmap.width.toFloat()
@@ -677,17 +676,39 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             } else {
                 targetSize / srcW
             }
-            val matrix = android.graphics.Matrix().apply {
-                postScale(scale, scale)
+            var scaledW = (srcW * scale).toInt()
+            var scaledH = (srcH * scale).toInt()
+            // 兜底：保证缩放后至少不小于 targetSize，避免裁剪越界
+            if (scaledW < targetSize) scaledW = targetSize
+            if (scaledH < targetSize) scaledH = targetSize
+            val scaledBmp = Bitmap.createScaledBitmap(bitmap, scaledW, scaledH, true)
+            // 计算裁剪起点，保证 >= 0，且裁剪范围不超出原图
+            val cropX = ((scaledW - targetSize) / 2).coerceAtLeast(0)
+            val cropY = ((scaledH - targetSize) / 2).coerceAtLeast(0)
+            // 再次限制，防止浮点+取整导致越界
+            val actualCropW = targetSize.coerceAtMost(scaledW - cropX)
+            val actualCropH = targetSize.coerceAtMost(scaledH - cropY)
+            val squareBmp = try {
+                Bitmap.createBitmap(scaledBmp, cropX, cropY, actualCropW, actualCropH)
+            } catch (e: IllegalArgumentException) {
+                scaledBmp.recycle()
+                return@post
             }
-            val scaledBmp = Bitmap.createBitmap(
-                bitmap,
-                0, 0,
-                bitmap.width, bitmap.height,
-                matrix,
-                true
-            )
-            rotateCoverView.setImageBitmap(scaledBmp)
+            val circleBitmap = createBitmap(squareBmp.width, squareBmp.height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(circleBitmap)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            paint.isAntiAlias = true
+            val radius = squareBmp.width / 2f
+            canvas.drawCircle(radius, radius, radius, paint)
+            paint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN)
+            canvas.drawBitmap(squareBmp, 0f, 0f, paint)
+            if (!squareBmp.isRecycled && squareBmp != bitmap) {
+                squareBmp.recycle()
+            }
+            if (!scaledBmp.isRecycled && scaledBmp != bitmap) {
+                scaledBmp.recycle()
+            }
+            rotateCoverView.setImageBitmap(circleBitmap)
         }
     }
 
@@ -747,7 +768,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         // ---- 封面回默认图 ----
         defaultArtwork = BitmapFactory.decodeResource(
             context.resources,
-            R.drawable.bottom_bar_cover_bg
+            R.drawable.cover_rotating_bg
         )
         loadRotateCover(defaultArtwork)
 
