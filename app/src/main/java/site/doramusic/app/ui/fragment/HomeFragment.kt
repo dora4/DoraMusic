@@ -188,6 +188,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         })
     }
 
+    override fun onResume() {
+        super.onResume()
+        // 后台恢复立即刷新听歌统计
+        if (!isRefreshingStat) {
+            loadStatData(mBinding)
+        }
+    }
+
     override fun initData(savedInstanceState: Bundle?, binding: FragmentHomeBinding) {
         musicDao = DaoFactory.getDao(Music::class.java)
         artistDao = DaoFactory.getDao(Artist::class.java)
