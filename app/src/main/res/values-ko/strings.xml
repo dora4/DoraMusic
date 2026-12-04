@@ -6,7 +6,7 @@
     <string name="protocol_title">ユーザー同意書およびプライバシーポリシー</string>
     <string name="protocol_content_part_one">Dora Musicをご利用いただきありがとうございます。Dora Musicの製品とサービスを安心してご利用いただくため、同意をクリックする前に、本同意書の条項をよく読み、十分に理解してください。これにより、ご自身の権利を適切に行使し、個人情報を保護することができます。</string>
     <string name="protocol_content_part_two">【ご注意】以下の同意書またはそのいずれかの条項に同意しない場合は、不同意をクリックし、Doraの製品とサービスの利用を停止できます。同意をクリックすることで、「Dora Musicユーザーライセンス同意書」および「プライバシーポリシー」を読み、同意したものとみなされます。</string>
-    <string name="user_agreement">Dora Musicユーザーライセンス同意書</string>
+    <string name="user_agreement">ユーザーライセンス同意書</string>
     <string name="privacy_policy">プライバシーポリシー</string>
     <string name="user_agreement_title">ユーザー同意書</string>
     <string name="privacy_policy_title">プライバシーポリシー</string>
