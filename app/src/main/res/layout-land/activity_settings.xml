@@ -507,6 +507,32 @@
 
                 </RelativeLayout>
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1px"
+                    android:background="@color/colorPanelBg" />
+
+                <RelativeLayout
+                    android:id="@+id/rl_settings_help_center"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/selector_item_common"
+                    android:onClick="@{v}"
+                    android:paddingStart="7dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="10dp"
+                        android:text="@string/help_center"
+                        android:textColor="@color/colorTextPrimary"
+                        android:textSize="@dimen/setting_normal_text_size" />
+                </RelativeLayout>
+
                 <RelativeLayout
                     android:id="@+id/rl_settings_logout"
                     android:layout_width="match_parent"

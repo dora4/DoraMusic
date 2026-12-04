@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">プライバシーポリシー</string>
     <string name="protocol_agree">同意する</string>
     <string name="protocol_disagree">同意しない</string>
+    <string name="help_center">ヘルプセンター</string>
     <string name="my_music">マイソング</string>
     <string name="artist">アーティスト</string>
     <string name="album">アルバム</string>
@@ -238,6 +239,12 @@ Dora Musicチーム</string>
     <string name="remove">削除する</string>
     <string name="removed">削除済み</string>
     <string name="remove_failed">削除に失敗しました</string>
+    <string name="faq1_q">ローカル曲がうまくスキャンされない場合はどうすればいいですか？</string>
+    <string name="faq1_a">まずアプリにファイルアクセス権限が付与されているか確認してください。音楽ファイルを別のフォルダへ移動し、システムのメディアライブラリ更新を促すこともできます。</string>
+    <string name="faq2_q">Android のストレージ権限を開いて、すべてのフォルダを読み取れるようにするには？</string>
+    <string name="faq2_a">システム設定またはアプリから権限を探し、ファイルアクセス権限をオンにしてください。</string>
+    <string name="faq3_q">国際版と中国版を上書きインストールできますか？</string>
+    <string name="faq3_a">バージョンを下げない限り上書き可能で、データは失われません。</string>
     <plurals name="my_bet_format">
         <item quantity="one">私の予想：%1$s %2$dポイント</item>
         <item quantity="other">私の予想：%1$s %2$dポイント</item>

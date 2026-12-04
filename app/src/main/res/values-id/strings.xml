@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">Kebijakan Privasi</string>
     <string name="protocol_agree">Setuju</string>
     <string name="protocol_disagree">Tidak Setuju</string>
+    <string name="help_center">Pusat Bantuan</string>
     <string name="my_music">Musik Saya</string>
     <string name="artist">Artis</string>
     <string name="album">Album</string>
@@ -231,6 +232,12 @@
     <string name="remove">Hapus</string>
     <string name="removed">Dihapus</string>
     <string name="remove_failed">Gagal Menghapus</string>
+    <string name="faq1_q">Mengapa banyak lagu lokal tidak ter-scan?</string>
+    <string name="faq1_a">Periksa terlebih dahulu apakah aplikasi sudah diberi izin akses file. Anda juga bisa memindahkan file musik ke folder lain agar pustaka media sistem diperbarui.</string>
+    <string name="faq2_q">Bagaimana cara mengaktifkan izin penyimpanan Android untuk membaca semua folder?</string>
+    <string name="faq2_a">Buka Pengaturan Sistem atau Aplikasi, cari izin dan nyalakan izin akses file.</string>
+    <string name="faq3_q">Apakah versi internasional dan versi China bisa diinstal satu sama lain?</string>
+    <string name="faq3_a">Bisa, selama tidak menurunkan versi. Data Anda tidak akan hilang.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Taruhan saya: %1$s %2$d poin</item>
         <item quantity="other">Taruhan saya: %1$s %2$d poin</item>

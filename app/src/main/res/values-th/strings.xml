@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">นโยบายความเป็นส่วนตัว</string>
     <string name="protocol_agree">ยินยอม</string>
     <string name="protocol_disagree">ไม่ยินยอม</string>
+    <string name="help_center">ศูนย์ช่วยเหลือ</string>
     <string name="my_music">เพลงของฉัน</string>
     <string name="artist">ศิลปิน</string>
     <string name="album">อัลบั้ม</string>
@@ -231,6 +232,12 @@
     <string name="remove">ลบ</string>
     <string name="removed">ลบแล้ว</string>
     <string name="remove_failed">ลบไม่สำเร็จ</string>
+    <string name="faq1_q">เหตุใดเพลงในเครื่องจึงสแกนไม่ครบหลายเพลง</string>
+    <string name="faq1_a">ตรวจสอบก่อนว่าแอปได้รับสิทธิ์เข้าถึงไฟล์หรือไม่ นอกจากนี้ยังสามารถย้ายไฟล์เพลงไปยังโฟลเดอร์อื่น เพื่อกระตุ้นให้ระบบรีเฟรชไลบรารีสื่อ</string>
+    <string name="faq2_q">จะเปิดสิทธิ์การจัดเก็บของ Android อย่างไร ให้อ่านโฟลเดอร์ทั้งหมดได้</string>
+    <string name="faq2_a">ไปที่ การตั้งค่าระบบ หรือ แอปพลิเคชัน ค้นหาสิทธิ์ แล้วเปิดสวิตช์อนุญาตเข้าถึงไฟล์</string>
+    <string name="faq3_q">เวอร์ชันสากลกับเวอร์ชันจีน สามารถติดตั้งทับกันได้ไหม</string>
+    <string name="faq3_a">ได้ ตราบใดที่ไม่ลดเวอร์ชัน ข้อมูลจะไม่สูญหาย</string>
     <plurals name="my_bet_format">
         <item quantity="one">การคาดการณ์ของฉัน: %1$s %2$d คะแนน</item>
         <item quantity="other">การคาดการณ์ของฉัน: %1$s %2$d คะแนน</item>

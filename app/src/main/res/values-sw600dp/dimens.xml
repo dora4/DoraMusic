@@ -107,4 +107,6 @@
     <dimen name="music_info_copy_text_size">18sp</dimen>
     <dimen name="music_info_duration_text_size">16sp</dimen>
     <dimen name="music_info_path_text_size">16sp</dimen>
+    <dimen name="faq_title_text_size">20sp</dimen>
+    <dimen name="faq_content_text_size">18sp</dimen>
 </resources>

@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">Política de Privacidad</string>
     <string name="protocol_agree">Aceptar</string>
     <string name="protocol_disagree">Rechazar</string>
+    <string name="help_center">Centro de ayuda</string>
     <string name="my_music">Mi Música</string>
     <string name="artist">Artista</string>
     <string name="album">Álbum</string>
@@ -231,6 +232,12 @@
     <string name="remove">Quitar</string>
     <string name="removed">Quitado</string>
     <string name="remove_failed">Error al Quitar</string>
+    <string name="faq1_q">¿Por qué no se detectan muchas canciones locales?</string>
+    <string name="faq1_a">Primero verifica que la aplicación tenga permiso para acceder a los archivos. También puedes mover los archivos de música a otra carpeta para actualizar la biblioteca multimedia del sistema.</string>
+    <string name="faq2_q">¿Cómo activar el permiso de almacenamiento en Android para leer todas las carpetas?</string>
+    <string name="faq2_a">Ve a Ajustes del sistema o Aplicaciones, busca los permisos y activa el permiso de acceso a archivos.</string>
+    <string name="faq3_q">¿Se pueden instalar la versión internacional y la versión china una sobre la otra?</string>
+    <string name="faq3_a">Sí, siempre que no bajes la versión. Tus datos no se perderán.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Mi apuesta: %1$s %2$d punto</item>
         <item quantity="other">Mi apuesta: %1$s %2$d puntos</item>

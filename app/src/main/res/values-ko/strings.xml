@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">プライバシーポリシー</string>
     <string name="protocol_agree">同意する</string>
     <string name="protocol_disagree">同意しない</string>
+    <string name="help_center">도움말</string>
     <string name="my_music">マイソング</string>
     <string name="artist">アーティスト</string>
     <string name="album">アルバム</string>
@@ -238,6 +239,12 @@ Dora Musicチーム</string>
     <string name="remove">제거하다</string>
     <string name="removed">제거됨</string>
     <string name="remove_failed">제거 실패</string>
+    <string name="faq1_q">로컬 음악이 많이 스캔되지 않아요. 어떻게 해야 하나요?</string>
+    <string name="faq1_a">먼저 앱에 파일 접근 권한이 부여되었는지 확인하세요. 음악 파일을 다른 폴더로 옮겨 시스템 미디어 라이브러리가 갱신되도록 할 수도 있습니다.</string>
+    <string name="faq2_q">Android 저장소 권한을 어떻게 열어야 모든 폴더를 읽을 수 있나요?</string>
+    <string name="faq2_a">시스템 설정 또는 앱에서 권한을 찾아 파일 접근 권한 스위치를 켜세요.</string>
+    <string name="faq3_q">국제판과 중국판을 덮어 설치할 수 있나요?</string>
+    <string name="faq3_a">버전을 낮추지 않는 한 덮어 설치 가능하며 데이터는 유지됩니다.</string>
     <plurals name="my_bet_format">
         <item quantity="one">私の予想：%1$s %2$dポイント</item>
         <item quantity="other">私の予想：%1$s %2$dポイント</item>

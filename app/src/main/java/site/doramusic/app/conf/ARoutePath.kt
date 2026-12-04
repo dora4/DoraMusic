@@ -11,6 +11,8 @@ interface ARoutePath {
         const val ACTIVITY_SPLASH = "$GROUP_APP/SplashActivity"
         const val ACTIVITY_COLOR_PICKER = "$GROUP_APP/ColorPickerActivity"
         const val ACTIVITY_PROTOCOL = "$GROUP_APP/ProtocolActivity"
+
+        const val ACTIVITY_HELP_CENTER = "$GROUP_APP/HelpCenterActivity"
         const val ACTIVITY_BROWSER = "$GROUP_APP/BrowserActivity"
         const val ACTIVITY_DONATION = "$GROUP_APP/DonationActivity"
         const val ACTIVITY_CHAT_ROOM = "$GROUP_APP/ChatRoomActivity"

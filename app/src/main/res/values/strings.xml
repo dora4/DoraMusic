@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">Privacy Policy</string>
     <string name="protocol_agree">Agree</string>
     <string name="protocol_disagree">Disagree</string>
+    <string name="help_center">Help Center</string>
     <string name="my_music">My Songs</string>
     <string name="artist">Artist</string>
     <string name="album">Album</string>
@@ -242,6 +243,12 @@ The [Dora Music] Team</string>
     <string name="remove">Remove</string>
     <string name="removed">Removed</string>
     <string name="remove_failed">Remove Failed</string>
+    <string name="faq1_q">Why can\'t many local songs be scanned?</string>
+    <string name="faq1_a">First check whether the app has been granted file access permission. You can also move music files to another folder to trigger the system media library refresh.</string>
+    <string name="faq2_q">How to enable Android storage permission to read all folders</string>
+    <string name="faq2_a">Go to System Settings or Apps, find permissions, and turn on the file access permission toggle.</string>
+    <string name="faq3_q">Can the international version and China version be installed over each other?</string>
+    <string name="faq3_a">Yes, as long as you do not downgrade the version. Your data will not be lost.</string>
     <plurals name="my_bet_format">
         <item quantity="one">My choice: %1$s %2$d point</item>
         <item quantity="other">My choice: %1$s %2$d points</item>

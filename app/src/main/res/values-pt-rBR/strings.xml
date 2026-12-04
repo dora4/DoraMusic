@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">Política de Privacidade</string>
     <string name="protocol_agree">Concordo</string>
     <string name="protocol_disagree">Discordo</string>
+    <string name="help_center">Central de Ajuda</string>
     <string name="my_music">Minha Música</string>
     <string name="artist">Artista</string>
     <string name="album">Álbum</string>
@@ -231,6 +232,12 @@
     <string name="remove">Remover</string>
     <string name="removed">Removido</string>
     <string name="remove_failed">Falha ao Remover</string>
+    <string name="faq1_q">Por que muitas músicas locais não são escaneadas?</string>
+    <string name="faq1_a">Primeiro verifique se o aplicativo tem permissão de acesso a arquivos. Você também pode mover os arquivos de música para outra pasta para atualizar a biblioteca de mídia do sistema.</string>
+    <string name="faq2_q">Como habilitar a permissão de armazenamento no Android para ler todas as pastas?</string>
+    <string name="faq2_a">Acesse Configurações do sistema ou Aplicativos, encontre permissões e ative o acesso a arquivos.</string>
+    <string name="faq3_q">A versão internacional e a versão chinesa podem ser instaladas uma sobre a outra?</string>
+    <string name="faq3_a">Sim, desde que não faça downgrade da versão. Seus dados não serão perdidos.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Minha aposta: %1$s %2$d ponto</item>
         <item quantity="other">Minha aposta: %1$s %2$d pontos</item>
