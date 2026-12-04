@@ -6,7 +6,7 @@
     <string name="protocol_title">Nutzervereinbarung und Datenschutzrichtlinie</string>
     <string name="protocol_content_part_one">Vielen Dank für die Nutzung von Dora Music! Bevor Sie auf „Zustimmen“ klicken, lesen Sie bitte die Bedingungen der Vereinbarung sorgfältig durch, damit Sie Ihre Rechte wahrnehmen und Ihre personenbezogenen Daten schützen können.</string>
     <string name="protocol_content_part_two">[Hinweis] Wenn Sie mit der Vereinbarung oder einzelnen Klauseln nicht einverstanden sind, können Sie auf „Nicht zustimmen“ klicken und die Produkte und Dienste von Dora nicht weiter nutzen. Mit dem Klick auf „Zustimmen“ bestätigen Sie, dass Sie die „Lizenz-Nutzervereinbarung von Dora Music“ und die „Datenschutzrichtlinie“ gelesen und akzeptiert haben.</string>
-    <string name="user_agreement">Lizenz-Nutzervereinbarung von Dora Music</string>
+    <string name="user_agreement">Lizenz-Nutzervereinbarung</string>
     <string name="privacy_policy">Datenschutzrichtlinie</string>
     <string name="user_agreement_title">Nutzervereinbarung</string>
     <string name="privacy_policy_title">Datenschutzrichtlinie</string>

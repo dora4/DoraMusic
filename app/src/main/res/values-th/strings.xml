@@ -6,7 +6,7 @@
     <string name="protocol_title">ข้อตกลงผู้ใช้และนโยบายความเป็นส่วนตัว</string>
     <string name="protocol_content_part_one">ขอบคุณที่ใช้ Dora Music! ก่อนกดยินยอม โปรดอ่านและทำความเข้าใจข้อกำหนดในข้อตกลงอย่างละเอียด เพื่อให้คุณสามารถใช้สิทธิส่วนบุคคลและปกป้องข้อมูลส่วนตัวได้</string>
     <string name="protocol_content_part_two">[คำเตือน] หากคุณไม่ยินยอมต่อข้อตกลงหรือข้อใดข้อหนึ่ง คุณสามารถกดไม่ยินยอมและหยุดใช้ผลิตภัณฑ์และบริการของ Dora ได้ เมื่อกดยินยอม แสดงว่าคุณได้อ่านและยินยอมต่อ "ข้อตกลงใบอนุญาตผู้ใช้ Dora Music" และ "นโยบายความเป็นส่วนตัว"</string>
-    <string name="user_agreement">ข้อตกลงใบอนุญาตผู้ใช้ Dora Music</string>
+    <string name="user_agreement">ข้อตกลงใบอนุญาตผู้ใช้</string>
     <string name="privacy_policy">นโยบายความเป็นส่วนตัว</string>
     <string name="user_agreement_title">ข้อตกลงผู้ใช้</string>
     <string name="privacy_policy_title">นโยบายความเป็นส่วนตัว</string>
