@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">Dasar Privasi</string>
     <string name="protocol_agree">Setuju</string>
     <string name="protocol_disagree">Tidak Setuju</string>
+    <string name="help_center">Pusat Bantuan</string>
     <string name="my_music">Lagu Saya</string>
     <string name="artist">Artis</string>
     <string name="album">Album</string>
@@ -231,6 +232,12 @@
     <string name="remove">Buang</string>
     <string name="removed">Dibuang</string>
     <string name="remove_failed">Gagal Membuang</string>
+    <string name="faq1_q">Mengapa banyak lagu tempatan tidak dapat diimbas?</string>
+    <string name="faq1_a">Semak dahulu sama ada aplikasi telah diberi kebenaran mengakses fail. Anda juga boleh mengalihkan fail muzik ke folder lain untuk menyegarkan pustaka media sistem.</string>
+    <string name="faq2_q">Bagaimana untuk membuka kebenaran storan Android supaya boleh membaca semua folder?</string>
+    <string name="faq2_a">Pergi ke Tetapan Sistem atau Aplikasi, cari kebenaran dan aktifkan kebenaran akses fail.</string>
+    <string name="faq3_q">Bolehkah versi antarabangsa dan versi China dipasang ganti antara satu sama lain?</string>
+    <string name="faq3_a">Boleh, selagi tidak menurunkan versi. Data anda tidak akan hilang.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Pilihan saya: %1$s %2$d mata</item>
         <item quantity="other">Pilihan saya: %1$s %2$d mata</item>

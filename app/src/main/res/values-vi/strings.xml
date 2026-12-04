@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">Chính sách bảo mật</string>
     <string name="protocol_agree">Đồng ý</string>
     <string name="protocol_disagree">Không đồng ý</string>
+    <string name="help_center">Trung tâm trợ giúp</string>
     <string name="my_music">Nhạc của tôi</string>
     <string name="artist">Nghệ sĩ</string>
     <string name="album">Album</string>
@@ -231,6 +232,12 @@
     <string name="remove">Xóa</string>
     <string name="removed">Đã Xóa</string>
     <string name="remove_failed">Xóa Thất Bại</string>
+    <string name="faq1_q">Tại sao nhiều bài hát cục bộ không được quét?</string>
+    <string name="faq1_a">Trước hết hãy kiểm tra xem ứng dụng đã được cấp quyền truy cập tệp hay chưa. Bạn cũng có thể di chuyển tệp nhạc sang thư mục khác để làm mới thư viện media của hệ thống.</string>
+    <string name="faq2_q">Làm sao mở quyền lưu trữ Android để đọc tất cả thư mục?</string>
+    <string name="faq2_a">Vào Cài đặt hệ thống hoặc Ứng dụng, tìm quyền và bật quyền truy cập tệp.</string>
+    <string name="faq3_q">Phiên bản quốc tế và phiên bản Trung Quốc có thể cài đặt đè lên nhau không?</string>
+    <string name="faq3_a">Có, miễn là không hạ phiên bản, dữ liệu của bạn sẽ không bị mất.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Lựa chọn của tôi: %1$s %2$d điểm</item>
         <item quantity="other">Lựa chọn của tôi: %1$s %2$d điểm</item>

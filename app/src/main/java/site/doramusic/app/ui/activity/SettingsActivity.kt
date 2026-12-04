@@ -387,6 +387,12 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                     withString(EXTRA_TITLE, getString(R.string.privacy_policy_title))
                 }
             }
+            R.id.rl_settings_help_center -> {
+                TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_DOCUMENT,
+                    mapOf("type" to "help center")
+                )
+                open(ARoutePath.ACTIVITY_HELP_CENTER)
+            }
         }
     }
 }

@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">隱私權政策</string>
     <string name="protocol_agree">同意</string>
     <string name="protocol_disagree">不同意</string>
+    <string name="help_center">幫助中心</string>
     <string name="my_music">我的歌曲</string>
     <string name="artist">歌手</string>
     <string name="album">專輯</string>
@@ -231,6 +232,12 @@
     <string name="remove">移除</string>
     <string name="removed">已移除</string>
     <string name="remove_failed">移除失敗</string>
+    <string name="faq1_q">本機歌曲掃描不全，很多歌掃不出來怎麼辦？</string>
+    <string name="faq1_a">先檢查是否授予了應用讀取檔案的權限，其次嘗試移動音樂檔案到其他目錄，觸發系統的媒體庫重新整理。</string>
+    <string name="faq2_q">安卓儲存權限怎麼開，才能讀取全部資料夾</string>
+    <string name="faq2_a">可以在「系統設定」或「應用程式」中找到權限，然後開啟允許讀取檔案權限的開關。</string>
+    <string name="faq3_q">國際版與國行版可以互相覆蓋安裝嗎？</string>
+    <string name="faq3_a">只要版本號沒有降版，就可以覆蓋安裝，資料不會遺失。</string>
     <plurals name="my_bet_format">
         <item quantity="other">我的投注：%1$s %2$d積分</item>
     </plurals>

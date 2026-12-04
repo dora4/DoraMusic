@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">Datenschutzrichtlinie</string>
     <string name="protocol_agree">Zustimmen</string>
     <string name="protocol_disagree">Nicht zustimmen</string>
+    <string name="help_center">Hilfe-Center</string>
     <string name="my_music">Meine Musik</string>
     <string name="artist">Künstler</string>
     <string name="album">Album</string>
@@ -231,6 +232,12 @@
     <string name="remove">Entfernen</string>
     <string name="removed">Entfernt</string>
     <string name="remove_failed">Entfernen Fehlgeschlagen</string>
+    <string name="faq1_q">Warum werden viele lokale Songs nicht erkannt?</string>
+    <string name="faq1_a">Prüfe zuerst, ob die App die Dateiberechtigung erhalten hat. Du kannst auch Musikdateien in einen anderen Ordner verschieben, um die Medienbibliothek des Systems zu aktualisieren.</string>
+    <string name="faq2_q">Wie aktiviere ich die Android-Speicherberechtigung, um alle Ordner lesen zu können?</string>
+    <string name="faq2_a">Gehe zu Systemeinstellungen oder Apps, suche die Berechtigungen und schalte die Dateizugriffsberechtigung ein.</string>
+    <string name="faq3_q">Können die internationale und die chinesische Version übereinander installiert werden?</string>
+    <string name="faq3_a">Ja, solange du keine ältere Version installierst. Deine Daten bleiben erhalten.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Meine Wette: %1$s %2$d Punkt</item>
         <item quantity="other">Meine Wette: %1$s %2$d Punkte</item>

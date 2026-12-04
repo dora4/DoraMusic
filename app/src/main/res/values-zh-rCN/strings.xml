@@ -14,6 +14,7 @@
     <string name="privacy_policy_title">隐私政策</string>
     <string name="protocol_agree">同意</string>
     <string name="protocol_disagree">不同意</string>
+    <string name="help_center">帮助中心</string>
     <string name="my_music">我的歌曲</string>
     <string name="artist">歌手</string>
     <string name="album">专辑</string>
@@ -235,6 +236,12 @@
     <string name="remove">移除</string>
     <string name="removed">已移除</string>
     <string name="remove_failed">移除失败</string>
+    <string name="faq1_q">本地歌曲扫描不全，很多歌扫不出来怎么办？</string>
+    <string name="faq1_a">先检查是否授予了应用读取文件的权限，其次尝试移动音乐文件到其它目录，触发系统的媒体库刷新。</string>
+    <string name="faq2_q">安卓存储权限怎么开，才能读取全部文件夹</string>
+    <string name="faq2_a">可以在「系统设置」或「应用程序」中找到权限，然后打开允许读取文件权限的开关。</string>
+    <string name="faq3_q">国际版和国行版可以相互覆盖安装吗？</string>
+    <string name="faq3_a">只要版本号不降级，是可以覆盖安装的，且数据是不会丢失的。</string>
     <plurals name="my_bet_format">
         <item quantity="other">我的投注：%1$s %2$d积分</item>
     </plurals>

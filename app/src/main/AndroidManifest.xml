@@ -122,6 +122,11 @@
                 android:exported="false"
                 android:label="用户协议和隐私政策"
                 android:launchMode="singleTop" />
+        <activity
+            android:name=".ui.activity.HelpCenterActivity"
+            android:exported="false"
+            android:label="帮助中心"
+            android:launchMode="singleTop" />
 
         <activity
             android:name=".ui.activity.PlayVideoActivity"

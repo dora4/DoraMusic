@@ -12,6 +12,7 @@
     <string name="privacy_policy_title">Политика конфиденциальности</string>
     <string name="protocol_agree">Принять</string>
     <string name="protocol_disagree">Не принимать</string>
+    <string name="help_center">Центр помощи</string>
     <string name="my_music">Моя музыка</string>
     <string name="artist">Исполнитель</string>
     <string name="album">Альбом</string>
@@ -231,6 +232,12 @@
     <string name="remove">Удалить</string>
     <string name="removed">Удалено</string>
     <string name="remove_failed">Не Удалось Удалить</string>
+    <string name="faq1_q">Почему многие локальные песни не сканируются?</string>
+    <string name="faq1_a">Сначала проверьте, предоставлено ли приложению разрешение на доступ к файлам. Также можно переместить музыкальные файлы в другую папку, чтобы обновить медиатеку системы.</string>
+    <string name="faq2_q">Как включить разрешение хранилища Android для чтения всех папок?</string>
+    <string name="faq2_a">Перейдите в «Системные настройки» или «Приложения», найдите разрешения и включите доступ к файлам.</string>
+    <string name="faq3_q">Можно ли установить международную и китайскую версию друг поверх друга?</string>
+    <string name="faq3_a">Да, если не понижать версию. Ваши данные не пропадут.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Моя ставка: %1$s %2$d очко</item>
         <item quantity="few">Моя ставка: %1$s %2$d очка</item>
