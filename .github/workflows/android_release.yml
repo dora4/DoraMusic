@@ -1,34 +1,53 @@
 name: Android CI Build
+
 on:
-#  workflow_dispatch:
+  workflow_dispatch: # 手动触发（方便验证，不用打 tag）
   push:
     tags:
-      - '*' # 当push标签时触发
+      - '*' # 当 push 标签时触发
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Set up output
         id: vars
         run: |
           echo "short_ref=${GITHUB_REF#refs/*/}" >> $GITHUB_OUTPUT
           echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
       - name: Checkout
-        id: check
         uses: actions/checkout@v4
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
+      # ===== 核心修复：v3 → v4.0.4，显式只装 platform-tools =====
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: platform-tools
+
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
 
       - name: Build App
         run: |
-          ./gradlew app:assembleBetaRelease
+          ./gradlew app:assembleBetaRelease --no-daemon
+
+      # ===== 加 if-no-files-found，避免"成功但没产物" =====
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        if: always() # 即使 build 失败也保留日志类产物（可选，看你需要）
+        with:
+          name: apk-${{ steps.vars.outputs.tag }}
+          path: app/build/outputs/apk/beta/release/*.apk
+          if-no-files-found: warn # build 失败时只 warn 不阻断，让 release 步自然跳过
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         env:
@@ -36,3 +55,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: 'app/build/outputs/apk/beta/release/*.apk'
+          fail_on_unmatched_files: true # 没找到 APK 时 release 直接失败，而不是静默成功
