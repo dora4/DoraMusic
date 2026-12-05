@@ -4,28 +4,32 @@ on:
   push:
     branches:
       - main  # 当推送到 `main` 分支时触发
+  workflow_dispatch:  # 允许在 Actions 页面手动触发，方便验证修复
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
       - name: Set up JDK
-        uses: actions/setup-java@v2
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v2
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: platform-tools
 
       - name: Build with Gradle
-        run: ./gradlew assembleBetaRelease
+        run: ./gradlew assembleBetaRelease --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: apk
           path: app/build/outputs/apk/beta/release/*.apk
+          if-no-files-found: error
