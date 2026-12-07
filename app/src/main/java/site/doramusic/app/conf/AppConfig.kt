@@ -40,11 +40,11 @@ interface AppConfig {
         val URL_WS_CHAT =
             "ws://dorachat.com:9696/api/ws/chat?partitionId=${Uri.encode(PRODUCT_NAME)}"
 
-        // api key
+        // api key（没有使用到）
         const val DORA_FUND_ACCESS_KEY = "vs42INhGWDnq"
 
-        // api secret，不要泄露给任何人，开源项目无所谓
-        const val DORA_FUND_SECRET_KEY = "RrZqzf1Vh8StMqyHhpfCu6TPOQMoCRYw"
+        // api secret（没有使用到）
+        const val DORA_FUND_SECRET_KEY = ""
         const val DISCORD_GROUP_INVITE_CODE = "HUx8dDSZaP"
 
 
