@@ -322,29 +322,46 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
     }
 
     /**
-     * 应用启动自动签到。
-     * 日期只取系统时间，当日已签则不会重复发奖；通知栏拉起与桌面拉起行为一致，
-     * 仅来源标记不同，便于看板区分。
+     * 回到前台自动签到。
+     *
+     * 奖励口径：基线 = max(10, min(floor(log10(T+1) * 10), 60))，再乘连签系数
+     * f(s) = 1 + 0.08 * min(s, 7)，裁到 96；随机 Rand[0, floor(k * 基线)]。
+     * T 为签到瞬间 SP 的累计听歌分钟，不按自然日切片，当天 0 分钟也能签。
      */
     private fun autoCheckInIfNeeded() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
-                val (record, isNew) = CheckInManager.checkInOnLaunch()
-                if (!isNew) return@launch
-                TrackAnalysis.report(
-                    lifecycleScope,
-                    EventType.EVENT_TYPE_DAILY_CHECK_IN,
-                    mapOf("points" to record.totalPoints)
-                )
+                val result = CheckInManager.checkInOnResume() ?: return@launch
+                val (record, isNew) = result
+                if (isNew) {
+                    TrackAnalysis.report(
+                        lifecycleScope,
+                        EventType.EVENT_TYPE_DAILY_CHECK_IN,
+                        mapOf(
+                            "points" to record.totalPoints,
+                            "base" to record.basePoints,
+                            "bonus" to record.bonusPoints,
+                            "streak" to record.streakDays,
+                            "stage" to record.stage
+                        )
+                    )
+                }
                 launch(Dispatchers.Main) {
                     if (!isFinishing && !isDestroyed) {
                         // 自动签到只在有新奖励时提示一次
-                        showShortToast(getString(R.string.daily_check_in_reward, record.totalPoints))
+                        if (isNew) {
+                            showLongToast(getString(R.string.daily_check_in_reward, record.totalPoints))
+                        }
                         refreshPoints()
                     }
                 }
             } catch (e: Exception) {
-                // 签到失败不阻断启动流程
+                // 签到失败不阻断启动流程，但需留痕便于对账
+                TrackAnalysis.report(
+                    lifecycleScope,
+                    EventType.EVENT_TYPE_DAILY_CHECK_IN,
+                    mapOf("result" to "fail", "msg" to e.toString())
+                )
             }
         }
     }
@@ -353,7 +370,6 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
         super.onResume()
         closeDrawer()
         autoCheckInIfNeeded()
-        refreshPoints()
     }
 
     private fun refreshPoints() {

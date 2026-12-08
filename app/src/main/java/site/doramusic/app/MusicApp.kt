@@ -44,6 +44,7 @@ import site.doramusic.app.http.service.FileService
 import site.doramusic.app.http.service.GuessingService
 import site.doramusic.app.model.Donation
 import site.doramusic.app.model.DownloadTask
+import site.doramusic.app.score.CheckIn
 import site.doramusic.app.score.GalleryCard
 import site.doramusic.app.score.PlayerBackground
 import site.doramusic.app.score.PlayerBgFactory
@@ -205,7 +206,8 @@ class MusicApp : BaseApplication(), AppConfig {
                 GalleryCard::class.java,   // 图鉴卡片
                 UserPoints::class.java, // 用户积分
                 PointsRecord::class.java,    // 积分变更记录
-                PlayRecord::class.java  // 播放记录
+                PlayRecord::class.java,  // 播放记录
+                CheckIn::class.java // 每日签到
             )
             .build())
     }

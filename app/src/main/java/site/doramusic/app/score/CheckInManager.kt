@@ -1,46 +1,81 @@
 package site.doramusic.app.score
 
+import android.os.Handler
+import android.os.Looper
+import dora.db.Transaction
 import dora.db.builder.QueryBuilder
 import dora.db.builder.WhereBuilder
 import dora.db.dao.DaoFactory
 import dora.db.dao.OrmDao
 import dora.util.GlobalContext
 import dora.util.SPUtils
+import org.json.JSONObject
 import site.doramusic.app.util.MusicTimer
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Executors
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.random.Random
 
 /**
  * 每日签到管理器。
  *
- * 约定（与《朵拉音乐签到音符数值表》一致）：
+ * 约定（与《朵拉音乐 · 每日签到音符奖励算法》一致）：
  *  - 日期只由系统时间决定，[today] 取自然日 yyyy-MM-dd；
- *  - 一天只能签一次，签过即落 [CheckIn] 表，当日重复签到返回原记录且不发奖；
- *  - 获得音符才算签到成功；0 音符不落库、不提示，当天听满后可自动补签；
+ *  - 一天只能签一次，签过即落 [CheckIn] 表，当日重复签到返回原记录但不发奖；
+ *  - 当天没听歌也能签：不看当天听了多久，只看累计 T；
+ *  - 基线 = max(10, min(floor(log10(T+1) * 10), 60))，T=0 时也得 10 音符；
+ *  - 连签加成：基线 *= f(s) = 1 + 0.08 * min(s, 7)，1-7 天线性成长，第 7 天封顶 +56%，
+ *    加成后基线再按 [CAP_BASE_POINTS_WITH_STREAK] 裁剪；k 与阶段判定不受连签影响；
+ *  - 随机 = Rand[0, floor(k * 加成后基线)]，闭区间均匀整数；
+ *  - T 为签到瞬间 SP 中已持久化的累计听歌分钟总数，不按自然日切片——
+ *    签到可能隔数天才发生一次，T 自然包含上次签到之后实际听过的全部分钟；
  *  - 音符发放复用 [PointsManager.addPoints]，来源记 [PointsSource.DAILY_LOGIN]；
- *  - 基线 = max(1, min(floor(log10(T+1) * 10), 封顶))，随机 = Rand(0, k * 基线)；
- *  - T（累计听歌分钟）取自播放器持久化在 SP 中的 [MusicTimer.KEY_TOTAL_PLAY_MINUTES]，签到时把当时的 T 快照
- *  进 [CheckIn.listenedMin]。
+ *  - INSERT 与 addPoints 同事务，崩溃整体回滚，不产生「有签到无发音符」；
+ *  - UI层调用 [checkInOnResume]即可；
+ *  - [checkInOnResume] 立即返回缓存结果或 null，真正的查库与事务在 IO 线程执行，
+ *    结果经 [CheckInCallback] 回主线程，避免在 UI 线程回调里开启事务触发
+ *    SQLiteDatabaseLockedException。
  */
 object CheckInManager {
 
     private val checkInDao: OrmDao<CheckIn> = DaoFactory.getDao(CheckIn::class.java)
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    private val ioExecutor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
-    /** 初始基线：T=0 时也保底 1 音符，避免签到成功却拿到 0 分 */
-    private const val MIN_BASE_POINTS = 1
-
-    /** 封顶基线：数值表阶段表「殿堂」为 60；若以参数区 100 为准，改成 100 即可 */
+    /** 封顶基线：阶段表「殿堂」为 60 */
     private const val CAP_BASE_POINTS = 60
 
-    /** 每音符所需听歌分钟：1 分钟 = 1 音符。只影响换算比例，不控制签到门槛 */
-    private const val MIN_PER_NOTE = 1L
+    /** 基线下限：累计 T=0 时也发 10 音符 */
+    private const val MIN_BASE_POINTS = 10
+
+    /** 连签纳入加成区间的天数：1-7 天线性成长，第 7 天封顶 */
+    private const val STREAK_CAP_DAYS = 7
+
+    /** 连签每天对基线的加成比例：0.08 * 7 天 = 封顶 +56% */
+    private const val STREAK_BONUS_PER_DAY = 0.08
+
+    /** 连签加成后的基线上限：60 * 1.56 = 93.6，取 96 留余量 */
+    private const val CAP_BASE_POINTS_WITH_STREAK = 96
+
+    /** 连续签到回溯上限，防止数据异常时死循环 */
+    private const val MAX_STREAK_DAYS = 3650
+
+    private const val LOG_BASE = 10.0
+
+    /** 签到结果回调；[isNew] 为 true 表示本次真的发了奖 */
+    interface CheckInCallback {
+
+        fun onCheckIn(record: CheckIn, isNew: Boolean)
+
+        fun onCheckInError(e: Exception) {}
+    }
 
     // ---------------- 日期：只认系统时间 ----------------
 
@@ -58,64 +93,41 @@ object CheckInManager {
     fun getListenedMin(): Long =
         SPUtils.readInteger(GlobalContext.get(), MusicTimer.KEY_TOTAL_PLAY_MINUTES, 0).toLong()
 
-    /** 启动即自动签到；返回 null 表示今日尚未获得音符（不算签到成功） */
+    // ---------------- 对外入口 ----------------
+
+    /**
+     * 冷/热启动自动签到（MainActivity.onResume 调用）。
+     *
+     * 先同步查内存缓存：本进程当日已处理过就直接返回，不重复查库；
+     * 否则在 IO 线程走 [checkIn]（先查重、再算奖、事务内 insert + 发分），
+     * 结果回主线程交给 [callback]。返回 null 仅表示本次已派发到后台执行，
+     * 调用方无需处理返回值。
+     */
     @Synchronized
-    fun checkInOnLaunch(): Pair<CheckIn, Boolean>? {
-        if (autoSigned) {
-            val r = getTodayCheckIn()
-            if (r != null) return r to false
-            autoSigned = false
+    fun checkInOnResume(callback: CheckInCallback? = null): Pair<CheckIn, Boolean>? {
+        val cached = todayCache
+        if (cached != null && cached.first == today()) {
+            callback?.let { cb -> cached.second?.let { r -> mainHandler.post { cb.onCheckIn(r.first, r.second) } } }
+            return cached.second
         }
-        val result = checkIn()
-        // 没发到分就不置位，允许当天听满后自动补签
-        autoSigned = result != null
-        return result
+        ioExecutor.execute {
+            try {
+                val result = checkIn()
+                todayCache = today() to result
+                if (callback != null) {
+                    val (record, isNew) = result
+                    mainHandler.post { callback.onCheckIn(record, isNew) }
+                }
+            } catch (e: Exception) {
+                if (callback != null) mainHandler.post { callback.onCheckInError(e) }
+            }
+        }
+        return null
     }
 
+    /** 当日签到结果缓存，键为日期；跨天自动失效 */
     @Volatile
-    private var autoSigned: Boolean = false
-
-    /** 当日签到；当日已签返回 (原记录, false)；今日尚无可发音符返回 null（不落库） */
-    private fun checkIn(): Pair<CheckIn, Boolean>? {
-        val date = today()                       // 系统时间定日，无参数
-        val listenedMin = getListenedMin()
-        val stage = CheckInStage.of(listenedMin)
-        val base = calcBase(listenedMin)
-        val bonus = if (base > 0) {
-            (0..(stage.kMax * base).toInt()).random()
-        } else 0
-        val reward = base + bonus
-
-        val exists = queryByDate(date)
-        if (exists != null) {
-            return exists to false              // 当日已签，直接返回，不重复发奖
-        }
-        // 获得音符才算签到成功：0 音符不落库，留待当天听满后补签
-        if (reward <= 0) {
-            return null
-        }
-
-        val record = CheckIn(
-            checkInDate = date,
-            timestamp = System.currentTimeMillis(),
-            stage = stage.desc,
-            listenedMin = listenedMin,
-            basePoints = base,
-            bonusPoints = bonus,
-            totalPoints = reward,
-            streakDays = calcStreak(date),
-            extra = """{"k":${stage.kMax},"cap":$CAP_BASE_POINTS}"""
-        )
-        try {
-            checkInDao.insert(record)
-        } catch (e: Exception) {
-            val again = queryByDate(date)
-            if (again != null) return again to false
-            throw e
-        }
-        PointsManager.addPoints(PointsSource.DAILY_LOGIN.desc, reward, date)
-        return record to true
-    }
+    private var todayCache: Pair<String, Pair<CheckIn, Boolean>?>? = null
 
     /** 当日是否已签到成功 */
     fun hasSignedToday(): Boolean = queryByDate(today()) != null
@@ -130,26 +142,107 @@ object CheckInManager {
     fun getRecords(): List<CheckIn> =
         checkInDao.select(QueryBuilder.create().orderBy("-timestamp"))
 
-    private fun queryByDate(date: String): CheckIn? =
-        checkInDao.selectOne(WhereBuilder.create().addWhereEqualTo("check_in_date", date))
+    // ---------------- 内部实现 ----------------
 
-    /** 基线 = max(保底, min(floor(log10(T+1) * 10), 封顶)) */
-    private fun calcBase(listenedMin: Long): Int {
-        val t = listenedMin / MIN_PER_NOTE
-        val raw = floor(log10((t + 1).toDouble()) * LOG_BASE).toInt()
-        return max(MIN_BASE_POINTS, min(raw, CAP_BASE_POINTS))
+    /**
+     * 当日签到；当日已签返回 (原记录, false)；
+     * 事务失败且当日无记录时抛异常，由调用方决定重试时机。
+     * 顺序：先查重 -> 再算连签 -> 再算奖 -> 事务内 insert + 发分。
+     * 必须在 IO 线程调用。
+     */
+    private fun checkIn(): Pair<CheckIn, Boolean> {
+        val date = today()
+        // 1. 先查重：已签直接返回原记录，不重复发奖，也不浪费一次随机
+        val exists = queryByDate(date)
+        if (exists != null) {
+            return exists to false
+        }
+        // 2. 连签天数：calcStreak 在当日记录落库前调用，返回的是「截至昨日」天数，+1 即本次第几天
+        val streak = calcStreak(date) + 1
+        // 3. 再算奖：T 为签到瞬间累计值，与当天是否听歌无关
+        val totalMin = getListenedMin()
+        val stage = CheckInStage.of(totalMin)
+        val base = calcBase(totalMin, streak)
+        val bonus = calcBonus(stage, base)
+        val reward = base + bonus
+        val record = CheckIn(
+            checkInDate = date,
+            timestamp = System.currentTimeMillis(),
+            stage = stage.desc,
+            listenedMin = totalMin,
+            basePoints = base,
+            bonusPoints = bonus,
+            totalPoints = reward,
+            streakDays = streak,
+            extra = buildExtra(stage.kMax, CAP_BASE_POINTS, streak, streakFactor(streak))
+        )
+        try {
+            Transaction.execute(CheckIn::class.java) {
+                it.insert(record)
+                PointsManager.addPoints(PointsSource.DAILY_LOGIN.desc, reward, date)
+            }
+        } catch (e: Exception) {
+            val again = queryByDate(date)
+            if (again != null) return again to false
+            throw e
+        }
+        return record to true
     }
 
-    /** 连续签到：今日已签则从今日回溯，否则从昨日回溯 */
+    /**
+     * 连签系数 f(s) = 1 + 0.08 * min(s, 7)。
+     * s <= 0 时按 1 天处理，保证系数恒 >= 1.0。
+     */
+    private fun streakFactor(streak: Int): Double {
+        val days = max(1, streak)
+        return 1.0 + STREAK_BONUS_PER_DAY * min(days, STREAK_CAP_DAYS)
+    }
+
+    /**
+     * 基线 = min( floor( max(10, min(floor(log10(T+1)*10), 60)) * f(s) ), 96 )。
+     * T=0 时 floor(log10(1)*10)=0，先被下限抬到 10，再乘连签系数。
+     */
+    private fun calcBase(totalMin: Long, streak: Int): Int {
+        val raw = floor(log10((totalMin + 1).toDouble()) * LOG_BASE).toInt()
+        val base0 = min(max(raw, MIN_BASE_POINTS), CAP_BASE_POINTS)
+        return min(floor(base0 * streakFactor(streak)).toInt(), CAP_BASE_POINTS_WITH_STREAK)
+    }
+
+    /**
+     * 随机加成 = Rand[0, floor(k * base)]，闭区间均匀整数。
+     * base <= 0 或 floor(k * base) <= 0 时恒为 0（防御性，正常流程 base >= 10）。
+     */
+    private fun calcBonus(stage: CheckInStage, base: Int): Int {
+        if (base <= 0) return 0
+        val maxBonus = floor(stage.kMax * base).toInt()
+        if (maxBonus <= 0) return 0
+        return Random.nextInt(maxBonus + 1)
+    }
+
+    /**
+     * 连续签到：今日已签则从今日回溯，否则从昨日回溯。
+     * 注意此时当日记录尚未落库，结果即「截至昨日」的连续天数；
+     * 调用方需 +1 才是「本次第几天」。
+     */
     private fun calcStreak(today: String): Int {
-        var days = 0
         val startOffset = if (queryByDate(today) != null) 0 else 1
+        var days = 0
         while (queryByDate(dayOffset(startOffset + days)) != null) {
             days++
-            if (days > 3650) break
+            if (days >= MAX_STREAK_DAYS) break
         }
         return days
     }
 
-    private const val LOG_BASE = 10.0
+    /** 明细 json，用 JSON 库构造，避免 Locale 下 Double 拼接出非法 json */
+    private fun buildExtra(k: Double, cap: Int, streak: Int, factor: Double): String =
+        JSONObject()
+            .put("k", k)
+            .put("cap", cap)
+            .put("streak", streak)
+            .put("streakFactor", factor)
+            .toString()
+
+    private fun queryByDate(date: String): CheckIn? =
+        checkInDao.selectOne(WhereBuilder.create().addWhereEqualTo("check_in_date", date))
 }
