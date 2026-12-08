@@ -1,58 +1,67 @@
 name: Android CI Build
 
 on:
-  workflow_dispatch: # 手动触发（方便验证，不用打 tag）
+  workflow_dispatch:
   push:
     tags:
-      - '*' # 当 push 标签时触发
+      - '*'
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Set up output
+      - name: Extract ref info
         id: vars
         run: |
-          echo "short_ref=${GITHUB_REF#refs/*/}" >> $GITHUB_OUTPUT
-          echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          short_ref=${GITHUB_REF#refs/*/}
+          echo "short_ref=${short_ref}" >> $GITHUB_OUTPUT
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag=${GITHUB_REF#refs/tags/}
+          else
+            tag=manual-${short_ref}
+          fi
+          echo "tag=${tag}" >> $GITHUB_OUTPUT
 
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      # ===== 核心修复：v3 → v4.0.4，显式只装 platform-tools =====
-      - name: Set up Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v4.0.4
         with:
-          packages: platform-tools
+          # 根据你的项目实际需要补充 build-tools、platform
+          packages: platform-tools, build-tools;34.0.0, platforms;android-34
 
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
+        with:
+          # 自动缓存依赖
+          cache-encryption-key: ${{ secrets.GRADLE_CACHE_KEY }}
 
-      - name: Build App
+      - name: Build Beta Release APK
         run: |
           ./gradlew app:assembleBetaRelease --no-daemon
 
-      # ===== 加 if-no-files-found，避免"成功但没产物" =====
-      - name: Upload APK artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
-        if: always() # 即使 build 失败也保留日志类产物（可选，看你需要）
+        if: always()
         with:
           name: apk-${{ steps.vars.outputs.tag }}
           path: app/build/outputs/apk/beta/release/*.apk
-          if-no-files-found: warn # build 失败时只 warn 不阻断，让 release 步自然跳过
+          if-no-files-found: warn
 
-      - name: Create Release
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN_DORAMUSIC }}
         if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          files: 'app/build/outputs/apk/beta/release/*.apk'
-          fail_on_unmatched_files: true # 没找到 APK 时 release 直接失败，而不是静默成功
+          files: app/build/outputs/apk/beta/release/*.apk
+          fail_on_unmatched_files: true
+          generate_release_notes: true

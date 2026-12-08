@@ -24,6 +24,9 @@ jobs:
         with:
           packages: platform-tools
 
+      - name: Unit Tests
+        run: ./gradlew testBetaDebugUnitTest --no-daemon --stacktrace
+
       - name: Build with Gradle
         run: ./gradlew assembleBetaRelease --no-daemon
 
