@@ -238,6 +238,7 @@
     <string name="faq2_a">ไปที่ การตั้งค่าระบบ หรือ แอปพลิเคชัน ค้นหาสิทธิ์ แล้วเปิดสวิตช์อนุญาตเข้าถึงไฟล์</string>
     <string name="faq3_q">เวอร์ชันสากลกับเวอร์ชันจีน สามารถติดตั้งทับกันได้ไหม</string>
     <string name="faq3_a">ได้ ตราบใดที่ไม่ลดเวอร์ชัน ข้อมูลจะไม่สูญหาย</string>
+    <string name="daily_check_in_reward">เช็คอินสำเร็จแล้ว +%1$d โน้ต</string>
     <plurals name="my_bet_format">
         <item quantity="one">การคาดการณ์ของฉัน: %1$s %2$d คะแนน</item>
         <item quantity="other">การคาดการณ์ของฉัน: %1$s %2$d คะแนน</item>

@@ -238,6 +238,7 @@
     <string name="faq2_a">Vào Cài đặt hệ thống hoặc Ứng dụng, tìm quyền và bật quyền truy cập tệp.</string>
     <string name="faq3_q">Phiên bản quốc tế và phiên bản Trung Quốc có thể cài đặt đè lên nhau không?</string>
     <string name="faq3_a">Có, miễn là không hạ phiên bản, dữ liệu của bạn sẽ không bị mất.</string>
+    <string name="daily_check_in_reward">Điểm danh thành công, +%1$d nốt nhạc</string>
     <plurals name="my_bet_format">
         <item quantity="one">Lựa chọn của tôi: %1$s %2$d điểm</item>
         <item quantity="other">Lựa chọn của tôi: %1$s %2$d điểm</item>

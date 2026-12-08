@@ -15,6 +15,13 @@ interface EventType {
         const val EVENT_TYPE_LAUNCH = "launch"
 
         /**
+         * 每日签到。
+         *
+         * 参数：points，签到获得的积分
+         */
+        const val EVENT_TYPE_DAILY_CHECK_IN = "daily_check_in"
+
+        /**
          * 横幅广告曝光。
          */
         const val EVENT_TYPE_AD_EXPOSURE = "ad_exposure"

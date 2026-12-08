@@ -238,6 +238,7 @@
     <string name="faq2_a">Перейдите в «Системные настройки» или «Приложения», найдите разрешения и включите доступ к файлам.</string>
     <string name="faq3_q">Можно ли установить международную и китайскую версию друг поверх друга?</string>
     <string name="faq3_a">Да, если не понижать версию. Ваши данные не пропадут.</string>
+    <string name="daily_check_in_reward">Вход отмечен, +%1$d нот</string>
     <plurals name="my_bet_format">
         <item quantity="one">Моя ставка: %1$s %2$d очко</item>
         <item quantity="few">Моя ставка: %1$s %2$d очка</item>

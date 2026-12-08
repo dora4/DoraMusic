@@ -67,6 +67,7 @@ import site.doramusic.app.http.SecureRequestBuilder
 import site.doramusic.app.http.service.FileService
 import site.doramusic.app.http.service.MusicService
 import site.doramusic.app.media.MusicScanner
+import site.doramusic.app.score.CheckInManager
 import site.doramusic.app.score.PointsManager
 import site.doramusic.app.track.EventType
 import site.doramusic.app.track.TrackAnalysis
@@ -320,9 +321,38 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
         }
     }
 
+    /**
+     * 应用启动自动签到。
+     * 日期只取系统时间，当日已签则不会重复发奖；通知栏拉起与桌面拉起行为一致，
+     * 仅来源标记不同，便于看板区分。
+     */
+    private fun autoCheckInIfNeeded() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val (record, isNew) = CheckInManager.checkInOnLaunch()
+                if (!isNew) return@launch
+                TrackAnalysis.report(
+                    lifecycleScope,
+                    EventType.EVENT_TYPE_DAILY_CHECK_IN,
+                    mapOf("points" to record.totalPoints)
+                )
+                launch(Dispatchers.Main) {
+                    if (!isFinishing && !isDestroyed) {
+                        // 自动签到只在有新奖励时提示一次
+                        showShortToast(getString(R.string.daily_check_in_reward, record.totalPoints))
+                        refreshPoints()
+                    }
+                }
+            } catch (e: Exception) {
+                // 签到失败不阻断启动流程
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         closeDrawer()
+        refreshPoints()
     }
 
     private fun refreshPoints() {
@@ -692,7 +722,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
 
     override fun unregisterBackListener(listener: OnBackListener) {
         if (!backListeners.contains(listener)) {
-            backListeners.add(listener)
+            backListeners.remove(listener)
         }
     }
 }

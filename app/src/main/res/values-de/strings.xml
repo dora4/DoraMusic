@@ -238,6 +238,7 @@
     <string name="faq2_a">Gehe zu Systemeinstellungen oder Apps, suche die Berechtigungen und schalte die Dateizugriffsberechtigung ein.</string>
     <string name="faq3_q">Können die internationale und die chinesische Version übereinander installiert werden?</string>
     <string name="faq3_a">Ja, solange du keine ältere Version installierst. Deine Daten bleiben erhalten.</string>
+    <string name="daily_check_in_reward">Anmeldung erfolgreich, +%1$d Noten</string>
     <plurals name="my_bet_format">
         <item quantity="one">Meine Wette: %1$s %2$d Punkt</item>
         <item quantity="other">Meine Wette: %1$s %2$d Punkte</item>

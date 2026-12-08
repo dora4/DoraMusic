@@ -245,6 +245,7 @@ Dora Musicチーム</string>
     <string name="faq2_a">システム設定またはアプリから権限を探し、ファイルアクセス権限をオンにしてください。</string>
     <string name="faq3_q">国際版と中国版を上書きインストールできますか？</string>
     <string name="faq3_a">バージョンを下げない限り上書き可能で、データは失われません。</string>
+    <string name="daily_check_in_reward">チェックイン成功、+ %1$d ノート</string>
     <plurals name="my_bet_format">
         <item quantity="one">私の予想：%1$s %2$dポイント</item>
         <item quantity="other">私の予想：%1$s %2$dポイント</item>

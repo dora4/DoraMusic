@@ -238,6 +238,7 @@
     <string name="faq2_a">Buka Pengaturan Sistem atau Aplikasi, cari izin dan nyalakan izin akses file.</string>
     <string name="faq3_q">Apakah versi internasional dan versi China bisa diinstal satu sama lain?</string>
     <string name="faq3_a">Bisa, selama tidak menurunkan versi. Data Anda tidak akan hilang.</string>
+    <string name="daily_check_in_reward">Check-in berhasil, +%1$d not</string>
     <plurals name="my_bet_format">
         <item quantity="one">Taruhan saya: %1$s %2$d poin</item>
         <item quantity="other">Taruhan saya: %1$s %2$d poin</item>
