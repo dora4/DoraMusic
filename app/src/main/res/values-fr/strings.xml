@@ -238,6 +238,7 @@
     <string name="faq2_a">Allez dans Paramètres système ou Applications, trouvez les autorisations et activez l\'accès aux fichiers.</string>
     <string name="faq3_q">Peut-on installer la version internationale et la version chinoise l\'une sur l\'autre ?</string>
     <string name="faq3_a">Oui, tant que vous ne rétrogradez pas la version. Vos données ne seront pas perdues.</string>
+    <string name="daily_check_in_reward">Connexion réussie, +%1$d notes</string>
     <plurals name="my_bet_format">
         <item quantity="one">Ma mise : %1$s %2$d point</item>
         <item quantity="other">Ma mise : %1$s %2$d points</item>

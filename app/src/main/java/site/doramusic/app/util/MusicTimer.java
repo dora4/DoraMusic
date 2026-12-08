@@ -47,6 +47,9 @@ public class MusicTimer {
 
     private static final int ONE_MINUTE_SEC = 60;
 
+    /**
+     * 总播放时长基准，用于解锁功能和成就等，和播放统计不是同一套算法。
+     */
     public static final String KEY_TOTAL_PLAY_MINUTES = "total_play_minutes";
     private static final String KEY_PENDING_SECONDS = "pending_seconds";
 

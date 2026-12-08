@@ -238,6 +238,7 @@
     <string name="faq2_a">可以在「系統設定」或「應用程式」中找到權限，然後開啟允許讀取檔案權限的開關。</string>
     <string name="faq3_q">國際版與國行版可以互相覆蓋安裝嗎？</string>
     <string name="faq3_a">只要版本號沒有降版，就可以覆蓋安裝，資料不會遺失。</string>
+    <string name="daily_check_in_reward">簽到成功，+%1$d音符</string>
     <plurals name="my_bet_format">
         <item quantity="other">我的投注：%1$s %2$d積分</item>
     </plurals>

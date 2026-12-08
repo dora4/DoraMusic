@@ -238,6 +238,7 @@
     <string name="faq2_a">Ve a Ajustes del sistema o Aplicaciones, busca los permisos y activa el permiso de acceso a archivos.</string>
     <string name="faq3_q">¿Se pueden instalar la versión internacional y la versión china una sobre la otra?</string>
     <string name="faq3_a">Sí, siempre que no bajes la versión. Tus datos no se perderán.</string>
+    <string name="daily_check_in_reward">Registro exitoso, +%1$d notas</string>
     <plurals name="my_bet_format">
         <item quantity="one">Mi apuesta: %1$s %2$d punto</item>
         <item quantity="other">Mi apuesta: %1$s %2$d puntos</item>

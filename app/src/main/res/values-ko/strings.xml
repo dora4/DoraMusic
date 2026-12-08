@@ -245,6 +245,7 @@ Dora Musicチーム</string>
     <string name="faq2_a">시스템 설정 또는 앱에서 권한을 찾아 파일 접근 권한 스위치를 켜세요.</string>
     <string name="faq3_q">국제판과 중국판을 덮어 설치할 수 있나요?</string>
     <string name="faq3_a">버전을 낮추지 않는 한 덮어 설치 가능하며 데이터는 유지됩니다.</string>
+    <string name="daily_check_in_reward">출석 성공, +%1$d노트</string>
     <plurals name="my_bet_format">
         <item quantity="one">私の予想：%1$s %2$dポイント</item>
         <item quantity="other">私の予想：%1$s %2$dポイント</item>
