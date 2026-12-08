@@ -12,8 +12,8 @@ enum class CheckInStage(
     val base: Int,
     val kMax: Double
 ) {
-    /** 初识 0min，基线 0，无随机 */
-    INITIAL("初识", 0L, 0, 0.0),
+    /** 初识 0min，基线 1，无随机 */
+    INITIAL("初识", 0L, 1, 0.0),
 
     /** 起步 10min，基线 10 */
     START("起步", 10L, 10, 0.347130895052742),
