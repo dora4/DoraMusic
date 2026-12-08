@@ -1,10 +1,10 @@
-name: Android CI Build
+name: Android Tag Build
 
 on:
   workflow_dispatch:
   push:
     tags:
-      - '*'
+      - '*' # 打TAG时触发
 
 jobs:
   build:
@@ -35,7 +35,6 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4.0.4
         with:
-          # 根据你的项目实际需要补充 build-tools、platform
           packages: platform-tools, build-tools;34.0.0, platforms;android-34
 
       - name: Setup Gradle
@@ -43,6 +42,9 @@ jobs:
         with:
           # 自动缓存依赖
           cache-encryption-key: ${{ secrets.GRADLE_CACHE_KEY }}
+
+      - name: Unit Tests
+        run: ./gradlew testBetaDebugUnitTest --no-daemon --stacktrace
 
       - name: Build Beta Release APK
         run: |
