@@ -352,6 +352,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
     override fun onResume() {
         super.onResume()
         closeDrawer()
+        autoCheckInIfNeeded()
         refreshPoints()
     }
 
