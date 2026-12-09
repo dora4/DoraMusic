@@ -46,6 +46,7 @@ import site.doramusic.app.conf.AppConfig.Companion.PRODUCT_NAME
 import site.doramusic.app.databinding.ActivityMainBinding
 import site.doramusic.app.event.RefreshHomeItemEvent
 import site.doramusic.app.media.MusicScanner
+import site.doramusic.app.score.CheckIn
 import site.doramusic.app.score.CheckInManager
 import site.doramusic.app.score.PointsManager
 import site.doramusic.app.track.EventType
@@ -307,10 +308,8 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * T 为签到瞬间 SP 的累计听歌分钟，不按自然日切片，当天 0 分钟也能签。
      */
     private fun autoCheckInIfNeeded() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val result = CheckInManager.checkInOnResume() ?: return@launch
-                val (record, isNew) = result
+        CheckInManager.checkInOnResume(object : CheckInManager.CheckInCallback {
+            override fun onCheckIn(record: CheckIn, isNew: Boolean) {
                 if (isNew) {
                     TrackAnalysis.report(
                         lifecycleScope,
@@ -324,24 +323,23 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                         )
                     )
                 }
-                launch(Dispatchers.Main) {
-                    if (!isFinishing && !isDestroyed) {
-                        // 自动签到只在有新奖励时提示一次
-                        if (isNew) {
-                            showLongToast(getString(R.string.daily_check_in_reward, record.totalPoints))
-                        }
-                        refreshPoints()
+                if (!isFinishing && !isDestroyed) {
+                    if (isNew) {
+                        showLongToast(getString(R.string.daily_check_in_reward, record.totalPoints))
                     }
+                    refreshPoints()
                 }
-            } catch (e: Exception) {
-                // 签到失败不阻断启动流程，但需留痕便于对账
+            }
+
+            override fun onCheckInError(e: Exception) {
                 TrackAnalysis.report(
                     lifecycleScope,
                     EventType.EVENT_TYPE_DAILY_CHECK_IN,
                     mapOf("result" to "fail", "msg" to e.toString())
                 )
             }
-        }
+        })
+        // 返回 null 属正常：表示已在后台派发，结果走上面的回调
     }
 
     override fun onResume() {

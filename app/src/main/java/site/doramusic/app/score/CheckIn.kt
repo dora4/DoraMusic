@@ -29,13 +29,13 @@ data class CheckIn(
     /** 签到日，格式 yyyy-MM-dd，由系统时间决定，不接受外部传入 */
     @Column("check_in_date")
     @Unique
-    val checkInDate: String,
+    val checkInDate: String = "",
     /** 签到时刻，毫秒时间戳 */
     @Column("timestamp")
     val timestamp: Long = System.currentTimeMillis(),
     /** 签到时所属阶段，见 [CheckInStage] */
     @Column("stage")
-    val stage: String,
+    val stage: String = "",
     /** 签到当时 SP 中的累计听歌分钟 T（快照），不按自然日归属 */
     @Column("listened_min")
     val listenedMin: Long = 0L,
