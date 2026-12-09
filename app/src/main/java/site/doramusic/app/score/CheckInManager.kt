@@ -107,7 +107,7 @@ object CheckInManager {
     fun checkInOnResume(callback: CheckInCallback? = null): Pair<CheckIn, Boolean>? {
         val cached = todayCache
         if (cached != null && cached.first == today()) {
-            callback?.let { cb -> cached.second?.let { r -> mainHandler.post { cb.onCheckIn(r.first, r.second) } } }
+            // 命中缓存：只返回值，不再回放回调，避免 onResume 多次触发重复 Toast
             return cached.second
         }
         ioExecutor.execute {

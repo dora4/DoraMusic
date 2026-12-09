@@ -330,38 +330,31 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * T 为签到瞬间 SP 的累计听歌分钟，不按自然日切片，当天 0 分钟也能签。
      */
     private fun autoCheckInIfNeeded() {
-        CheckInManager.checkInOnResume(object : CheckInManager.CheckInCallback {
-            override fun onCheckIn(record: CheckIn, isNew: Boolean) {
-                if (isNew) {
-                    TrackAnalysis.report(
-                        lifecycleScope,
-                        EventType.EVENT_TYPE_DAILY_CHECK_IN,
-                        mapOf(
-                            "points" to record.totalPoints,
-                            "base" to record.basePoints,
-                            "bonus" to record.bonusPoints,
-                            "streak" to record.streakDays,
-                            "stage" to record.stage
-                        )
-                    )
-                }
-                if (!isFinishing && !isDestroyed) {
-                    if (isNew) {
-                        showLongToast(getString(R.string.daily_check_in_reward, record.totalPoints))
-                    }
-                    refreshPoints()
-                }
-            }
+        val sync = CheckInManager.checkInOnResume(object : CheckInManager.CheckInCallback {
 
-            override fun onCheckInError(e: Exception) {
-                TrackAnalysis.report(
-                    lifecycleScope,
-                    EventType.EVENT_TYPE_DAILY_CHECK_IN,
-                    mapOf("result" to "fail", "msg" to e.toString())
-                )
-            }
+            override fun onCheckIn(record: CheckIn, isNew: Boolean) { handleCheckIn(record, isNew) }
+
+            override fun onCheckInError(e: Exception) { }
         })
-        // 返回 null 属正常：表示已在后台派发，结果走上面的回调
+        // 缓存命中：本次不会再回调，直接用同步结果刷新一次 UI（isNew 恒 false，不会弹 Toast）
+        sync?.let { (record, isNew) -> handleCheckIn(record, isNew) }
+    }
+
+    private fun handleCheckIn(record: CheckIn, isNew: Boolean) {
+        if (isNew) {
+            TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_DAILY_CHECK_IN,
+                mapOf(
+                    "points" to record.totalPoints,
+                    "base" to record.basePoints,
+                    "bonus" to record.bonusPoints,
+                    "streak" to record.streakDays,
+                    "stage" to record.stage)
+            )
+            if (!isFinishing && !isDestroyed) {
+                showLongToast(getString(R.string.daily_check_in_reward, record.totalPoints))
+            }
+        }
+        if (!isFinishing && !isDestroyed) refreshPoints()
     }
 
     override fun onResume() {
