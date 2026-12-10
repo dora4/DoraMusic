@@ -107,15 +107,21 @@ object CheckInManager {
     fun checkInOnResume(callback: CheckInCallback? = null): Pair<CheckIn, Boolean>? {
         val cached = todayCache
         if (cached != null && cached.first == today()) {
-            // 命中缓存：只返回值，不再回放回调，避免 onResume 多次触发重复 Toast
-            return cached.second
+            val record = cached.second
+            return if (record != null) {
+                // 缓存命中，当天已经签到，isNew 强制 false，不再重复发奖提示
+                record to false
+            } else {
+                // 缓存标记今天查过且无记录，继续走后台流程
+                null
+            }
         }
         ioExecutor.execute {
             try {
-                val result = checkIn()
-                todayCache = today() to result
+                val (record, isNew) = checkIn()
+                // 缓存只保存日期和签到记录，丢弃瞬时的 isNew 标记
+                todayCache = today() to record
                 if (callback != null) {
-                    val (record, isNew) = result
                     mainHandler.post { callback.onCheckIn(record, isNew) }
                 }
             } catch (e: Exception) {
@@ -125,15 +131,27 @@ object CheckInManager {
         return null
     }
 
-    /** 当日签到结果缓存，键为日期；跨天自动失效 */
+    /** 当日签到结果缓存：key=日期，value=签到记录（null 代表今日查过但未签到）；跨天自动失效 */
     @Volatile
-    private var todayCache: Pair<String, Pair<CheckIn, Boolean>?>? = null
+    private var todayCache: Pair<String, CheckIn?>? = null
 
-    /** 当日是否已签到成功 */
-    fun hasSignedToday(): Boolean = queryByDate(today()) != null
+    /** 当日是否已签到成功，优先读缓存 */
+    fun hasSignedToday(): Boolean {
+        val cached = todayCache
+        if (cached != null && cached.first == today()) {
+            return cached.second != null
+        }
+        return queryByDate(today()) != null
+    }
 
     /** 查当日签到记录 */
-    fun getTodayCheckIn(): CheckIn? = queryByDate(today())
+    fun getTodayCheckIn(): CheckIn? {
+        val cached = todayCache
+        if (cached != null && cached.first == today()) {
+            return cached.second
+        }
+        return queryByDate(today())
+    }
 
     /** 连续签到天数（含今日，今日未签则从昨天往前算） */
     fun getStreak(): Int = calcStreak(today())
@@ -177,8 +195,8 @@ object CheckInManager {
             extra = buildExtra(stage.kMax, CAP_BASE_POINTS, streak, streakFactor(streak))
         )
         try {
-            Transaction.execute(CheckIn::class.java) {
-                it.insert(record)
+            Transaction.execute {
+                checkInDao.insert(record)
                 PointsManager.addPoints(PointsSource.DAILY_LOGIN.desc, reward, date)
             }
         } catch (e: Exception) {
