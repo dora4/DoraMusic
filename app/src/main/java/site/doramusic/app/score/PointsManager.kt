@@ -10,22 +10,22 @@ object PointsManager {
 
     @JvmOverloads
     fun addPoints(type: String, points: Int, extra: String? = null) {
-        // 插入记录表
         val record = PointsRecord(
             type = type,
             points = points,
             extra = extra
         )
         recordDao.insert(record)
-
-        // 获取总积分记录，如果没有则插入一条初始值0
         var userPoints = pointDao.selectOne()
         if (userPoints == null) {
             val initialPoints = UserPoints(totalPoints = 0)
-            pointDao.insert(initialPoints)
-            userPoints = initialPoints
+            // 插入后立即要使用的情况，必须用insertReturnId回填id到原对象
+            val generatedId = pointDao.insertReturnId(initialPoints)
+            userPoints = initialPoints.copy(
+                id = generatedId,
+                totalPoints = 0
+            )
         }
-        // 更新总积分
         val newPoints = userPoints.totalPoints + points
         pointDao.update(userPoints.copy(totalPoints = newPoints))
     }
