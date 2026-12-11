@@ -35,7 +35,8 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4.0.4
         with:
-          packages: platform-tools, build-tools;34.0.0, platforms;android-34
+          cmdline-tools-version: 15859902   # 22.0 的长版本号
+          packages: ''                       # 不让 action 自己装老 tools 包
 
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
