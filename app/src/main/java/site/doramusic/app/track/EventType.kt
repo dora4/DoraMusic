@@ -129,6 +129,11 @@ interface EventType {
         const val EVENT_TYPE_GALLERY = "gallery"
 
         /**
+         * 打开概率公示。
+         */
+        const val EVENT_TYPE_SHOW_PROBABILITY = "show_probability"
+
+        /**
          * 打开换肤界面。
          */
         const val EVENT_TYPE_SELECT_THEME_COLOR = "select_theme_color"

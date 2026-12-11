@@ -122,7 +122,7 @@
     <string name="event_reward">Ganjaran Acara</string>
     <string name="gacha_cost">Kos Cabutan</string>
     <string name="exchange_cost">Kos Tukar</string>
-    <string name="draw_card_btn_text">Cabut Kad (Guna 10 Mata)</string>
+    <string name="draw_card_btn_text">Cabut Kad</string>
     <string name="storage_permission_prompt"><![CDATA[Meminta kebenaran akses fail untuk mengenal pasti lagu. Anda juga boleh aktifkan kebenaran akses fail secara manual di [Tetapan] -> [Aplikasi] -> [Kebenaran].]]></string>
     <string name="guessing">Teka</string>
     <string name="guessing_rank">Kedudukan Teka</string>
@@ -239,6 +239,25 @@
     <string name="faq3_q">Bolehkah versi antarabangsa dan versi China dipasang ganti antara satu sama lain?</string>
     <string name="faq3_a">Boleh, selagi tidak menurunkan versi. Data anda tidak akan hilang.</string>
     <string name="daily_check_in_reward">Daftar masuk berjaya, +%1$d nota</string>
+    <string name="probability_title">Maklumat Kebarangkalian</string>
+    <string name="probability_content">No. 54　0.1%\n
+No. 53　0.3%\n
+No. 49–52　0.4%\n
+No. 45–48　0.6%\n
+No. 41–44　0.8%\n
+No. 37–40　1.2%\n
+No. 33–36　1.5%\n
+No. 29–32　1.8%\n
+No. 25–28　2.0%\n
+No. 21–24　2.2%\n
+No. 17–20　2.4%\n
+No. 13–16　2.5%\n
+No. 9–12　2.8%\n
+No. 5–8　3.2%\n
+No. 1–4　3.5%\n
+\n
+Album ini mengandungi 54 kad keseluruhannya. Setiap cabutan menelan kos 10 mata dengan kebarangkalian keseluruhan 51,6%.\n
+Nota: Kebarangkalian semakin rendah apabila nombor kad bertambah. No. 54 (kad terakhir di sudut kanan bawah) paling sukar diperoleh manakala No. 1 paling mudah. Setiap cabutan adalah bebas; kad yang telah dimiliki mungkin muncul semula.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Pilihan saya: %1$s %2$d mata</item>
         <item quantity="other">Pilihan saya: %1$s %2$d mata</item>

@@ -129,7 +129,7 @@ Dora Musicチーム</string>
     <string name="event_reward">イベント報酬</string>
     <string name="gacha_cost">ガチャ消費ポイント</string>
     <string name="exchange_cost">交換消費ポイント</string>
-    <string name="draw_card_btn_text">ガチャを引く（消費10ポイント）</string>
+    <string name="draw_card_btn_text">ガチャを引く</string>
     <string name="storage_permission_prompt"><![CDATA[曲を識別するためファイルアクセス権限を要求しています。[設定]→[アプリ]→[権限]から手動でファイルアクセス権限を有効にすることもできます。]]></string>
     <string name="guessing">予想ゲーム</string>
     <string name="guessing_rank">予想ランキング</string>
@@ -246,6 +246,25 @@ Dora Musicチーム</string>
     <string name="faq3_q">国際版と中国版を上書きインストールできますか？</string>
     <string name="faq3_a">バージョンを下げない限り上書き可能で、データは失われません。</string>
     <string name="daily_check_in_reward">チェックイン成功、+ %1$d ノート</string>
+    <string name="probability_title">確率の表示</string>
+    <string name="probability_content">No.54　0.1%\n
+No.53　0.3%\n
+No.49～52　0.4%\n
+No.45～48　0.6%\n
+No.41～44　0.8%\n
+No.37～40　1.2%\n
+No.33～36　1.5%\n
+No.29～32　1.8%\n
+No.25～28　2.0%\n
+No.21～24　2.2%\n
+No.17～20　2.4%\n
+No.13～16　2.5%\n
+No.9～12　2.8%\n
+No.5～8　3.2%\n
+No.1～4　3.5%\n
+\n
+この図鑑は全54枚です。1回のガチャにつき10ポイントを消費し、総合確率は51.6%です。\n
+補足：カード番号が大きいほど出現確率は低くなります。No.54（右下最後の1枚）が最も稀有で、No.1が最も入手しやすいです。各抽選は独立しており、以前の結果の影響を受けません。すでに持っているカードが重複して排出される場合があります。</string>
     <plurals name="my_bet_format">
         <item quantity="one">私の予想：%1$s %2$dポイント</item>
         <item quantity="other">私の予想：%1$s %2$dポイント</item>

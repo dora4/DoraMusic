@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.appcompat.widget.AppCompatImageView
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.alibaba.android.arouter.facade.annotation.Route
@@ -13,6 +14,8 @@ import dora.db.dao.DaoFactory
 import dora.util.IntentUtils
 import dora.util.SPUtils
 import dora.util.StatusBarUtils
+import dora.widget.DoraSingleButtonDialog
+import dora.widget.DoraTitleBar
 import site.doramusic.app.R
 import site.doramusic.app.conf.ARoutePath
 import site.doramusic.app.conf.AppConfig
@@ -42,11 +45,42 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
         StatusBarUtils.setTransparencyStatusBar(this)
     }
 
+    private fun showProbabilityDialog() {
+        val content = getString(R.string.probability_content)
+        val tipDialog = DoraSingleButtonDialog(
+            this@DrawCardActivity,
+            listener = object : DoraSingleButtonDialog.DialogListener {
+                override fun onButtonClick(eventType: String) {
+                    // 单按钮弹窗，这里目前无需额外处理
+                }
+            }
+        )
+        tipDialog.show(EVENT_TYPE_SHOW_PROBABILITY_INFO, content) {
+            themeColor(ThemeSelector.getThemeColor(this@DrawCardActivity))
+        }
+    }
+
     override fun initData(savedInstanceState: Bundle?, binding: ActivityDrawCardBinding) {
         binding.statusbarDrawCard.layoutParams = LinearLayout
             .LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, StatusBarUtils.getStatusBarHeight())
         ThemeSelector.applyViewTheme(binding.statusbarDrawCard)
         ThemeSelector.applyViewTheme(binding.titlebarDrawCard)
+        binding.titlebarDrawCard.addMenuButton(
+            R.drawable.ic_help_outline,
+            resources.getDimension(R.dimen.title_bar_icon_size).toInt()
+        ).setOnIconClickListener(object : DoraTitleBar.OnIconClickListener {
+
+            override fun onIconBackClick(icon: AppCompatImageView) {}
+
+            override fun onIconMenuClick(position: Int, icon: AppCompatImageView) {
+                TrackAnalysis.report(
+                    lifecycleScope,
+                    EventType.EVENT_TYPE_SHOW_PROBABILITY,
+                    mapOf("gallery_id" to galleryId)
+                )
+                showProbabilityDialog()
+            }
+        })
         binding.tvGalleryName.text = getString(R.string.gallery_name_format, galleryName)
         binding.tvMyPoints.text =
             getString(R.string.my_points_format, PointsManager.getTotalPoints())
@@ -245,5 +279,7 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
     companion object {
         const val GALLERY_ID = "gallery_id"
         const val GALLERY_NAME = "gallery_name"
+
+        const val EVENT_TYPE_SHOW_PROBABILITY_INFO = "show_probability_info"
     }
 }

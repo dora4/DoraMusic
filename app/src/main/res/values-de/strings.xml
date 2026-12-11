@@ -122,7 +122,7 @@
     <string name="event_reward">Eventbelohnung</string>
     <string name="gacha_cost">Kosten für das Ziehen</string>
     <string name="exchange_cost">Tauschkosten</string>
-    <string name="draw_card_btn_text">Karte ziehen (kostet 10 Punkte)</string>
+    <string name="draw_card_btn_text">Karte ziehen</string>
     <string name="storage_permission_prompt"><![CDATA[Berechtigung für den Dateizugriff anfordern, um Lieder zu erkennen. Du kannst die Berechtigung auch manuell aktivieren unter [Einstellungen] -> [Apps] -> [Berechtigungen].]]></string>
     <string name="guessing">Prognose</string>
     <string name="guessing_rank">Prognoseranking</string>
@@ -239,6 +239,25 @@
     <string name="faq3_q">Können die internationale und die chinesische Version übereinander installiert werden?</string>
     <string name="faq3_a">Ja, solange du keine ältere Version installierst. Deine Daten bleiben erhalten.</string>
     <string name="daily_check_in_reward">Anmeldung erfolgreich, +%1$d Noten</string>
+    <string name="probability_title">Wahrscheinlichkeiten</string>
+    <string name="probability_content">No. 54　0,1 %\n
+No. 53　0,3 %\n
+No. 49–52　0,4 %\n
+No. 45–48　0,6 %\n
+No. 41–44　0,8 %\n
+No. 37–40　1,2 %\n
+No. 33–36　1,5 %\n
+No. 29–32　1,8 %\n
+No. 25–28　2,0 %\n
+No. 21–24　2,2 %\n
+No. 17–20　2,4 %\n
+No. 13–16　2,5 %\n
+No. 9–12　2,8 %\n
+No. 5–8　3,2 %\n
+No. 1–4　3,5 %\n
+\n
+Dieses Album umfasst insgesamt 54 Karten. Pro Zug werden 10 Punkte abgezogen, die Gesamtwahrscheinlichkeit beträgt 51,6 %.\n
+Hinweis: Die Chance sinkt mit steigender Kartennummer. Karte No. 54 (die letzte unten rechts) ist am schwersten zu erhalten, No. 1 am leichtesten. Jeder Zug ist unabhängig; bereits vorhandene Karten können erneut gezogen werden.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Meine Wette: %1$s %2$d Punkt</item>
         <item quantity="other">Meine Wette: %1$s %2$d Punkte</item>
