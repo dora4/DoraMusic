@@ -122,7 +122,7 @@
     <string name="event_reward">活動獎勵</string>
     <string name="gacha_cost">抽卡消耗</string>
     <string name="exchange_cost">兌換消耗</string>
-    <string name="draw_card_btn_text">抽卡（消耗10音符）</string>
+    <string name="draw_card_btn_text">抽卡</string>
     <string name="storage_permission_prompt"><![CDATA[正在申請存取檔案的權限，用於辨識歌曲。你也可以在【設定】->【應用程式】->【權限】中手動開啟檔案讀取權限。]]></string>
     <string name="guessing">競猜活動</string>
     <string name="guessing_rank">競猜排行榜</string>
@@ -239,6 +239,25 @@
     <string name="faq3_q">國際版與國行版可以互相覆蓋安裝嗎？</string>
     <string name="faq3_a">只要版本號沒有降版，就可以覆蓋安裝，資料不會遺失。</string>
     <string name="daily_check_in_reward">簽到成功，+%1$d音符</string>
+    <string name="probability_title">機率公示</string>
+    <string name="probability_content">54 號　0.1%\n
+53 號　0.3%\n
+49~52 號　0.4%\n
+45~48 號　0.6%\n
+41~44 號　0.8%\n
+37~40 號　1.2%\n
+33~36 號　1.5%\n
+29~32 號　1.8%\n
+25~28 號　2.0%\n
+21~24 號　2.2%\n
+17~20 號　2.4%\n
+13~16 號　2.5%\n
+9~12 號　2.8%\n
+5~8 號　3.2%\n
+1~4 號　3.5%\n
+\n
+本圖鑑共 54 張，每次抽卡消耗 10 音符，綜合機率 51.6%。\n
+說明：單張機率隨卡號增大而遞減，54 號（右下角最後一張）最難抽中，1 號最易；採用獨立機率抽卡，每次抽取互不影響，已擁有的卡仍可能重複抽到。</string>
     <plurals name="my_bet_format">
         <item quantity="other">我的投注：%1$s %2$d積分</item>
     </plurals>

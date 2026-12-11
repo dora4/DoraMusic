@@ -122,7 +122,7 @@
     <string name="event_reward">Recompensa de eventos</string>
     <string name="gacha_cost">Costo del sorteo</string>
     <string name="exchange_cost">Costo de intercambio</string>
-    <string name="draw_card_btn_text">Obtener carta (cuesta 10 puntos)</string>
+    <string name="draw_card_btn_text">Obtener carta</string>
     <string name="storage_permission_prompt"><![CDATA[Solicita permiso de acceso a archivos para reconocer canciones. También puedes activarlo manualmente en [Configuración] -> [Aplicaciones] -> [Permisos].]]></string>
     <string name="guessing">Predicción</string>
     <string name="guessing_rank">Ranking de predicciones</string>
@@ -239,6 +239,25 @@
     <string name="faq3_q">¿Se pueden instalar la versión internacional y la versión china una sobre la otra?</string>
     <string name="faq3_a">Sí, siempre que no bajes la versión. Tus datos no se perderán.</string>
     <string name="daily_check_in_reward">Registro exitoso, +%1$d notas</string>
+    <string name="probability_title">Probabilidades</string>
+    <string name="probability_content">No. 54　0,1 %\n
+No. 53　0,3 %\n
+No. 49–52　0,4 %\n
+No. 45–48　0,6 %\n
+No. 41–44　0,8 %\n
+No. 37–40　1,2 %\n
+No. 33–36　1,5 %\n
+No. 29–32　1,8 %\n
+No. 25–28　2,0 %\n
+No. 21–24　2,2 %\n
+No. 17–20　2,4 %\n
+No. 13–16　2,5 %\n
+No. 9–12　2,8 %\n
+No. 5–8　3,2 %\n
+No. 1–4　3,5 %\n
+\n
+Esta colección tiene 54 cartas en total. Cada tirada cuesta 10 puntos y la probabilidad global es del 51,6 %.\n
+Aviso: La probabilidad disminuye a medida que aumenta el número de carta, por lo que la No. 54 (la última, abajo a la derecha) es la más difícil de obtener y la No. 1 la más fácil. Cada tirada es independiente; puedes obtener de nuevo cartas que ya tienes.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Mi apuesta: %1$s %2$d punto</item>
         <item quantity="other">Mi apuesta: %1$s %2$d puntos</item>

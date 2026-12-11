@@ -57,7 +57,7 @@ class GalleryCardAdapter(
      * 通过编号更新某张卡。
      */
     fun updateCard(cardNumber: Int, updatedCard: GalleryCard) {
-        if (cardNumber in 0 until cards.size) {
+        if (cardNumber in cards.indices) {
             cards[cardNumber] = updatedCard
             notifyItemChanged(cardNumber)
         }
