@@ -13,6 +13,7 @@ import dora.util.StatusBarUtils
 import dora.widget.DoraDoubleButtonDialog
 import dora.widget.DoraTitleBar
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.ARoutePath
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.databinding.ActivityPlayerBgSelectBinding
@@ -140,13 +141,10 @@ class PlayerBgSelectActivity :
                     showShortToast(getString(R.string.bg_mall_buy_success, background.name))
                 }
 
-                override fun onCancel(eventType: String) {
-                }
+                override fun onCancel(eventType: String) {}
             }).show(BUY_MALL_BG,
                 getString(R.string.bg_mall_buy_confirm, background.name)
-            ) {
-                themeColor(skinThemeColor)
-            }
+            ) { themeColor(skinThemeColor) }
             return
         }
         if (!isUnlocked) {
@@ -165,6 +163,7 @@ class PlayerBgSelectActivity :
         }
         selectedBackground = background.id
         PlayerBgManager.selectBg(this, background.id)
+        AchHelper.onPlayerBgChanged(this)
         galleryBgFragment.updateSelectId(selectedBackground)
         mallBgFragment.updateSelectId(selectedBackground)
         systemBgFragment.updateSelectId(selectedBackground)

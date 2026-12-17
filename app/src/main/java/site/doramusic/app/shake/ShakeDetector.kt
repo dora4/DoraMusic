@@ -6,13 +6,14 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Handler
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.util.PrefsManager
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 摇一摇切歌的加速度传感器探测器。
  */
-class ShakeDetector(context: Context) : SensorEventListener {
+class ShakeDetector(val context: Context) : SensorEventListener {
 
     // 获取传感器管理服务
     private val sensorManager: SensorManager by lazy { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
@@ -48,6 +49,7 @@ class ShakeDetector(context: Context) : SensorEventListener {
             if (highX >= 10 || highY >= 10 || highZ >= 10) {
                 if (isShaking.compareAndSet(false, true)) {
                     onShakeListener?.onShake()
+                    AchHelper.onShakeAchievement(context)
                     shakeHandler.postDelayed(resetShakeRunnable, 2000)
                 }
             }
@@ -73,6 +75,7 @@ class ShakeDetector(context: Context) : SensorEventListener {
      * 停止摇晃检测--取消监听器。
      */
     fun stop() {
+        shakeHandler.removeCallbacks(resetShakeRunnable)
         sensorManager.unregisterListener(this)
     }
 

@@ -24,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import site.doramusic.app.achievement.data.UserAchievement
 import site.doramusic.app.chat.ChatService
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.conf.AppConfig.Companion.APP_NAME
@@ -207,7 +208,8 @@ class MusicApp : BaseApplication(), AppConfig {
                 UserPoints::class.java, // 用户积分
                 PointsRecord::class.java,    // 积分变更记录
                 PlayRecord::class.java,  // 播放记录
-                CheckIn::class.java // 每日签到
+                CheckIn::class.java, // 每日签到
+                UserAchievement::class.java // 用户成就
             )
             .build())
     }

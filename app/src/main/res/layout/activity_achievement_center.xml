@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+    </data>
+
+    <LinearLayout
+        android:id="@+id/achRoot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ach_panel_bg"
+        android:orientation="vertical">
+
+        <View
+            android:id="@+id/statusbar_achievement"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:background="@color/skin_theme_color" />
+
+        <dora.widget.DoraTitleBar
+            android:id="@+id/titlebar_achievement"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/title_bar_height"
+            android:background="@color/skin_theme_color"
+            app:dview_backIcon="@drawable/ic_back"
+            app:dview_backIconSize="@dimen/title_bar_icon_size"
+            app:dview_backIconTint="@color/white"
+            app:dview_title="@string/ach_title"
+            app:dview_titleTextSize="@dimen/title_bar_text_size" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/achList"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingBottom="16dp"
+            android:scrollbars="none" />
+    </LinearLayout>
+</layout>

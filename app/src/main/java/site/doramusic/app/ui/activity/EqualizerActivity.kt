@@ -11,7 +11,9 @@ import androidx.lifecycle.lifecycleScope
 import com.alibaba.android.arouter.facade.annotation.Route
 import dora.util.StatusBarUtils
 import dora.widget.DoraEqualizerView
+import org.checkerframework.common.returnsreceiver.qual.This
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.ARoutePath
 import site.doramusic.app.databinding.ActivityEqualizerBinding
 import site.doramusic.app.media.MediaManager
@@ -19,6 +21,8 @@ import site.doramusic.app.track.EventType
 import site.doramusic.app.track.TrackAnalysis
 import site.doramusic.app.util.PrefsManager
 import site.doramusic.app.util.ThemeSelector
+import site.doramusic.app.achievement.data.AchievementDataSource
+import site.doramusic.app.achievement.engine.AchievementEngine
 
 /**
  * 均衡器界面。EQ预设：5段，顺序 [低频, 低中频, 中频, 中高频, 高频]
@@ -46,6 +50,37 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         R.id.rb_equalizer_rock to R.string.eq_desc_rock,
         R.id.rb_equalizer_country to R.string.eq_desc_country
     )
+
+    /** RadioButton id -> EQ 类型名（埋点用） */
+    private val eqNameMap: Map<Int, String> = mapOf(
+        R.id.rb_equalizer_off to "off",
+        R.id.rb_equalizer_custom to "custom",
+        R.id.rb_equalizer_pop to "pop",
+        R.id.rb_equalizer_dance to "dance",
+        R.id.rb_equalizer_blues to "blues",
+        R.id.rb_equalizer_classical to "classical",
+        R.id.rb_equalizer_jazz to "jazz",
+        R.id.rb_equalizer_slow_rock to "slow rock",
+        R.id.rb_equalizer_electronic to "electronic",
+        R.id.rb_equalizer_rock to "rock",
+        R.id.rb_equalizer_country to "country"
+    )
+
+    // ===================== 成就：调音师 =====================
+
+    /** 预设切换中：onUpdateDecibel 由代码触发，不算用户手动调音 */
+    private var applyingPreset = false
+
+    /**
+     * 用过均衡器：点任意非“关闭” tab 记一次。
+     * 先写 DataSource 再推事件（评估器读的是 DataSource）；不去重，每点一次算一次。
+     */
+    private fun markEqUsed(checkedId: Int) {
+        if (checkedId == R.id.rb_equalizer_off) return
+        AchHelper.onEqualizer(this)
+    }
+
+    // =====================================================
 
     override fun getLayoutId(): Int {
         return R.layout.activity_equalizer
@@ -141,15 +176,19 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         binding.evEqualizer.setOnUpdateDecibelListener(this)
 
         binding.rgEqualizer.setOnCheckedChangeListener { _, checkedId ->
+            // ===== 成就：点任意非“关闭” tab 记一次 =====
+            markEqUsed(checkedId)
             when (checkedId) {
                 R.id.rb_equalizer_off   // 关闭
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_CLOSE_EQUALIZER)
                     updateEqualizerDesc(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_OFF)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_OFF)
+                    applyingPreset = false
                 }
                 R.id.rb_equalizer_custom  // 自定义
                     -> {
@@ -170,6 +209,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                 }
                 R.id.rb_equalizer_pop // 流行
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "pop")
                     )
@@ -178,9 +218,11 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_POP)
+                    applyingPreset = false
                 }
                 R.id.rb_equalizer_dance   // 舞曲
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "dance")
                     )
@@ -189,9 +231,11 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_DANCE)
+                    applyingPreset = false
                 }
                 R.id.rb_equalizer_blues    // 蓝调
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "blues")
                     )
@@ -200,9 +244,11 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_BLUES)
+                    applyingPreset = false
                 }
                 R.id.rb_equalizer_classical // 古典
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "classical")
                     )
@@ -211,9 +257,11 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_CLASSICAL)
+                    applyingPreset = false
                 }
                 R.id.rb_equalizer_jazz    // 爵士
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "jazz")
                     )
@@ -222,9 +270,11 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_JAZZ)
+                    applyingPreset = false
                 }
                 R.id.rb_equalizer_slow_rock    // 慢摇
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "slow rock")
                     )
@@ -233,9 +283,11 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_SLOW_ROCK)
+                    applyingPreset = false
                 }
                 R.id.rb_equalizer_electronic   // 电子
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "electronic")
                     )
@@ -244,9 +296,11 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_ELECTRONIC)
+                    applyingPreset = false
                 }
                 R.id.rb_equalizer_rock   // 摇滚
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "rock")
                     )
@@ -255,9 +309,11 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_ROCK)
+                    applyingPreset = false
                 }
                 R.id.rb_equalizer_country // 乡村
                     -> {
+                    applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "country")
                     )
@@ -266,6 +322,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(EQ_PRESET_COUNTRY)
+                    applyingPreset = false
                 }
             }
         }
@@ -274,6 +331,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
     override fun onUpdateDecibel(decibels: IntArray) {
         prefsManager.saveEqualizerDecibels(decibels)
         MediaManager.setEqualizer(decibels)
+        // 手动拖滑块不再单独计数：点 tab 已在 markEqUsed 记过，避免一次点按重复计
     }
 
     companion object {

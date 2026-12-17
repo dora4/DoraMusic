@@ -38,6 +38,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.conf.AppConfig.Companion.COLOR_THEME
 import site.doramusic.app.db.Music
@@ -327,6 +328,8 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         sheetCountTv?.let { updatePlaylistCount(it) }
     }
 
+
+
     /**
      * 定位到当前播放条目：把当前播放项移到列表第一条（顶部）。
      * smooth = true  带平滑滚动动画（点击定位按钮）
@@ -413,6 +416,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                     mapOf("source" to "quick")
                 )
                 SpmUtils.selectContent(context, "快捷播放列表定位当前")
+                AchHelper.onLocateAchievement(context)
                 scrollToCurrentPlaying(true)
             }
             // 重要！给到的列表就是排序好的，不需要排序。再次排序会把最近播放按时间顺序排序打乱

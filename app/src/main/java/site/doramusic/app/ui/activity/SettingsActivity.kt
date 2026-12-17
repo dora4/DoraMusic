@@ -34,6 +34,7 @@ import dora.http.DoraHttp.net
 import dora.http.DoraHttp.result
 import dora.util.ApkUtils
 import dora.util.RxBus
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.AppConfig.Companion.PRODUCT_NAME
 import site.doramusic.app.event.HomeBannerEvent
 import site.doramusic.app.event.RefreshDarkModeEvent
@@ -149,6 +150,8 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                     spmSelectContent("打开深色模式开关")
                     AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
                     RxBus.getInstance().post(RefreshDarkModeEvent())
+                    // 深色模式成就：打开过一次即达成
+                    AchHelper.onDarkMode(this@SettingsActivity)
                 } else {
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_SWITCH_DARK_MODE,
                         mapOf("enable" to false)
@@ -267,6 +270,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
             }
             R.id.rl_settings_share -> {
                 TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_SHARE)
+                AchHelper.onShare(this@SettingsActivity)
                 var shareIntent = Intent(Intent.ACTION_SEND)
                 shareIntent.type = "text/plain"
                 shareIntent.putExtra(Intent.EXTRA_TEXT, getString(R.string.share_content))
@@ -276,6 +280,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
             }
             R.id.rl_settings_feedback -> {
                 TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_WANNA_FEEDBACK)
+                AchHelper.onFeedback(this@SettingsActivity)
                 val feedbackIntent = Intent(this, FeedbackActivity::class.java)
                 startActivity(feedbackIntent)
             }
@@ -348,6 +353,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                 DeepLinkUtils.openDiscordGroup(this@SettingsActivity, DISCORD_GROUP_INVITE_CODE)
             }
             R.id.rl_settings_check_update -> {
+                AchHelper.onCheckUpdate(this@SettingsActivity)
                 net {
                     val appInfo = result(ApkService::class) { checkUpdate(PRODUCT_NAME) }?.data
                     if (appInfo != null) {

@@ -170,4 +170,7 @@ dependencies {
     implementation("com.google.android.exoplayer:exoplayer:2.19.1")
 
     testImplementation(kotlin("test"))
+
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 }

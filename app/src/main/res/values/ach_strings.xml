@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+    <string name="ach_title">成就中心</string>
+    <string name="ach_level_title">成就等级</string>
+    <string name="ach_level_max">MAX</string>
+    <string name="ach_level_points_suffix">成就点</string>
+    <string name="ach_list_all">全部成就</string>
+    <string name="ach_list_count_prefix">共 </string>
+    <string name="ach_list_count_suffix"> 项</string>
+    <string name="ach_btn_claim">领取</string>
+    <string name="ach_btn_claimed">已领取 ✓</string>
+    <string name="ach_btn_ongoing">进行中</string>
+    <string name="ach_claim_gain_title">音符奖励到账</string>
+    <string name="ach_claim_ok">太棒了</string>
+    <string name="ach_detail_condition">达成条件</string>
+    <string name="ach_detail_progress">当前进度</string>
+    <string name="ach_detail_reward">音符奖励</string>
+    <string name="ach_detail_points">成就点</string>
+    <string name="ach_detail_known">知道了</string>
+    <string name="ach_merge_name">探索发现</string>
+    <string name="ach_note_unit">音符</string>
+    <string name="ach_toast_title">成就达成</string>
+    <string name="ach_toast_go">前往领取</string>
+    <string name="ach_toast_point">成就点 +%1$d</string>
+    <string name="ach_toast_gain_unit">音符</string>
+    <string name="ach_toast_next">下一个</string>
+    <string name="ach_toast_claim">领取</string>
+    <string name="ach_card_progress">%1$d / %2$d</string>
+    <string name="ach_card_claim">领取</string>
+    <string name="ach_card_claimed">已领取 ✓</string>
+    <string name="bronze">铜</string>
+    <string name="silver">银</string>
+    <string name="gold">金</string>
+    <string name="diamond">钻</string>
+    <string name="legend">典藏</string>
+</resources>

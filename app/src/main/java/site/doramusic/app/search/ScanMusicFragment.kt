@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.databinding.FragmentScanMusicBinding
 import site.doramusic.app.db.Music
@@ -613,6 +614,9 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
                     }
                 }
                 if (!isAdded) return@launch
+                if (result.added > 0) {
+                    AchHelper.onScanAdded(requireContext())
+                }
                 /**
                  * 保存成功后清空选择。
                  */

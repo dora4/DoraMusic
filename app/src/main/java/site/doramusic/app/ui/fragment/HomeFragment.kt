@@ -49,6 +49,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.ARoutePath
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.conf.AppConfig.Companion.APP_NAME
@@ -419,6 +420,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 )
             }
             requireContext().startService(intent)
+            AchHelper.onSleepAchievement(requireContext())
         } else {
             startActivity(IntentUtils.getRequestOverlayPermissionIntent(requireContext().packageName))
         }

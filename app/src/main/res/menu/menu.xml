@@ -15,6 +15,10 @@
             android:icon="@drawable/ic_puzzle"
             android:title="@string/my_gallery" />
         <item
+            android:id="@+id/menu_achievement"
+            android:icon="@drawable/ic_award"
+            android:title="@string/ach_title"/>
+        <item
             android:id="@+id/menu_change_skin"
             android:icon="@drawable/ic_palette"
             android:title="@string/change_skin" />

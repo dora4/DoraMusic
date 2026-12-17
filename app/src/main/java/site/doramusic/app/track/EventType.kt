@@ -129,6 +129,11 @@ interface EventType {
         const val EVENT_TYPE_GALLERY = "gallery"
 
         /**
+         * 打开我的成就界面。
+         */
+        const val EVENT_TYPE_ACHIEVEMENT_CENTER = "achievement_center"
+
+        /**
          * 打开概率公示。
          */
         const val EVENT_TYPE_SHOW_PROBABILITY = "show_probability"

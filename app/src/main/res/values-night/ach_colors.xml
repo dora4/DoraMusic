@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+    <color name="ach_panel_bg">#2B2D30</color>
+    <color name="ach_panel_fg">#43454A</color>
+    <color name="ach_text_primary">#FFFFFF</color>
+    <color name="ach_text_secondary">#B0B0B0</color>
+    <color name="ach_divider">#585A60</color>
+    <color name="ach_track">#56585E</color>
+
+    <color name="ach_theme_default">#5CE1E6</color>
+    <color name="ach_on_theme">#FFFFFFFF</color>
+
+    <color name="ach_bronze">#C98A4B</color>
+    <color name="ach_bronze_light">#E0A66A</color>
+    <color name="ach_silver">#9AA6B2</color>
+    <color name="ach_silver_light">#B4BEC8</color>
+    <color name="ach_gold">#F5B301</color>
+    <color name="ach_gold_light">#FFD45E</color>
+    <color name="ach_diamond">#38BDF8</color>
+    <color name="ach_diamond_light">#7DDCF9</color>
+    <color name="ach_legend">#FF6B9D</color>
+    <color name="ach_legend_light">#FF9DBB</color>
+
+    <color name="ach_scrim">#B30F192D</color>
+    <color name="ach_toast_bg">#EB1A2025</color>
+    <color name="ach_note">#F5B301</color>
+    <color name="ach_hot">#FF6B9D</color>
+
+    <color name="achv_stroke_normal">#585A60</color>
+    <color name="achv_stroke_claimed">#4A4C51</color>
+    <color name="achv_reward_gold">#F5B301</color>
+    <color name="achv_action_normal">#B0B0B0</color>
+    <color name="achv_action_ready">#FFFFFF</color>
+    <color name="achv_action_claimed">#80838A</color>
+
+    <color name="achv_rarity_common">#3A3C41</color>
+    <color name="achv_rarity_rare">#2F3D4A</color>
+    <color name="achv_rarity_epic">#3A3242</color>
+    <color name="achv_rarity_legend">#423A2C</color>
+    <color name="achv_rarity_label_bg">#3A3C41</color>
+
+    <color name="achv_card_bg">#43454A</color>
+    <color name="achv_card_bg_dim">#3A3C40</color>
+    <color name="achv_text_secondary">#B0B0B0</color>
+
+    <color name="ach_claimed_name">#989CA1</color>
+    <color name="ach_claimed_desc">#6E7278</color>
+    <color name="ach_claimed_bar">#4E5157</color>
+    <color name="ach_claimed_reward">#787C82</color>
+    <color name="ach_claimed_badge">#5A5E64</color>
+    <color name="ach_claimed_btn_bg">#33363B</color>
+</resources>

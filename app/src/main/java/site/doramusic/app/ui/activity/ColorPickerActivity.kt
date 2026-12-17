@@ -26,6 +26,7 @@ import site.doramusic.app.util.PrefsManager
 import androidx.core.graphics.drawable.toDrawable
 import androidx.lifecycle.lifecycleScope
 import dora.widget.colorpicker.listener.OnColorSelectListener
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.track.EventType
 import site.doramusic.app.track.TrackAnalysis
 import site.doramusic.app.util.ThemeSelector
@@ -159,6 +160,8 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
         })
     }
 
+
+
     /**
      * 更换皮肤。
      */
@@ -280,6 +283,7 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
         RxBus.getInstance().post(ChangeSkinEvent())
         ThemeSelector.applyViewTheme(mBinding.statusbarColorPicker)
         ThemeSelector.applyViewTheme(mBinding.titlebarColorPicker)
+        AchHelper.onThemeAchievement(this)
         finish()
     }
 }

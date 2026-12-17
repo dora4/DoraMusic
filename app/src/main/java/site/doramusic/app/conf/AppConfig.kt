@@ -71,7 +71,7 @@ interface AppConfig {
 
         // 数据库相关
         const val DB_NAME = "db_doramusic"
-        const val DB_VERSION = 10
+        const val DB_VERSION = 11
         const val COLUMN_ORDER_ID = "order_id"
         const val COLUMN_TOKEN_AMOUNT = "token_amount"
         const val COLUMN_TOKEN_SYMBOL = "token_symbol"
@@ -132,5 +132,21 @@ interface AppConfig {
         const val GALLERY_UNDERSEA = "gallery_undersea" // 海底
         const val GALLERY_HIGHWAY = "gallery_highway" // 公路
         const val REQUEST_CODE_DRAW_CARD = 0
+
+        const val KEY_TOTAL_PLAY_MINUTES = "total_play_minutes"
+
+        const val KEY_PLAY_COUNT = "play_count"
+        const val KEY_SIGN_STREAK = "sign_streak"
+        const val KEY_SIGN_TOTAL = "sign_total_days"
+        const val KEY_FULLY_PLAYED = "fully_played_songs"
+        const val KEY_SKIPPED = "skipped_songs"
+        const val KEY_DRAW_COUNT = "gallery_draw_count"
+        const val KEY_GALLERY_DONE = "gallery_completed_count"
+        const val KEY_GALLERY_BOOK_MAX = "gallery_book_max_"
+        const val KEY_EXPLORE_FLAG = "explore_flag_"
+        const val KEY_EXPLORE_COUNT = "explore_count_"
+        const val SP_ACHIEVEMENT = "dora_music_achievement"
+        const val KEY_ROWS = "rows_json"
+        const val SP_ROWS = "dora_music_achievement_rows"
     }
 }

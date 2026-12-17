@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.AppConfig.Companion.ACTION_FAVORITE
 import site.doramusic.app.conf.AppConfig.Companion.ACTION_PAUSE_RESUME
 import site.doramusic.app.conf.AppConfig.Companion.ACTION_NEXT
@@ -85,6 +86,7 @@ class MusicPlayReceiver : BroadcastReceiver() {
                     }
                     MediaManager.updateFavorite(it.favorite)
                     saveFavorite(it, it.favorite)
+                    AchHelper.onFavoriteChanged(context, it.favorite)
                     RxBus.getInstance().post(RefreshFavoriteEvent())
                 }
             }

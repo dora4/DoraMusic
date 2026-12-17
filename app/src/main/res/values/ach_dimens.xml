@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+    <dimen name="ach_card_corner">6dp</dimen>
+    <dimen name="ach_card_gap">8dp</dimen>
+    <dimen name="ach_page_padding">14dp</dimen>
+    <dimen name="ach_badge_size">44dp</dimen>
+    <dimen name="achv_stroke">1dp</dimen>
+
+    <dimen name="ach_dialog_claim_width">300dp</dimen>
+    <dimen name="ach_dialog_detail_width">300dp</dimen>
+    <dimen name="ach_dialog_queue_width">300dp</dimen>
+    <dimen name="ach_dialog_radius">12dp</dimen>
+</resources>
