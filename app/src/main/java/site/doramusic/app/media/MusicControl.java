@@ -21,6 +21,7 @@ import dora.util.LogUtils;
 import dora.util.RxBus;
 import dora.util.TextUtils;
 import dora.util.ToastUtils;
+import site.doramusic.app.achievement.AchHelper;
 import site.doramusic.app.conf.AppConfig;
 import site.doramusic.app.db.Music;
 import site.doramusic.app.event.PlayMusicEvent;
@@ -61,12 +62,19 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
 
     private long mTotalPlayedMs = 0;
 
+    /** 成就：已为“累计播放歌曲”计过数的指纹，避免暂停恢复/拖动重复计数 */
+    private String mCountedSongKey = null;
+
+    /** 成就：起播序号，同一首重播也算新的一次播放 */
+    private long mPlaySeq = 0;
+
     /**
      * 最小有效播放时长，过滤刷歌和误触（单位ms）。
      */
     private static final long MIN_VALID_PLAY_MS = 3000;
 
     private BassBoost bassBoost;
+    private Equalizer equalizer;
 
     public MusicControl(Context context) {
         this.mContext = context;
@@ -103,6 +111,21 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
 
     public boolean isSeeking() {
         return mSeeking;
+    }
+
+    private void releaseEffects() {
+        try {
+            if (bassBoost != null) {
+                bassBoost.release();
+                bassBoost = null;
+            }
+        } catch (Exception ignore) {}
+        try {
+            if (equalizer != null) {
+                equalizer.release();
+                equalizer = null;
+            }
+        } catch (Exception ignore) {}
     }
 
     /**
@@ -146,14 +169,14 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
      */
     public int[] getEqualizerFreq() {
         int audioSessionId = mMediaPlayer.getAudioSessionId();
-        Equalizer equalizer = new Equalizer(0, audioSessionId);
-        short bands = equalizer.getNumberOfBands();
+        Equalizer tempEq = new Equalizer(0, audioSessionId);
+        short bands = tempEq.getNumberOfBands();
         int[] freqs = new int[bands];
         for (short i = 0; i < bands; i++) {
-            int centerFreq = equalizer.getCenterFreq(i) / 1000;
+            int centerFreq = tempEq.getCenterFreq(i) / 1000;
             freqs[i] = centerFreq;
         }
-        equalizer.release();
+        tempEq.release();
         return freqs;
     }
 
@@ -163,8 +186,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
      * @param bandLevels 均衡器参数
      */
     public void setEqualizer(int[] bandLevels) {
-        Equalizer equalizer = getEqualizer(bandLevels);
-        if (equalizer != null) {
+        Equalizer newEq = getEqualizer(bandLevels);
+        if (newEq != null) {
+            equalizer = newEq;
             equalizer.setEnabled(true);
             equalizer.setParameterListener(new Equalizer.OnParameterChangeListener() {
                 @Override
@@ -181,16 +205,16 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             LogUtils.e("Equalizer 初始化失败：无效的 audioSessionId");
             return null;
         }
-        Equalizer equalizer = new Equalizer(1, audioSessionId);
+        Equalizer eq = new Equalizer(1, audioSessionId);
         // 获取均衡控制器支持最小值和最大值
-        short minEQLevel = equalizer.getBandLevelRange()[0];  // 第一个下标为最低的限度范围
-        short maxEQLevel = equalizer.getBandLevelRange()[1];  // 第二个下标为最高的限度范围
+        short minEQLevel = eq.getBandLevelRange()[0];  // 第一个下标为最低的限度范围
+        short maxEQLevel = eq.getBandLevelRange()[1];  // 第二个下标为最高的限度范围
         int distanceEQLevel = maxEQLevel - minEQLevel;
         int singleEQLevel = distanceEQLevel / 25;
         for (short i = 0; i < bandLevels.length; i++) {
-            equalizer.setBandLevel(i, (short) (singleEQLevel * bandLevels[i]));
+            eq.setBandLevel(i, (short) (singleEQLevel * bandLevels[i]));
         }
-        return equalizer;
+        return eq;
     }
 
     /**
@@ -250,6 +274,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         }
         // 切歌：中途结束（内部幂等，重复调用不会重复累加）
         commitCurrentPlayDuration(false);
+        releaseEffects();
         mCurPlayIndex = pos;
         mPendingProgress = 0;
         mMediaPlayer.reset();
@@ -290,8 +315,27 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             ToastUtils.showShort(mContext, "歌曲路径为空");
         }
         mCurMusic = mPlaylist.get(mCurPlayIndex);
+        // 成就：切到新的一首，清计数指纹，让接下来真正起播时必定计一次
+        mCountedSongKey = null;
         sendPlayMusicEvent();
         return true;
+    }
+
+    /**
+     * 成就专用：起播即计一次“累计播放歌曲”（PLAYED_SONGS）。
+     * 不参与任何播放逻辑；不设时长门槛，只要真正 start 就算。
+     * 用 songId@seq 去重：暂停恢复/拖动不会重复计数，切歌/重播 seq 变化会再计一次。
+     */
+    private void markSongPlayedOnce() {
+        if (mCurMusic == null) {
+            return;
+        }
+        String key = mCurMusic.songId + "@" + mPlaySeq;
+        if (key.equals(mCountedSongKey)) {
+            return;
+        }
+        mCountedSongKey = key;
+        AchHelper.INSTANCE.onSongStarted(mContext);
     }
 
     /**
@@ -308,6 +352,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             saveRecentMusic(mCurMusic);
             mLastPos = mMediaPlayer.getCurrentPosition();
             mTotalPlayedMs = 0;
+            // ===== 成就：起播即计一次播放 =====
+            mPlaySeq++;
+            markSongPlayedOnce();
             sendPlayMusicEvent();
             return true;
         }
@@ -344,12 +391,14 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         mPlayState = MPS_PLAYING;
         mCurMusic = mPlaylist.get(mCurPlayIndex);
         // PREPARE → PLAYING 属于首次起播，重置计时；PAUSE → PLAYING 只挪基准点
+        boolean firstStart = (mLastPos == 0 && mTotalPlayedMs == 0);
         if (mLastPos == 0 && mTotalPlayedMs == 0) {
             // 首次起播，保持 resetTimer 后的初值即可
             mLastPos = mMediaPlayer.getCurrentPosition();
         } else {
             mLastPos = mMediaPlayer.getCurrentPosition();
         }
+        // ===== 成就：暂停恢复不计入“累计播放歌曲”，只有真正起播才计（见 markSongPlayedOnce） =====
         saveRecentMusic(mCurMusic);
         sendPlayMusicEvent();
         return true;
@@ -422,6 +471,8 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                     mPlayState = MPS_PLAYING;
                     mLastPos = mMediaPlayer.getCurrentPosition();
                     mTotalPlayedMs = 0;
+                    mPlaySeq++;
+                    markSongPlayedOnce();
                     sendPlayMusicEvent();
                 });
             } catch (Exception e) {
@@ -448,6 +499,8 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                     mPlayState = MPS_PLAYING;
                     mLastPos = mMediaPlayer.getCurrentPosition();
                     mTotalPlayedMs = 0;
+                    mPlaySeq++;
+                    markSongPlayedOnce();
                     sendPlayMusicEvent();
                 });
                 mMediaPlayer.prepare();
@@ -469,12 +522,13 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
     }
 
     AudioManager.OnAudioFocusChangeListener audioFocusListener = new AudioManager.OnAudioFocusChangeListener() {
-
         public void onAudioFocusChange(int focusChange) {
             if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
                 pause();
             } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
-                resume();
+                if (mCurMusic != null && !mPlaylist.isEmpty()) {
+                    resume();
+                }
             } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
                 mAudioManager.abandonAudioFocus(audioFocusListener);
                 pause();
@@ -632,6 +686,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
     public void clear() {
         // 中途结束（幂等）
         commitCurrentPlayDuration(false);
+        releaseEffects();
         mMediaPlayer.stop();
         mMediaPlayer.reset();
     }
@@ -646,7 +701,6 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
     }
 
     public interface OnConnectCompletionListener {
-
 
         void onConnectCompletion(IMediaService service);
     }
@@ -746,7 +800,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         switch (mPlayMode) {
             case MPM_PLAYLIST_LOOP:    // 列表循环
                 return moveRight();
-            case MPM_SEQUENTIAL_PLAYBACK:    // 顺序播放
+            case AppConfig.MPM_SEQUENTIAL_PLAYBACK:    // 顺序播放
                 if (mCurPlayIndex != mPlaylist.size() - 1) {
                     return moveRight();
                 } else {
@@ -775,7 +829,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         // 整首播放完毕：计入一首
         commitCurrentPlayDuration(true);
         RxBus.getInstance().post(new RefreshStatEvent());
-        next();
+        if (!mPlaylist.isEmpty()) {
+            next();
+        }
     }
 
     /**
@@ -794,8 +850,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
     /**
      * 修正缓冲播放的进度在合理的范围内。
      *
-     * @param progress 进度
-     * @return 修正边界后的进度
+     * @param progress 修正边界后的进度
      */
     private int reviseSeekValue(int progress) {
         if (progress < 0) {
@@ -866,7 +921,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
     /**
      * 获取当前的播放状态。
      *
-     * @return 播放状态
+     * @return 当前的播放状态
      */
     public int getPlayState() {
         return mPlayState;
@@ -887,6 +942,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
     public void exit() {
         // 中途结束（幂等）
         commitCurrentPlayDuration(false);
+        releaseEffects();
         mMediaPlayer.stop();
         mMediaPlayer.release();
         mCurPlayIndex = -1;
@@ -898,7 +954,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
      *
      * @param playlist 播放列表
      * @param id 歌曲ID
-     * @return 歌曲在当前播放列表中的位置
+     * @return 歌曲在播放列表中的位置
      */
     public int seekPosById(List<Music> playlist, int id) {
         if (id == -1) {
@@ -1030,6 +1086,12 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             }
         }
         long fullDuration = realDuration > 0 ? realDuration : (mCurMusic.duration > 0 ? mCurMusic.duration : playedMs);
+        // ===== 成就：完整播完 / 中途切走（本方法幂等，不会重复计数） =====
+        if (isComplete) {
+            AchHelper.INSTANCE.onFullyPlayed(mContext);
+        } else {
+            AchHelper.INSTANCE.onSkipped(mContext);
+        }
         if (isComplete) {
             PlayStatManager.sendPlayEvent(EventType.EVENT_TYPE_PLAY_FINISH_COMPLETE, playedMs);
             PlayStatManager.addPlayRecord(mCurMusic.songId, mCurMusic.musicName, fullDuration, playedMs);

@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.track.EventType
 import site.doramusic.app.track.TrackAnalysis
@@ -99,6 +100,7 @@ class PlayModeControl(private val context: Context) : AppConfig {
                 ToastUtils.showShort(context.getString(R.string.playlist_loop))
             }
         }
+        AchHelper.onPlayModeChanged(context)
     }
 
     /**
@@ -178,5 +180,6 @@ class PlayModeControl(private val context: Context) : AppConfig {
                 MediaManager.playMode = AppConfig.MPM_PLAYLIST_LOOP
             }
         }
+        AchHelper.onPlayModeChanged(context)
     }
 }

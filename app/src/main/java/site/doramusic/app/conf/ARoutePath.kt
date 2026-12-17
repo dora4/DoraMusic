@@ -13,6 +13,7 @@ interface ARoutePath {
         const val ACTIVITY_PROTOCOL = "$GROUP_APP/ProtocolActivity"
 
         const val ACTIVITY_HELP_CENTER = "$GROUP_APP/HelpCenterActivity"
+        const val ACTIVITY_ACHIEVEMENT_CENTER = "$GROUP_APP/AchievementCenterActivity"
         const val ACTIVITY_BROWSER = "$GROUP_APP/BrowserActivity"
         const val ACTIVITY_DONATION = "$GROUP_APP/DonationActivity"
         const val ACTIVITY_CHAT_ROOM = "$GROUP_APP/ChatRoomActivity"

@@ -23,6 +23,9 @@ import site.doramusic.app.databinding.ActivityDrawCardBinding
 import site.doramusic.app.track.EventType
 import site.doramusic.app.track.TrackAnalysis
 import site.doramusic.app.util.ThemeSelector
+import site.doramusic.app.achievement.data.AchievementDataSource
+import site.doramusic.app.achievement.engine.AchievementEngine
+import site.doramusic.app.achievement.event.AchieveEvent
 
 /**
  * 抽卡界面。
@@ -204,6 +207,13 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
             val card = gallery.drawCardIgnoreDrawn() // 随机抽一张
             if (card != null) {
                 card.isDrawn = true
+
+                // ===== 成就：抽卡次数（按动作计，重复卡也计入，积分已扣） =====
+                val ds = AchievementDataSource.get(this@DrawCardActivity)
+                ds.onDraw(1)
+                AchievementEngine.get(this@DrawCardActivity)
+                    .onEvent(AchieveEvent.GALLERY_DRAW_COUNT, ds.totalDrawCount())
+
                 val index = galleryCards.indexOfFirst { it.number == card.number }
                 if (index != -1) {
                     val holder = binding.recyclerView.findViewHolderForAdapterPosition(index)
@@ -241,12 +251,23 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
                                 .addWhereEqualTo("gallery_id", galleryId)
                                 .andWhereEqualTo("is_drawn", true)
                         )
+                        // ===== 成就：单本已集齐张数（DS 内部只增不减，取历史最大值） =====
+                        ds.setSingleGalleryCount(galleryId, num.toInt())
+                        AchievementEngine.get(this@DrawCardActivity)
+                            .onEvent(AchieveEvent.GALLERY_SINGLE_MAX, num)
+
                         if (num >= 54 && !SPUtils.readBoolean(this@DrawCardActivity, galleryId)) {
                             // 完成图鉴
                             TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_COMPLETE_GALLERY,
                                 mapOf("gallery_id" to galleryId)
                             )
                             SPUtils.writeBoolean(this@DrawCardActivity, galleryId, true)
+
+                            // ===== 成就：图鉴集齐本数 =====
+                            ds.onGalleryCompleted(1)
+                            AchievementEngine.Companion.get(this@DrawCardActivity)
+                                .onEvent(AchieveEvent.GALLERY_DONE_COUNT, galleryId)
+
                             showLongToast(getString(R.string.collection_complete))
                         }
                     }

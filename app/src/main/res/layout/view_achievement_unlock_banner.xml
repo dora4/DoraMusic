@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/achBannerRoot"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_ach_toast"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="15dp"
+    android:paddingTop="9dp"
+    android:paddingEnd="15dp"
+    android:paddingBottom="9dp">
+
+    <ImageView
+        android:id="@+id/achBannerIcon"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:contentDescription="@string/ach_title"
+        android:src="@drawable/ic_ach_crown"
+        app:tint="@color/ach_gold" />
+
+    <TextView
+        android:id="@+id/achBannerText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="7dp"
+        android:maxLines="1"
+        android:textColor="#FFFFFFFF"
+        android:textSize="12sp" />
+</LinearLayout>

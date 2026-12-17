@@ -38,6 +38,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import site.doramusic.app.BuildConfig
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchievementUnlockPresenter
+import site.doramusic.app.achievement.data.AchievementDataSource
+import site.doramusic.app.achievement.engine.AchievementEngine
+import site.doramusic.app.achievement.event.AchieveEvent
 import site.doramusic.app.ui.OnBackListener
 import site.doramusic.app.conf.ARoutePath
 import site.doramusic.app.conf.AppConfig
@@ -320,13 +324,23 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
 
     private fun handleCheckIn(record: CheckIn, isNew: Boolean) {
         if (isNew) {
+            val total = AchievementDataSource.get(this).signTotalDays() + 1
+            // 先落库，评估器读的是 DataSource，不是 payload
+            AchievementDataSource.get(this).onSign(record.streakDays, total)
+            // 再推事件，和 MusicTimer 那行写法完全一致
+            AchievementEngine.get(this)
+                .onEvent(AchieveEvent.SIGN_STREAK, record.streakDays)
+            AchievementEngine.get(this)
+                .onEvent(AchieveEvent.SIGN_TOTAL_DAYS, total)
+
             TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_DAILY_CHECK_IN,
                 mapOf(
                     "points" to record.totalPoints,
                     "base" to record.basePoints,
                     "bonus" to record.bonusPoints,
                     "streak" to record.streakDays,
-                    "stage" to record.stage)
+                    "stage" to record.stage
+                )
             )
             if (!isFinishing && !isDestroyed) {
                 showLongToast(getString(R.string.daily_check_in_reward, record.totalPoints))
@@ -462,6 +476,11 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                 R.id.menu_gallery_list -> {
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_GALLERY)
                     open(ARoutePath.ACTIVITY_GALLERY_LIST)
+                }
+                // 我的成就
+                R.id.menu_achievement -> {
+                    TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_ACHIEVEMENT_CENTER)
+                    open(ARoutePath.ACTIVITY_ACHIEVEMENT_CENTER)
                 }
                 // 更换皮肤
                 R.id.menu_change_skin -> {
@@ -642,5 +661,15 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
         if (!backListeners.contains(listener)) {
             backListeners.remove(listener)
         }
+    }
+
+    override fun onPostResume() {
+        AchievementUnlockPresenter.attach(this)
+        super.onPostResume()
+    }
+
+    override fun onPause() {
+        AchievementUnlockPresenter.detach(this)
+        super.onPause()
     }
 }

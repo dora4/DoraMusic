@@ -46,6 +46,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.conf.AppConfig.Companion.COLOR_THEME
 import site.doramusic.app.db.Music
@@ -481,7 +482,6 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             MediaManager.setSeeking(true)
         }
     }
-
     override fun onStopTrackingTouch(seekBar: SeekBar) {
         if (seekBar === sbMusicPlayPlayback) {
             playAuto = true
@@ -500,6 +500,8 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                     mapOf("source" to "player")
                 )
             }
+            // 拖拽进度成就：松手即算用过一次
+            AchHelper.onSeek(manager.view.context)
         } else if (seekBar === sbMusicPlayVolume) {
             val volumeProgress = seekBar.progress
             TrackAnalysis.report(
@@ -511,6 +513,8 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                     "max_volume" to maxVolume
                 )
             )
+            // 拖拽音量成就：松手即算用过一次
+            AchHelper.onVolume(manager.view.context)
         }
     }
 
@@ -645,11 +649,15 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                         )
                         refreshFavorite(0)
                     }
+                    AchHelper.onFavoriteChanged(
+                        manager.view.context, it.favorite)
                     RxBus.getInstance().post(RefreshFavoriteEvent())
                 }
             }
         }
     }
+
+
 
     /**
      * 加载歌词。

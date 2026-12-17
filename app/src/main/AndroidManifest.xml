@@ -129,6 +129,11 @@
             android:launchMode="singleTop" />
 
         <activity
+            android:name=".achievement.ui.AchievementCenterActivity"
+            android:exported="false"
+            android:label="成就中心"
+            android:launchMode="singleTop" />
+        <activity
             android:name=".ui.activity.PlayVideoActivity"
             android:exported="false"
             android:label="视频播放器"

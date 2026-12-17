@@ -10,6 +10,8 @@ import java.util.TimerTask;
 import dora.util.GlobalContext;
 import dora.util.SPUtils;
 import site.doramusic.app.conf.AppConfig;
+import site.doramusic.app.achievement.engine.AchievementEngine;
+import site.doramusic.app.achievement.event.AchieveEvent;
 import site.doramusic.app.media.MediaManager;
 import site.doramusic.app.score.PointsManager;
 import site.doramusic.app.score.PointsSource;
@@ -20,7 +22,7 @@ import site.doramusic.app.score.PointsSource;
  * 1. 定时刷新播放进度
  * 2. 统计有效播放时长（音符）
  * 3. 每分钟自动奖励音符
- * 4. 全局累计听歌分钟，用于解锁播放器系统背景
+ * 4. 全局累计听歌分钟，用于解锁播放器系统背景 + 成就推送
  * SPUtils 只支持 int/string/boolean，碎片时间改用秒（int）存储
  */
 public class MusicTimer {
@@ -50,7 +52,7 @@ public class MusicTimer {
     /**
      * 总播放时长基准，用于解锁功能和成就等，和播放统计不是同一套算法。
      */
-    public static final String KEY_TOTAL_PLAY_MINUTES = "total_play_minutes";
+    public static final String KEY_TOTAL_PLAY_MINUTES = AppConfig.KEY_TOTAL_PLAY_MINUTES;
     private static final String KEY_PENDING_SECONDS = "pending_seconds";
 
     private static final int UNLOCK_BG1_MIN = 1;
@@ -160,6 +162,8 @@ public class MusicTimer {
                         pendingSeconds = 0;
                         totalPlayMinutes++;
                         SPUtils.writeInteger(context, KEY_TOTAL_PLAY_MINUTES, totalPlayMinutes);
+                        AchievementEngine.Companion.get(context)
+                                .onEvent(AchieveEvent.PLAY_MINUTES, totalPlayMinutes);
                         // 解锁判断
                         if (totalPlayMinutes >= UNLOCK_BG1_MIN && !SPUtils.readBoolean(context, SYSTEM_BACKGROUND_1, false)) {
                             SPUtils.writeBoolean(context, SYSTEM_BACKGROUND_1, true);
