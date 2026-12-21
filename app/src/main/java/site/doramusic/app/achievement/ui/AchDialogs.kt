@@ -2,6 +2,7 @@ package site.doramusic.app.achievement.ui
 
 import android.app.Activity
 import android.app.Dialog
+import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +13,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import site.doramusic.app.R
 import site.doramusic.app.achievement.AchCat
+import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.achievement.vm.AchieveItemVM
 import site.doramusic.app.util.ThemeSelector
 
@@ -29,7 +31,7 @@ object AchDialogs {
         view.findViewById<TextView>(R.id.achClaimGain).text = "+${vm.reward}"
         view.findViewById<TextView>(R.id.achClaimName).text = vm.name
         val pt = view.findViewById<TextView>(R.id.achClaimPt)
-        pt.text = "成就点 +${vm.points} · 成就达成！"
+        pt.text = activity.getString(R.string.ach_claim_points_format, vm.points)
         pt.setTextColor(accent)
         val ok = view.findViewById<TextView>(R.id.achClaimOk)
         ok.background = GradientDrawable().apply {
@@ -59,13 +61,16 @@ object AchDialogs {
         view.findViewById<ImageView>(R.id.achDetailBadgeIcon).setImageResource(AchIcons.of(vm.icon))
         view.findViewById<TextView>(R.id.achDetailName).text = vm.name
         view.findViewById<TextView>(R.id.achDetailRarity).text =
-            "${AchCat.title(vm.category)} · ${vm.rarity.label}品质"
+            activity.getString(R.string.ach_detail_rarity_format, AchCat.title(vm.category), vm.rarity.label)
         // ★ 补：描述行（布局里已加 achDetailDesc）
         view.findViewById<TextView>(R.id.achDetailDesc)?.text = vm.desc
-        view.findViewById<TextView>(R.id.achDetailCondition).text = "${vm.target} ${vm.unitLabel}"
+        view.findViewById<TextView>(R.id.achDetailCondition).text =
+            activity.getString(R.string.ach_condition_format, vm.target, vm.unitLabel)
         view.findViewById<TextView>(R.id.achDetailProgress).text = vm.progressText
-        view.findViewById<TextView>(R.id.achDetailReward).text = "+${vm.reward} 音符"
-        view.findViewById<TextView>(R.id.achDetailPoints).text = "+${vm.points} 点"
+        view.findViewById<TextView>(R.id.achDetailReward).text =
+            activity.getString(R.string.ach_detail_reward_format, vm.reward)
+        view.findViewById<TextView>(R.id.achDetailPoints).text =
+            activity.getString(R.string.ach_detail_points_format, vm.points)
         listOf(
             R.id.achDetailCondition,
             R.id.achDetailProgress,
@@ -80,13 +85,32 @@ object AchDialogs {
             cornerRadius = activity.dp(6f)
             setColor(accent)
         }
+        // 已领取：「我要炫耀」，可分享给好友；其余：知道了
         ok.text = if (vm.isClaimed) {
-            activity.getString(R.string.ach_btn_claimed)
+            activity.getString(R.string.ach_btn_showoff)
         } else {
             activity.getString(R.string.ach_detail_known)
         }
-        ok.setOnClickListener { dialog.dismiss() }
+        ok.setOnClickListener {
+            dialog.dismiss()
+            if (vm.isClaimed) shareAchievement(activity, vm)
+        }
         show(dialog, view, R.dimen.ach_dialog_detail_width)
+    }
+
+    /** 炫耀成就：系统分享，文案带成就名 + 与普通分享一致的下载链接 */
+    fun shareAchievement(activity: Activity, vm: AchieveItemVM) {
+        AchHelper.onShare(activity)
+        val shareText = activity.getString(R.string.ach_showoff_content, vm.name) +
+            "\n" + activity.getString(R.string.share_download_link)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        runCatching {
+            activity.startActivity(Intent.createChooser(intent,
+                activity.getString(R.string.select_sharing_method)))
+        }
     }
 
     private fun show(dialog: Dialog, content: View, widthDimen: Int) {

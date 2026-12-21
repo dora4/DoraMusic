@@ -162,8 +162,8 @@ internal object ExploreFlags {
     /** 需要累计次数的探索 source（对应 JSON 里 target≥10 的阶梯成就） */
     private val COUNTS = setOf(
         "EXPLORE_THEME",       // 焕然一新1 / 五彩缤纷10 / 变色龙100
-        "EXPLORE_SLEEP",       // 安热入梦1 / 高枕无忧10 / 睡眠大师100
-        "EXPLORE_FAVORITE",    // 一见钟情1 / 爱不释手10 / 玲琅满目100
+        "EXPLORE_SLEEP",       // 安然入梦1 / 高枕无忧3 / 睡眠大师10
+        "EXPLORE_FAVORITE",    // 一见钟情1 / 爱不释手10 / 琳琅满目100
         "EXPLORE_BG",          // 换上新装1 / 变装舞会10 / 百变小樱100
     )
 

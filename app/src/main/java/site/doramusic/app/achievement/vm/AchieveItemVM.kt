@@ -1,5 +1,7 @@
 package site.doramusic.app.achievement.vm
 
+import dora.util.GlobalContext
+import site.doramusic.app.R
 import site.doramusic.app.achievement.AchievementDef
 import site.doramusic.app.achievement.Rarity
 import site.doramusic.app.achievement.data.UserAchievement
@@ -26,7 +28,7 @@ data class AchieveItemVM(
     val target: Long,
     val progress: Int,
     val status: Int,
-    val unitLabel: String = "次",
+    val unitLabel: String = "",
     val highlighted: Boolean = false,
     val hot: Boolean = false,          // ← 新增：对应 JSON "hot"，驱动 HOT 角标
     val modeTag: String? = null,       // ← 新增：达人双线标签（🎧完整听完 / ⏭未听完）
@@ -42,7 +44,10 @@ data class AchieveItemVM(
         get() = if (target <= 0L) 0f else (progress.toFloat() / target).coerceIn(0f, 1f)
 
     val progressText: String
-        get() = "$progress / $target $unitLabel"
+        get() {
+            val unit = unitLabel.ifEmpty { GlobalContext.get().getString(R.string.ach_unit_time) }
+            return GlobalContext.get().getString(R.string.ach_progress_format, progress, target, unit)
+        }
 
     val isOngoing: Boolean get() = status == AchieveStatus.ONGOING
     val isClaimable: Boolean get() = status == AchieveStatus.CLAIMABLE
@@ -64,8 +69,6 @@ data class AchieveItemVM(
                 status = ua?.status ?: AchieveStatus.ONGOING,
                 unitLabel = def.unitLabel,
                 highlighted = highlighted,
-                hot = def.hot,          // ← 透传
-                modeTag = def.modeTag,  // ← 透传
-            )
+                hot = def.hot,)
     }
 }

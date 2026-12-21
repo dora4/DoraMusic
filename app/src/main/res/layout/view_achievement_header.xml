@@ -107,19 +107,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 分类 Tab：文字标签 + 底部短横线（对齐「播放器背景」页） -->
-    <LinearLayout
-        android:id="@+id/achTabs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/ach_page_padding"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="@dimen/ach_page_padding"
-        android:layout_marginBottom="4dp"
-        android:background="@color/ach_panel_fg"
-        android:elevation="1dp"
-        android:orientation="horizontal" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

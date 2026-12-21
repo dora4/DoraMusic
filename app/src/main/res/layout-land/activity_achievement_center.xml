@@ -31,6 +31,155 @@
             app:dview_title="@string/ach_title"
             app:dview_titleTextSize="@dimen/title_bar_text_size" />
 
+        <!-- 成就卡片：固定置顶，不随列表滚动 -->
+        <LinearLayout
+            android:id="@+id/achLevelCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ach_page_padding"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="@dimen/ach_page_padding"
+            android:layout_marginBottom="8dp"
+            android:background="@color/ach_theme_default"
+            android:elevation="5dp"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@string/ach_level_title"
+                    android:src="@drawable/ic_ach_star"
+                    app:tint="#FFE082" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:text="@string/ach_level_title"
+                    android:textColor="@color/ach_on_theme"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/achLevelPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_ach_note_badge"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:text="Lv.1"
+                    android:textColor="@color/ach_on_theme"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/achLevelSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:alpha="0.92"
+                android:textColor="@color/ach_on_theme"
+                android:textSize="11sp" />
+
+            <site.doramusic.app.achievement.ui.ProgressLine
+                android:id="@+id/achLevelBar"
+                android:layout_width="match_parent"
+                android:layout_height="6dp"
+                android:layout_marginTop="4dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/achLevelCurrent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:alpha="0.9"
+                    android:textColor="@color/ach_on_theme"
+                    android:textSize="10sp" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/achLevelNext"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:alpha="0.9"
+                    android:textColor="@color/ach_on_theme"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 水平分类 Tab：DoraTabBar（对齐「播放器背景」页的实现），位于卡片下方 -->
+        <dora.widget.DoraTabBar
+            android:id="@+id/achTabBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/ach_panel_fg"
+            android:paddingVertical="6dp"
+            app:dview_tb_tabIsDivided="false"
+            app:dview_tb_tabTextSize="13sp"
+            app:dview_tb_tabUnselectedTextColor="@color/ach_text_secondary"
+            app:dview_tb_tabSelectedTextColor="@color/skin_theme_color"
+            app:dview_tb_indicatorType="NORMAL"
+            app:dview_tb_indicatorColor="@color/skin_theme_color"
+            app:dview_tb_tabPadding="15dp" />
+
+        <!-- 当前分类标题 + 数量：固定，不随列表滚动 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="2dp">
+
+            <TextView
+                android:id="@+id/achListHead"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ach_list_all"
+                android:textColor="@color/ach_text_secondary"
+                android:textSize="12.5sp" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/achListCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ach_text_secondary"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/achList"
             android:layout_width="match_parent"
@@ -38,7 +187,7 @@
             android:layout_weight="1"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:paddingBottom="16dp"
+            android:paddingBottom="12dp"
             android:scrollbars="none" />
     </LinearLayout>
 </layout>

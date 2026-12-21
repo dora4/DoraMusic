@@ -66,6 +66,8 @@
     <string name="disconnect_wallet">Disconnect Wallet</string>
     <string name="share_with_friends">Share With Friends</string>
     <string name="share_content">"I found a great mobile music player: http://www.dorachat.com/doramusic-cn.apk"</string>
+    <!-- 与普通分享一致的下载链接，供炫耀分享复用（纯 URL，无需翻译） -->
+    <string name="share_download_link" translatable="false">http://www.dorachat.com/doramusic-cn.apk</string>
     <string name="select_sharing_method">Select sharing method</string>
     <string name="music_scan_successfully">Detected %1$d songs</string>
     <string name="no_songs_scanned">No songs scanned</string>

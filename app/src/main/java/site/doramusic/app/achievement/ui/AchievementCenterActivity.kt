@@ -1,7 +1,12 @@
 package site.doramusic.app.achievement.ui
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.activity.viewModels
@@ -12,10 +17,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.alibaba.android.arouter.facade.annotation.Route
 import dora.util.StatusBarUtils
+import dora.widget.DoraTabBar
 import kotlinx.coroutines.launch
 import site.doramusic.app.R
+import site.doramusic.app.achievement.AchCat
 import site.doramusic.app.achievement.AchievementState
-import site.doramusic.app.achievement.AchievementUnlockPresenter
 import site.doramusic.app.achievement.engine.AchievementEngine
 import site.doramusic.app.achievement.vm.AchieveItemVM
 import site.doramusic.app.achievement.vm.AchievementViewModel
@@ -39,7 +45,8 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
     private val engine by lazy { AchievementEngine.get(this) }
 
     private var accent: Int = 0
-    private var currentCategory: String = "all"
+    private var currentCategory: String = AchCat.ALL
+    private var tabKeys: List<String> = emptyList()
 
     override fun onSetStatusBar() {
         StatusBarUtils.setTransparencyStatusBar(this)
@@ -62,7 +69,30 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
         list = binding.achList
         list.layoutManager = LinearLayoutManager(this)
         list.adapter = adapter
+        // 成就卡片置顶固定：等级卡 + 分类计数不再作为列表 header，直接绑定 Activity 顶部视图
+        binding.achLevelCard.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR, intArrayOf(accent, accent),
+        ).apply { cornerRadius = dp(6f) }
+        setupTabs(binding)
         observe()
+    }
+
+    /** 水平分类 Tab：DoraTabBar（对齐「播放器背景」页的实现），位于卡片下方 */
+    private fun setupTabs(binding: ActivityAchievementCenterBinding) {
+        val tabBar = binding.achTabBar
+        tabBar.setTabTextSelectedColor(accent)
+        tabBar.setIndicatorColor(accent)
+        val tabs = AchCat.tabs()
+        tabKeys = tabs.map { it.first }
+        tabBar.setTextTabs(ArrayList(tabs.map { it.second }))
+        tabBar.setOnTabSelectListener(object : DoraTabBar.OnTabSelectListener {
+            override fun onTabSelected(position: Int) {
+                val cat = tabKeys.getOrNull(position) ?: return
+                onTabSelected(cat)
+            }
+
+            override fun onTabReselected(position: Int) {}
+        })
     }
 
     override fun getLayoutId(): Int {
@@ -81,22 +111,44 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
 
     private fun render(state: AchievementState) {
         currentCategory = state.currentCategory
-        val items = ArrayList<AchListItem>(state.visibleItems.size + 1)
-        items += AchListItem.Header(
-            level = state.level,
-            tabs = state.tabs,
-            cat = state.currentCategory,
-            count = state.visibleItems.size,
-        )
-        state.visibleItems.forEach { items += AchListItem.Item(it) }
-        adapter.submitList(items)
+        bindPinnedCard(state)
+        adapter.submitList(ArrayList(state.visibleItems))
         state.highlightKey?.let { key ->
             val pos = adapter.indexOfKey(key)
             if (pos >= 0) list.scrollToPosition(pos)
         }
     }
 
-    override fun onTabSelected(cat: String) {
+    /** 绑定置顶的等级卡片与分类计数（不再依赖 RecyclerView header） */
+    private fun bindPinnedCard(state: AchievementState) {
+        mBinding.achLevelPill.text = state.level.levelText
+        mBinding.achLevelSub.text = state.level.name
+        mBinding.achLevelBar.setColors(0x4DFFFFFF.toInt(), Color.WHITE)
+        mBinding.achLevelBar.setProgress((state.level.progress * 100).toInt(), 100, animate = false)
+        mBinding.achLevelCurrent.text =
+            getString(R.string.ach_level_current_format, state.level.points)
+        mBinding.achLevelNext.text = if (state.level.nextThreshold == Int.MAX_VALUE) {
+            getString(R.string.ach_level_max)
+        } else {
+            getString(R.string.ach_level_next_format, state.level.nextThreshold)
+        }
+        mBinding.achListHead.text = AchCat.title(state.currentCategory)
+        val count = state.visibleItems.size
+        val countStr = count.toString()
+        val countText = getString(R.string.ach_list_count_format, count)
+        val spannable = SpannableString(countText)
+        val numStart = countText.indexOf(countStr)
+        if (numStart >= 0) {
+            spannable.setSpan(
+                ForegroundColorSpan(accent),
+                numStart, numStart + countStr.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        }
+        mBinding.achListCount.text = spannable
+    }
+
+    private fun onTabSelected(cat: String) {
         if (cat == currentCategory) return
         vm.onCategoryPicked(cat)
         list.scrollToPosition(0)
@@ -111,6 +163,10 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
         AchDialogs.showDetail(this, vm)
     }
 
+    override fun onShare(vm: AchieveItemVM) {
+        AchDialogs.shareAchievement(this, vm)
+    }
+
     override fun onPostResume() {
         super.onPostResume()
         // 每次回到成就页面，重算一次，补历史漏的成就
@@ -123,4 +179,6 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
         super.onStop()
         lifecycleScope.launch { engine.flushNow() }
     }
+
+    private fun dp(value: Float): Float = value * resources.displayMetrics.density
 }

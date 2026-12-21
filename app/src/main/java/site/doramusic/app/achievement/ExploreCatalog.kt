@@ -1,5 +1,8 @@
 package site.doramusic.app.achievement
 
+import dora.util.GlobalContext
+import site.doramusic.app.R
+
 /**
  * 探索类 source 清单。
  *
@@ -19,21 +22,21 @@ object ExploreCatalog {
 
     val COUNT_SOURCES: Set<String> = setOf(COUNT_THEME_CHANGE, COUNT_NIGHT_MINUTES, COUNT_FAV_SONG)
 
-    /** 布尔型旗标 → 展示名（合并卡文案用） */
-    val FLAGS: List<Pair<String, String>> = listOf(
-        "EXPLORE_EQ_ADJUST" to "均衡器调节",
-        "EXPLORE_SHAKE_SWITCH" to "摇一摇",
-        "EXPLORE_TIMER_PAUSE" to "定时暂停",
-        "EXPLORE_PLAYLIST_LOCATE" to "播放列表定位",
-        "EXPLORE_SEEK_DRAG" to "进度拖拽",
-        "EXPLORE_PLAY_MODE_SWITCH" to "播放模式切换",
-        "EXPLORE_VOLUME_ADJUST" to "音量调节",
-        "EXPLORE_MEDIA_SCAN" to "扫描歌曲",
-        "EXPLORE_COVER_BG_CHANGE" to "播放器背景",
-        "EXPLORE_DARK_MODE_ON" to "深色模式",
-        "EXPLORE_SHARE_SONG" to "分享歌曲",
-        "EXPLORE_FEEDBACK" to "帮助反馈",
-        "EXPLORE_CHECK_UPDATE" to "检测更新",
+    /** 布尔型旗标 → 展示名资源 ID（合并卡文案用） */
+    val FLAGS: List<Pair<String, Int>> = listOf(
+        "EXPLORE_EQ_ADJUST" to R.string.ach_explore_eq,
+        "EXPLORE_SHAKE_SWITCH" to R.string.ach_explore_shake,
+        "EXPLORE_TIMER_PAUSE" to R.string.ach_explore_timer,
+        "EXPLORE_PLAYLIST_LOCATE" to R.string.ach_explore_locate,
+        "EXPLORE_SEEK_DRAG" to R.string.ach_explore_seek,
+        "EXPLORE_PLAY_MODE_SWITCH" to R.string.ach_explore_playmode,
+        "EXPLORE_VOLUME_ADJUST" to R.string.ach_explore_volume,
+        "EXPLORE_MEDIA_SCAN" to R.string.ach_explore_scan,
+        "EXPLORE_COVER_BG_CHANGE" to R.string.ach_explore_bg,
+        "EXPLORE_DARK_MODE_ON" to R.string.ach_explore_dark,
+        "EXPLORE_SHARE_SONG" to R.string.ach_explore_share,
+        "EXPLORE_FEEDBACK" to R.string.ach_explore_feedback,
+        "EXPLORE_CHECK_UPDATE" to R.string.ach_explore_version,
     )
 
     private val FLAG_KEYS: Set<String> = FLAGS.map { it.first }.toSet()
@@ -44,11 +47,15 @@ object ExploreCatalog {
 
     fun isFlag(source: String): Boolean = FLAG_KEYS.contains(source)
 
-    fun label(source: String): String =
-        FLAGS.firstOrNull { it.first == source }?.second ?: when (source) {
-            COUNT_THEME_CHANGE -> "换装达人"
-            COUNT_NIGHT_MINUTES -> "夜猫子"
-            COUNT_FAV_SONG -> "音乐收藏家"
-            else -> "探索发现"
+    fun label(source: String): String {
+        val ctx = GlobalContext.get()
+        val flagRes = FLAGS.firstOrNull { it.first == source }?.second
+        if (flagRes != null) return ctx.getString(flagRes)
+        return when (source) {
+            COUNT_THEME_CHANGE -> ctx.getString(R.string.ach_explore_count_theme)
+            COUNT_NIGHT_MINUTES -> ctx.getString(R.string.ach_explore_count_night)
+            COUNT_FAV_SONG -> ctx.getString(R.string.ach_explore_count_fav)
+            else -> ctx.getString(R.string.ach_merge_name)
         }
+    }
 }
