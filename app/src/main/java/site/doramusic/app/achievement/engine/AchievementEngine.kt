@@ -27,6 +27,7 @@ import site.doramusic.app.achievement.event.AchieveEventPayload
 import site.doramusic.app.achievement.event.AchieveToast
 import site.doramusic.app.achievement.event.AchievementUnlockBus
 import site.doramusic.app.achievement.vm.AchieveStatus
+import site.doramusic.app.R
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -178,8 +179,8 @@ class AchievementEngine private constructor(private val app: Context) {
             }
             val head = list.first().copy(
                 key = EXPLORE_MERGE_KEY,
-                name = "探索发现",
-                desc = "探索发现 +${list.size} 项",
+                name = app.getString(R.string.ach_merge_name),
+                desc = app.getString(R.string.ach_merge_desc_format, list.size),
                 points = list.sumOf { it.points },
                 reward = list.sumOf { it.reward },
                 unlockedAtMs = now,

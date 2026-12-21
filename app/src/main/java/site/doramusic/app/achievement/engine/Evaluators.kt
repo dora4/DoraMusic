@@ -107,7 +107,7 @@ class ExploreFlagEvaluator(private val ds: AchievementDataSource) : ProgressEval
 }
 
 /**
- * 计数型探索：主题/定时/收藏/背景 的 10、100 次阶梯。
+ * 计数型探索：主题/定时/收藏/背景 的多次阶梯（如 3、10、100 次）。
  * 判定与写入侧共用 [ExploreFlags]；priority(20) 高于 [ExploreFlagEvaluator]，
  * 保证计数型 source 优先走计数，不会被 flag 卡在 1。
  */

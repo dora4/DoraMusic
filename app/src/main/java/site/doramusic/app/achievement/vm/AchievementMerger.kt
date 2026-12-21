@@ -68,7 +68,7 @@ object AchievementMerger {
     }
 
     fun tabsOf(rows: Map<String, UserAchievement>): List<CategoryVM> =
-        AchCat.CATEGORIES.map { (key, name) ->
+        AchCat.categories().map { (key, name) ->
             val defs = AchievementRegistry.byCategory(key)
             CategoryVM(
                 key = key,

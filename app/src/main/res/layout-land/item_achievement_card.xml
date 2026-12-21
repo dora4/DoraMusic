@@ -110,7 +110,7 @@
                 android:paddingTop="4dp"
                 android:paddingBottom="4dp"
                 android:textSize="11sp"
-                android:text="进行中"
+                android:text="@string/ach_btn_ongoing"
                 android:textColor="@color/achv_action_normal"
                 android:background="@drawable/shape_achv_action_normal" />
         </LinearLayout>

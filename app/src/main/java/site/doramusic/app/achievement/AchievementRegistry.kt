@@ -48,16 +48,23 @@ object AchievementRegistry {
         loaded = true
     }
 
+    /**
+     * 只解析数值与 key，文本不固化：
+     * 成就名/描述的原文（JSON）仅作为兜底存进 [AchievementDef]，
+     * 展示时由 [AchText] 按 key 动态读取当前语言的字符串资源，
+     * 因此系统语言变化后无需重新解析，界面重新绑定即可拿到新语言。
+     */
     private fun parse(json: String) {
         val root = JSONObject(json)
         root.optJSONArray("items")?.forEachObj { o ->
+            val key = o.optStringDef("key")
             val d = AchievementDef(
-                key = o.optStringDef("key"),
+                key = key,
                 cat = o.optStringDef("cat"),
-                name = o.optStringDef("name"),
-                desc = o.optStringDef("desc"),
+                nameFallback = o.optStringDef("name"),
+                descFallback = o.optStringDef("desc"),
                 target = o.optLongDef("target", 1L).coerceAtLeast(1L),
-                unit = o.optStringDef("unit", "次"),
+                unit = o.optStringDef("unit", "time"),
                 reward = o.optIntDef("reward"),
                 points = o.optIntDef("points"),
                 rarity = Rarity.of(o.optStringDef("rarity", "bronze")),

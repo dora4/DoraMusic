@@ -1,5 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
-
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/achItemRoot"
@@ -18,6 +16,7 @@
     android:paddingEnd="12dp"
     android:paddingBottom="11dp">
 
+
     <!-- 品质徽章：Material 实心图标 + 品质色渐变底 -->
     <FrameLayout
         android:id="@+id/achBadgeBox"
@@ -32,18 +31,6 @@
             android:contentDescription="@string/ach_title"
             android:src="@drawable/ic_ach_star"
             app:tint="@color/ach_on_theme" />
-
-        <TextView
-            android:id="@+id/achBadgeRarity"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|center_horizontal"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:textSize="7.5sp"
-            android:textColor="@color/ach_on_theme"
-            android:textStyle="bold"
-            android:maxLines="1" />
     </FrameLayout>
 
     <LinearLayout
@@ -59,12 +46,14 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <!-- 标题超长跑马灯：宽度受限（0dp + weight），复用项目 DoraMarqueeTextView -->
+            <dora.widget.DoraMarqueeTextView
                 android:id="@+id/achName"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
+                android:layout_weight="1"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
                 android:textColor="@color/ach_text_primary"
                 android:textSize="14.5sp"
                 android:textStyle="bold" />
@@ -77,20 +66,21 @@
                 android:background="@color/ach_hot"
                 android:paddingStart="4dp"
                 android:paddingEnd="4dp"
-                android:text="HOT"
+                android:text="@string/ach_hot"
                 android:textColor="@color/ach_on_theme"
                 android:textSize="8.5sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>
 
-        <TextView
+        <!-- 内容超长跑马灯：复用项目 DoraMarqueeTextView -->
+        <dora.widget.DoraMarqueeTextView
             android:id="@+id/achDesc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:ellipsize="end"
-            android:maxLines="1"
+            android:marqueeRepeatLimit="marquee_forever"
+            android:scrollHorizontally="true"
             android:textColor="@color/ach_text_secondary"
             android:textSize="11.5sp" />
 
@@ -169,4 +159,4 @@
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
-</LinearLayout>
+    </LinearLayout>
