@@ -54,10 +54,11 @@ object AchievementMerger {
     fun levelOf(rows: Map<String, UserAchievement>): LevelVM {
         val points = claimedPoints(rows)
         val level = AchievementRegistry.levelOf(points)
-        val cur = AchievementRegistry.thresholdOf(level)
         val next = AchievementRegistry.nextThresholdOf(level)
-        val progress = if (next == Int.MAX_VALUE || next <= cur) 1f
-        else ((points - cur).toFloat() / (next - cur)).coerceIn(0f, 1f)
+        // 进度条 = 当前成就点 / 下一级门槛，表示「升到下一级」的完成度（如 705/1000 = 70.5%）
+        // 满级(next=MAX)时显示满格；升级后不归零，而是继续朝下一级门槛累计
+        val progress = if (next == Int.MAX_VALUE || next <= 0) 1f
+        else (points.toFloat() / next.toFloat()).coerceIn(0f, 1f)
         return LevelVM(
             level = level,
             name = LevelVM.nameOf(level),

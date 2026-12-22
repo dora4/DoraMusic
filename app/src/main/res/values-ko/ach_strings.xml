@@ -182,7 +182,8 @@
     <string name="ach_detail_reward_format">+%1$d 포인트</string>
     <string name="ach_detail_points_format">+%1$d 포인트</string>
     <string name="ach_merge_desc_format">발견 +%1$d건</string>
-    <string name="ach_level_current_format">%1$d 포인트</string>
+    <string name="ach_level_current_format">현재 %1$d 포인트</string>
+    <string name="ach_level_remaining_format">Lv.%2$d 까지 %1$d 포인트 남음</string>
     <string name="ach_level_next_format">%1$d 포인트</string>
     <string name="ach_list_count_format">총 %1$d건</string>
     <string name="ach_explore_eq">이퀄라이저</string>

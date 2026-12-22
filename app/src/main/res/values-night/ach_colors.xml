@@ -33,6 +33,7 @@
     <color name="achv_action_normal">#B0B0B0</color>
     <color name="achv_action_ready">#FFFFFF</color>
     <color name="achv_action_claimed">#80838A</color>
+    <color name="achv_action_normal_bg">#5A5D63</color>
 
     <color name="achv_rarity_common">#3A3C41</color>
     <color name="achv_rarity_rare">#2F3D4A</color>

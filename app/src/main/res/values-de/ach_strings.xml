@@ -182,7 +182,8 @@
     <string name="ach_detail_reward_format">+%1$d Punkte</string>
     <string name="ach_detail_points_format">+%1$d Pkt.</string>
     <string name="ach_merge_desc_format">Entdeckungen +%1$d</string>
-    <string name="ach_level_current_format">%1$d Pkt.</string>
+    <string name="ach_level_current_format">Aktuell: %1$d Pkt.</string>
+    <string name="ach_level_remaining_format">Noch %1$d Pkt. bis Lv.%2$d</string>
     <string name="ach_level_next_format">%1$d Pkt.</string>
     <string name="ach_list_count_format">%1$d gesamt</string>
     <string name="ach_explore_eq">Equalizer</string>
