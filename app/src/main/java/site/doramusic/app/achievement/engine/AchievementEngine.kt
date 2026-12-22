@@ -27,7 +27,6 @@ import site.doramusic.app.achievement.event.AchieveEventPayload
 import site.doramusic.app.achievement.event.AchieveToast
 import site.doramusic.app.achievement.event.AchievementUnlockBus
 import site.doramusic.app.achievement.vm.AchieveStatus
-import site.doramusic.app.R
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -53,9 +52,6 @@ class AchievementEngine private constructor(private val app: Context) {
 
     /** 待落库的脏行（key -> 最新状态） */
     private val pending = ConcurrentHashMap<String, UserAchievement>()
-
-    /** 同类轻成就合并窗口：explore 类 60s 内合并为一条聚合卡 */
-    private val mergeWindow = ConcurrentHashMap<String, MutableList<AchieveToast>>()
 
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val claimLock = Mutex()
@@ -158,36 +154,10 @@ class AchievementEngine private constructor(private val app: Context) {
             icon = def.icon,
             unlockedAtMs = now,
         )
-        if (def.isExplore) enqueueMerged(toast) else AchievementUnlockBus.emit(toast)
+        // 所有成就（含探索类）均作为独立卡片入队，由队列弹窗逐条翻页展示，不再叠加数量
+        AchievementUnlockBus.emit(toast)
         AchievementTracker.unlock(def.key)
         AchievementUnlockPresenter.notifyUnlocked()
-    }
-
-    /**
-     * 探索类轻成就 60s 合并窗口：一分钟内多条聚合为一条「探索发现 +N 项」。
-     * 第一条即时冒卡（保证「做完就有反馈」），后续合并成聚合卡。
-     */
-    private fun enqueueMerged(t: AchieveToast) {
-        val now = System.currentTimeMillis()
-        val list = mergeWindow.getOrPut(MERGE_BUCKET) { mutableListOf() }
-        synchronized(list) {
-            list.removeAll { now - it.unlockedAtMs > MERGE_WINDOW_MS }
-            list += t
-            if (list.size == 1) {
-                AchievementUnlockBus.emit(t)
-                return
-            }
-            val head = list.first().copy(
-                key = EXPLORE_MERGE_KEY,
-                name = app.getString(R.string.ach_merge_name),
-                desc = app.getString(R.string.ach_merge_desc_format, list.size),
-                points = list.sumOf { it.points },
-                reward = list.sumOf { it.reward },
-                unlockedAtMs = now,
-                count = list.size,
-            )
-            AchievementUnlockBus.emit(head)
-        }
     }
 
     /** 领取：唯一发奖口 */
@@ -264,12 +234,6 @@ class AchievementEngine private constructor(private val app: Context) {
 
     companion object {
         private const val TAG = "AchievementEngine"
-
-        const val EXPLORE_MERGE_KEY = "explore_merge"
-
-        /** 聚合桶 key，同时作为合并窗口的分组名 */
-        private const val MERGE_BUCKET = "explore"
-        private const val MERGE_WINDOW_MS = 60_000L
 
         @Volatile private var INSTANCE: AchievementEngine? = null
 
