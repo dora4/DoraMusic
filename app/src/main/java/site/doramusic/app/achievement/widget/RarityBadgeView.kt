@@ -43,10 +43,18 @@ class RarityBadgeView @JvmOverloads constructor(
     private var rarity: Rarity = Rarity.BRONZE
     private var label: String = Rarity.BRONZE.label
     private var dimmed = false
+    /** 是否绘制品质文字标签；解锁弹窗按设计稿隐藏，仅保留图标徽章 */
+    private var showLabel = true
 
-    fun bind(rarity: Rarity, iconRes: Int, dimmed: Boolean = false) {
+    fun bind(
+        rarity: Rarity,
+        iconRes: Int,
+        dimmed: Boolean = false,
+        showLabel: Boolean = true,
+    ) {
         this.rarity = rarity
         this.dimmed = dimmed
+        this.showLabel = showLabel
         this.label = rarity.label
         this.icon = AppCompatResources.getDrawable(context, iconRes)?.mutate()?.also {
             DrawableCompat.setTint(it, Color.WHITE)
@@ -78,19 +86,21 @@ class RarityBadgeView @JvmOverloads constructor(
             it.alpha = if (dimmed) 128 else 255
             it.draw(canvas)
         }
-        val cx = badgeSize / 2f
-        val textWidth = labelPaint.measureText(label)
-        val paddingX = 4f * density
-        val tagW = textWidth + paddingX * 2
-        // 标签矩形：水平居中，上下范围
-        val tagTop = badgeSize - labelH
-        val tagBottom = badgeSize
-        rect.set(cx - tagW / 2, tagTop, cx + tagW / 2, tagBottom)
-        canvas.drawRoundRect(rect, 3f * density, 3f * density, labelBgPaint)
-        // 文字：水平居中，底部留一点边距（这里 2.5dp）
-        val bottomMargin = 2.5f * density
-        val baselineY = tagBottom - bottomMargin - labelPaint.descent()
-        canvas.drawText(label, cx, baselineY, labelPaint)
+        if (showLabel) {
+            val cx = badgeSize / 2f
+            val textWidth = labelPaint.measureText(label)
+            val paddingX = 4f * density
+            val tagW = textWidth + paddingX * 2
+            // 标签矩形：水平居中，上下范围
+            val tagTop = badgeSize - labelH
+            val tagBottom = badgeSize
+            rect.set(cx - tagW / 2, tagTop, cx + tagW / 2, tagBottom)
+            canvas.drawRoundRect(rect, 3f * density, 3f * density, labelBgPaint)
+            // 文字：水平居中，底部留一点边距（这里 2.5dp）
+            val bottomMargin = 2.5f * density
+            val baselineY = tagBottom - bottomMargin - labelPaint.descent()
+            canvas.drawText(label, cx, baselineY, labelPaint)
+        }
     }
 
     override fun onDetachedFromWindow() {

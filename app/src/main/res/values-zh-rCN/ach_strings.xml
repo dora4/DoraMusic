@@ -182,7 +182,8 @@
     <string name="ach_detail_reward_format">+%1$d 音符</string>
     <string name="ach_detail_points_format">+%1$d 点</string>
     <string name="ach_merge_desc_format">探索发现 +%1$d 项</string>
-    <string name="ach_level_current_format">%1$d 成就点</string>
+    <string name="ach_level_current_format">当前 %1$d 成就点</string>
+    <string name="ach_level_remaining_format">距离 Lv.%2$d 还需 %1$d 成就点</string>
     <string name="ach_level_next_format">%1$d 点</string>
     <string name="ach_list_count_format">共 %1$d 项</string>
     <string name="ach_explore_eq">均衡器调节</string>

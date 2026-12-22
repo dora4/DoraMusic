@@ -91,6 +91,12 @@ object AchievementUnlockPresenter {
     }
 
     private fun onToast(t: AchieveToast) {
+        val current = dialog
+        if (current?.isShowing == true) {
+            // 已有弹窗在展示：追加到当前队列末尾，作为可翻到的「下一个」
+            current.append(listOf(t))
+            return
+        }
         if (pending.size >= MAX_PENDING) pending.removeFirst()
         pending.addLast(t)
         tryShow()
@@ -101,10 +107,18 @@ object AchievementUnlockPresenter {
         if (act.isFinishing) return
         if (dialog?.isShowing == true) return
         if (System.currentTimeMillis() - attachedAt < BOOT_DELAY_MS) return
-        val first = pending.removeFirstOrNull() ?: return
-        val d = AchievementQueueDialog(act, first) { tryShow() }
+        // 把当前待展示的一批一次性交给弹窗，在弹窗内翻页，不再逐张关闭重弹
+        val batch = pending.toList()
+        pending.clear()
+        if (batch.isEmpty()) return
+        val d = AchievementQueueDialog(act, batch) { onDialogClosed() }
         dialog = d
-        d.setOnDismissListener { if (dialog === d) dialog = null }
         d.show()
+    }
+
+    /** 弹窗关闭后清引用并尝试展示下一批；detach 期间 host 已空，tryShow 会直接返回 */
+    private fun onDialogClosed() {
+        dialog = null
+        tryShow()
     }
 }

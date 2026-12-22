@@ -87,6 +87,26 @@ class AchievementDataSource private constructor(
         if (count > store.getInt(key, 0)) store.putInt(key, count)
     }
 
+    // ---------- 历史回填（旧版升级上来，业务数据已在但成就 KV 未建立） ----------
+
+    /**
+     * 回填「已集齐图鉴本数」，取历史最大值：旧版本完成图鉴时只写了 SP 完成标记和数据库，
+     * 没有写成就 KV，升级后需要一个幂等的入口把真实本数补进来。只增不减，重复调用安全。
+     */
+    fun backfillGalleryDone(count: Int) {
+        if (count <= 0) return
+        if (count > completedGalleryCount()) store.putInt(AppConfig.KEY_GALLERY_DONE, count)
+    }
+
+    /** 回填「某本已集齐张数」，复用 [setSingleGalleryCount] 的只增不减语义 */
+    fun backfillSingleGallery(id: Any?, count: Int) = setSingleGalleryCount(id, count)
+
+    /** 回填「抽卡累计次数」，取历史最大值，只增不减 */
+    fun backfillDrawCount(count: Int) {
+        if (count <= 0) return
+        if (count > totalDrawCount()) store.putInt(AppConfig.KEY_DRAW_COUNT, count)
+    }
+
     /**
      * 布尔型探索（用过 ≥1 次即达成）：flag 置 true，并留一份 count=1 便于 UI 展示。
      * 重复调用无副作用（不会把 count 越加越高）。

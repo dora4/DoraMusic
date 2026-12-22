@@ -18,9 +18,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.alibaba.android.arouter.facade.annotation.Route
 import dora.util.StatusBarUtils
 import dora.widget.DoraTabBar
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import site.doramusic.app.R
 import site.doramusic.app.achievement.AchCat
+import site.doramusic.app.achievement.AchievementBackfill
 import site.doramusic.app.achievement.AchievementState
 import site.doramusic.app.achievement.engine.AchievementEngine
 import site.doramusic.app.achievement.vm.AchieveItemVM
@@ -122,7 +125,13 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
     /** 绑定置顶的等级卡片与分类计数（不再依赖 RecyclerView header） */
     private fun bindPinnedCard(state: AchievementState) {
         mBinding.achLevelPill.text = state.level.levelText
-        mBinding.achLevelSub.text = state.level.name
+        // 上方副标题：距离下一级还需多少成就点；满级时退回显示等级名称
+        mBinding.achLevelSub.text = if (state.level.nextThreshold == Int.MAX_VALUE) {
+            state.level.name
+        } else {
+            val remaining = (state.level.nextThreshold - state.level.points).coerceAtLeast(0)
+            getString(R.string.ach_level_remaining_format, remaining, state.level.level + 1)
+        }
         mBinding.achLevelBar.setColors(0x4DFFFFFF.toInt(), Color.WHITE)
         mBinding.achLevelBar.setProgress((state.level.progress * 100).toInt(), 100, animate = false)
         mBinding.achLevelCurrent.text =
@@ -169,8 +178,10 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
 
     override fun onPostResume() {
         super.onPostResume()
-        // 每次回到成就页面，重算一次，补历史漏的成就
+        // 每次回到成就页面，先把旧版本历史数据回填进成就 KV，再重算补历史漏的成就。
+        // 回填是幂等的（一次性标记 + 只增不减），resync 内部异步评估，不阻塞页面。
         lifecycleScope.launch {
+            withContext(Dispatchers.IO) { AchievementBackfill.backfillIfNeeded(this@AchievementCenterActivity) }
             engine.resync()
         }
     }

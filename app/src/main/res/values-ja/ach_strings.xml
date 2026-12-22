@@ -182,7 +182,8 @@
     <string name="ach_detail_reward_format">+%1$d ポイント</string>
     <string name="ach_detail_points_format">+%1$d ポイント</string>
     <string name="ach_merge_desc_format">発見 +%1$d 件</string>
-    <string name="ach_level_current_format">%1$d ポイント</string>
+    <string name="ach_level_current_format">現在 %1$d ポイント</string>
+    <string name="ach_level_remaining_format">Lv.%2$d まであと %1$d ポイント</string>
     <string name="ach_level_next_format">%1$d ポイント</string>
     <string name="ach_list_count_format">全 %1$d 件</string>
     <string name="ach_explore_eq">イコライザー</string>

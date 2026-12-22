@@ -35,6 +35,8 @@
     <color name="achv_action_normal">#777777</color>
     <color name="achv_action_ready">#FFFFFF</color>
     <color name="achv_action_claimed">#999999</color>
+    <!-- 弹窗次按钮（知道了/下一个）背景：深色模式下需提亮保证对比 -->
+    <color name="achv_action_normal_bg">#EEEEF3</color>
 
     <color name="achv_rarity_common">#ECECEC</color>
     <color name="achv_rarity_rare">#D7E8F8</color>

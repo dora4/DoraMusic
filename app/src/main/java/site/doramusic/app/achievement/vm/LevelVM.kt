@@ -4,7 +4,7 @@ import dora.util.GlobalContext
 import site.doramusic.app.R
 
 /**
- * 等级卡模型。progress 是「本级内进度」，0f..1f，直接绑进度条。
+ * 等级卡模型。progress 是「升到下一级」的完成度（当前点/下一级门槛），0f..1f，直接绑进度条。
  */
 data class LevelVM(
     val level: Int = 1,
