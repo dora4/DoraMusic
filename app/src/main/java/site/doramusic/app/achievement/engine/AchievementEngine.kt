@@ -42,7 +42,7 @@ data class ProgressPatch(val key: String, val progress: Int, val status: Int)
  *
  * 业务侧只需要接 2 个点：播放侧调 [onSource] 推事件、页面调 [claim]。
  */
-class AchievementEngine private constructor(private val app: Context) {
+class AchievementEngine private constructor(app: Context) {
 
     private val registry = AchievementRegistry
     private val repo = AchievementRepo.get(app)

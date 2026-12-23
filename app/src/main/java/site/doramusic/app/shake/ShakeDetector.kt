@@ -49,7 +49,7 @@ class ShakeDetector(val context: Context) : SensorEventListener {
             if (highX >= 10 || highY >= 10 || highZ >= 10) {
                 if (isShaking.compareAndSet(false, true)) {
                     onShakeListener?.onShake()
-                    AchHelper.onShakeAchievement(context)
+                    AchHelper.onShake(context)
                     shakeHandler.postDelayed(resetShakeRunnable, 2000)
                 }
             }

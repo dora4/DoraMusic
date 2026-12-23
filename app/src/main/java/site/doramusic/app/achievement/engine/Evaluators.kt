@@ -1,6 +1,5 @@
 package site.doramusic.app.achievement.engine
 
-import site.doramusic.app.achievement.ExploreCatalog
 import site.doramusic.app.achievement.data.AchievementDataSource
 import site.doramusic.app.achievement.data.ExploreFlags
 

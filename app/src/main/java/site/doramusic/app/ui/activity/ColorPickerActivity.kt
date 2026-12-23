@@ -283,7 +283,7 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
         RxBus.getInstance().post(ChangeSkinEvent())
         ThemeSelector.applyViewTheme(mBinding.statusbarColorPicker)
         ThemeSelector.applyViewTheme(mBinding.titlebarColorPicker)
-        AchHelper.onThemeAchievement(this)
+        AchHelper.onThemeChanged(this)
         finish()
     }
 }

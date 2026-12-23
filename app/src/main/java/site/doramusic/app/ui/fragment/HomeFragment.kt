@@ -418,7 +418,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 )
             }
             requireContext().startService(intent)
-            AchHelper.onSleepAchievement(requireContext())
+            AchHelper.onSleepTimer(requireContext())
         } else {
             startActivity(IntentUtils.getRequestOverlayPermissionIntent(requireContext().packageName))
         }
