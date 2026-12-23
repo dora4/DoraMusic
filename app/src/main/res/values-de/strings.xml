@@ -216,7 +216,7 @@
     <string name="tab_title_bg_gallery">Galerie-Hintergrund</string>
     <string name="tab_title_bg_mall">Shop-Hintergrund</string>
     <string name="tab_title_bg_system">System-Hintergrund</string>
-    <string name="bg_mall_buy_confirm">Möchtest du 10000 Punkte ausgeben, um【%1$s】zu kaufen?</string>
+    <string name="bg_mall_buy_confirm">Möchtest du %2$d Punkte ausgeben, um【%1$s】zu kaufen?</string>
     <string name="bg_mall_not_enough_note">Nicht genügend Punkte zum Kaufen</string>
     <string name="bg_mall_buy_success">Kauf erfolgreich, Hintergrund【%1$s】wurde angewendet</string>
     <string name="bg_mall_cost_format">%1$d Punkte</string>

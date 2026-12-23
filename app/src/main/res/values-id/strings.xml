@@ -216,7 +216,7 @@
     <string name="tab_title_bg_gallery">Latar galeri</string>
     <string name="tab_title_bg_mall">Latar toko</string>
     <string name="tab_title_bg_system">Latar sistem</string>
-    <string name="bg_mall_buy_confirm">Apakah kamu ingin menghabiskan 10000 poin untuk membeli【%1$s】?</string>
+    <string name="bg_mall_buy_confirm">Apakah kamu ingin menghabiskan %2$d poin untuk membeli【%1$s】?</string>
     <string name="bg_mall_not_enough_note">Poin tidak cukup untuk membeli</string>
     <string name="bg_mall_buy_success">Pembelian berhasil, latar belakang【%1$s】telah digunakan</string>
     <string name="bg_mall_cost_format">%1$d poin</string>

@@ -216,7 +216,7 @@
     <string name="tab_title_bg_gallery">พื้นหลังแกลเลอรี</string>
     <string name="tab_title_bg_mall">พื้นหลังร้านค้า</string>
     <string name="tab_title_bg_system">พื้นหลังระบบ</string>
-    <string name="bg_mall_buy_confirm">คุณต้องการใช้ 10000 คะแนนเพื่อซื้อ【%1$s】หรือไม่?</string>
+    <string name="bg_mall_buy_confirm">คุณต้องการใช้ %2$d คะแนนเพื่อซื้อ【%1$s】หรือไม่?</string>
     <string name="bg_mall_not_enough_note">คะแนนไม่พอสำหรับการซื้อ</string>
     <string name="bg_mall_buy_success">ซื้อสำเร็จ ได้ใช้พื้นหลัง【%1$s】แล้ว</string>
     <string name="bg_mall_cost_format">%1$d คะแนน</string>

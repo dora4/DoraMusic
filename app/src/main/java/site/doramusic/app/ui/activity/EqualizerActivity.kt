@@ -112,6 +112,22 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         mBinding.tvEqualizerDesc.setText(eqDescMap[checkedId] ?: R.string.eq_desc_off)
     }
 
+    /** 安全解析保存的分贝串，缓存为空或格式异常时回退到全 0，避免 NumberFormatException */
+    private fun parseSavedDecibels(size: Int): IntArray {
+        val result = IntArray(size)
+        val raw = prefsManager.getEqualizerDecibels()
+        if (raw.isEmpty()) return result
+        try {
+            val parts = raw.split(",")
+            for (i in 0 until minOf(parts.size, size)) {
+                result[i] = parts[i].trim().toInt()
+            }
+        } catch (e: NumberFormatException) {
+            return IntArray(size)
+        }
+        return result
+    }
+
     override fun initData(savedInstanceState: Bundle?, binding: ActivityEqualizerBinding) {
         binding.statusbarEqualizer.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             StatusBarUtils.getStatusBarHeight())
@@ -120,10 +136,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         prefsManager = PrefsManager(this)
         val equalizerFreq = getEqualizerFreq()
         val size = equalizerFreq.size
-        val decibels = IntArray(size)
-        val equalizerDecibels = prefsManager.getEqualizerDecibels()
-        val values = equalizerDecibels.split(",".toRegex()).toTypedArray()
-        if (equalizerDecibels == "" || (values.all { it == "0" } && values.size == size)) {
+        val decibels = parseSavedDecibels(size)
+        val allZero = decibels.all { it == 0 }
+        if (allZero) {
             // 默认选中第一个
             binding.rgEqualizer.check(R.id.rb_equalizer_off)
             updateEqualizerDesc(R.id.rb_equalizer_off)
@@ -132,15 +147,15 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
             binding.evEqualizer.setTouchable(false)
             binding.evEqualizer.resetState()
         } else {
-            for (i in values.indices) {
-                decibels[i] = Integer.valueOf(values[i])
-            }
-            // 选中自定义的tab
-            binding.rgEqualizer.check(R.id.rb_equalizer_custom)
-            updateEqualizerDesc(R.id.rb_equalizer_custom)
+            // 按保存的预设类型恢复对应 tab；无匹配（含老版本仅存分贝值）回退到自定义
+            val savedPreset = prefsManager.getEqualizerPreset()
+            val checkedId = eqNameMap.entries.firstOrNull { it.value == savedPreset }?.key
+                ?: R.id.rb_equalizer_custom
+            binding.rgEqualizer.check(checkedId)
+            updateEqualizerDesc(checkedId)
             binding.evEqualizer.setDecibels(decibels)
             onUpdateDecibel(decibels)
-            binding.evEqualizer.setTouchable(true)
+            binding.evEqualizer.setTouchable(checkedId == R.id.rb_equalizer_custom)
             binding.evEqualizer.resetState()
         }
         binding.rbEqualizerOff.buttonDrawable = BitmapDrawable()
@@ -176,6 +191,8 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         binding.evEqualizer.setOnUpdateDecibelListener(this)
 
         binding.rgEqualizer.setOnCheckedChangeListener { _, checkedId ->
+            // 记住选中的预设类型，下次进入直接定位到该 tab
+            prefsManager.saveEqualizerPreset(eqNameMap[checkedId] ?: "custom")
             // ===== 成就：点任意非“关闭” tab 记一次 =====
             markEqUsed(checkedId)
             when (checkedId) {
@@ -196,12 +213,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                         mapOf("type" to "custom")
                     )
                     updateEqualizerDesc(checkedId)
-                    val equalizerDecibelsSP = prefsManager.getEqualizerDecibels()
-                    val splitDecibels = equalizerDecibelsSP.split(",".toRegex()).toTypedArray()
-                    val result = IntArray(splitDecibels.size)
-                    for (i in splitDecibels.indices) {
-                        result[i] = Integer.valueOf(splitDecibels[i])
-                    }
+                    val result = parseSavedDecibels(getEqualizerFreq().size)
                     binding.evEqualizer.setDecibels(result)
                     binding.evEqualizer.setTouchable(true)
                     binding.evEqualizer.resetState()

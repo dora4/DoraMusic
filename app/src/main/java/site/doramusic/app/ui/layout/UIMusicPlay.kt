@@ -36,7 +36,6 @@ import dora.db.table.OrmTable
 import dora.skin.SkinManager
 import dora.util.DensityUtils
 import dora.util.RxBus
-import dora.util.ScreenUtils
 import dora.widget.DoraIndicatorView
 import dora.widget.DoraRotateView
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -285,10 +284,11 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             ViewGroup.LayoutParams.MATCH_PARENT
         )
         val margin = context.resources.getDimension(R.dimen.player_cover_horizontal_margin).toInt()
-        val lp = FrameLayout.LayoutParams(
-            if (PadUtils.isPadLandscape(context)) DensityUtils.dp2px(400f) else ScreenUtils.getScreenWidth() - margin,
-            if (PadUtils.isPadLandscape(context)) DensityUtils.dp2px(400f) else ScreenUtils.getScreenWidth() - margin
-        )
+        // 用当前 Activity 窗口的短边，避免后台回前台后全局 Display 宽高互换导致转盘翻倍
+        val window = PadUtils.windowSize(context)
+        val shortestSide = minOf(window[0], window[1])
+        val coverSize = if (PadUtils.isPadLandscape(context)) DensityUtils.dp2px(400f) else shortestSide - margin
+        val lp = FrameLayout.LayoutParams(coverSize, coverSize)
         lp.gravity = Gravity.CENTER
         rotateCoverView.setTextColor(
             ContextCompat.getColor(

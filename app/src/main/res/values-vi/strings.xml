@@ -216,7 +216,7 @@
     <string name="tab_title_bg_gallery">Nền bộ sưu tập</string>
     <string name="tab_title_bg_mall">Nền cửa hàng</string>
     <string name="tab_title_bg_system">Nền hệ thống</string>
-    <string name="bg_mall_buy_confirm">Bạn có muốn dùng 10000 điểm để mua【%1$s】không?</string>
+    <string name="bg_mall_buy_confirm">Bạn có muốn dùng %2$d điểm để mua【%1$s】không?</string>
     <string name="bg_mall_not_enough_note">Không đủ điểm để mua</string>
     <string name="bg_mall_buy_success">Mua thành công, đã áp dụng nền【%1$s】</string>
     <string name="bg_mall_cost_format">%1$d điểm</string>

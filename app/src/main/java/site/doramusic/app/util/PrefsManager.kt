@@ -44,6 +44,15 @@ class PrefsManager(val context: Context) {
         return SPUtils.readString(context, PREFS_EQUALIZER_DECIBELS, "")
     }
 
+    /** 当前选中的均衡器预设类型名（off/custom/pop/...），默认 custom 以兼容老版本仅存了分贝值的数据 */
+    fun getEqualizerPreset(): String {
+        return SPUtils.readString(context, PREFS_EQUALIZER_PRESET, "custom")
+    }
+
+    fun saveEqualizerPreset(preset: String) {
+        SPUtils.writeString(context, PREFS_EQUALIZER_PRESET, preset)
+    }
+
     fun isBannerClosed(): Boolean {
         return SPUtils.readBoolean(context, PREFS_CLOSE_BANNER, false)
     }
@@ -152,6 +161,11 @@ class PrefsManager(val context: Context) {
          * 重低音参数。
          */
         const val PREFS_EQUALIZER_DECIBELS = "prefs_equalizer_decibels"
+
+        /**
+         * 均衡器选中的预设类型。
+         */
+        const val PREFS_EQUALIZER_PRESET = "prefs_equalizer_preset"
 
         /**
          * 深色模式。

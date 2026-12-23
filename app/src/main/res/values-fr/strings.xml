@@ -216,7 +216,7 @@
     <string name="tab_title_bg_gallery">Arrière-plan galerie</string>
     <string name="tab_title_bg_mall">Arrière-plan boutique</string>
     <string name="tab_title_bg_system">Arrière-plan système</string>
-    <string name="bg_mall_buy_confirm">Voulez-vous dépenser 10000 points pour acheter【%1$s】?</string>
+    <string name="bg_mall_buy_confirm">Voulez-vous dépenser %2$d points pour acheter【%1$s】?</string>
     <string name="bg_mall_not_enough_note">Points insuffisants pour acheter</string>
     <string name="bg_mall_buy_success">Achat réussi, l’arrière-plan【%1$s】est activé</string>
     <string name="bg_mall_cost_format">%1$d points</string>

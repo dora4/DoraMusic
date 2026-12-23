@@ -223,7 +223,7 @@ Dora Musicチーム</string>
     <string name="tab_title_bg_gallery">도감 배경</string>
     <string name="tab_title_bg_mall">몰 배경</string>
     <string name="tab_title_bg_system">시스템 배경</string>
-    <string name="bg_mall_buy_confirm">포인트 10000개를 소모해서【%1$s】을 구매하시겠습니까?</string>
+    <string name="bg_mall_buy_confirm">포인트 %2$d개를 소모해서【%1$s】을 구매하시겠습니까?</string>
     <string name="bg_mall_not_enough_note">포인트가 부족하여 구매할 수 없습니다</string>
     <string name="bg_mall_buy_success">구매 성공, 배경【%1$s】이 적용되었습니다</string>
     <string name="bg_mall_cost_format">%1$d 포인트</string>
