@@ -220,7 +220,7 @@
     <string name="tab_title_bg_gallery">图鉴背景</string>
     <string name="tab_title_bg_mall">商城背景</string>
     <string name="tab_title_bg_system">系统背景</string>
-    <string name="bg_mall_buy_confirm">是否花费10000音符购买【%1$s】？</string>
+    <string name="bg_mall_buy_confirm">是否花费%2$d音符购买【%1$s】？</string>
     <string name="bg_mall_not_enough_note">音符不足，无法购买</string>
     <string name="bg_mall_buy_success">购买成功，已使用背景【%1$s】</string>
     <string name="bg_mall_cost_format">%1$d 音符</string>

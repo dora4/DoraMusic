@@ -28,7 +28,7 @@ import dora.firebase.SpmUtils
 import dora.skin.SkinManager
 import dora.util.LogUtils
 import dora.util.RxBus
-import dora.util.ScreenUtils
+import site.doramusic.app.util.PadUtils
 import dora.util.TextUtils
 import dora.widget.DoraMarqueeTextView
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -378,7 +378,8 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             SpmUtils.selectContent(context, "打开快捷播放列表")
             bottomSheetDialog = BottomSheetDialog(context)
             val contentView = LayoutInflater.from(context).inflate(R.layout.dialog_playlist, null)
-            val height = ScreenUtils.getContentHeight() * 2 / 5
+            // 用当前 Activity 窗口高度，避免后台回前台后全局 Display 宽高互换导致列表高度减半
+            val height = PadUtils.windowSize(context)[1] * 2 / 5
             contentView.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)
             val llPlaylist: LinearLayout = contentView.findViewById(R.id.ll_playlist)
             val prefsManager = PrefsManager(contentView.context)

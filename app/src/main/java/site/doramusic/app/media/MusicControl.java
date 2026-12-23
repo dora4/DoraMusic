@@ -8,6 +8,7 @@ import android.media.audiofx.BassBoost;
 import android.media.audiofx.Equalizer;
 import android.os.PowerManager;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,6 @@ import dora.db.table.OrmTable;
 import dora.util.LogUtils;
 import dora.util.RxBus;
 import dora.util.TextUtils;
-import dora.util.ToastUtils;
 import site.doramusic.app.achievement.AchHelper;
 import site.doramusic.app.conf.AppConfig;
 import site.doramusic.app.db.Music;
@@ -75,6 +75,10 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
 
     private BassBoost bassBoost;
     private Equalizer equalizer;
+    /** 当前音频效果所挂载的 audioSessionId，用于检测播放器会话重建后重新应用 */
+    private int mEffectAudioSessionId = -1;
+    /** 缓存均衡器分贝参数，供每次 prepare / 起播时自动重新挂载 */
+    private int[] mEqualizerBandLevels = null;
 
     public MusicControl(Context context) {
         this.mContext = context;
@@ -126,6 +130,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 equalizer = null;
             }
         } catch (Exception ignore) {}
+        mEffectAudioSessionId = -1;
     }
 
     /**
@@ -153,6 +158,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 bassBoost.setProperties(settings);
             }
             bassBoost.setEnabled(true);
+            mEffectAudioSessionId = audioSessionId;
             bassBoost.setParameterListener((effect, status, param, value) -> {
                 LogUtils.i("重低音参数改变");
             });
@@ -163,58 +169,173 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
     }
 
     /**
-     * 获取均衡器支持的频率。
+     * 获取均衡器支持的频率。频段只与设备实现有关，使用全局 session 0 查询，
+     * 避免播放器 reset 后 audioSessionId 尚未生成时查询失败。
      *
      * @return 均衡器支持的频率列表
      */
     public int[] getEqualizerFreq() {
-        int audioSessionId = mMediaPlayer.getAudioSessionId();
-        Equalizer tempEq = new Equalizer(0, audioSessionId);
-        short bands = tempEq.getNumberOfBands();
-        int[] freqs = new int[bands];
-        for (short i = 0; i < bands; i++) {
-            int centerFreq = tempEq.getCenterFreq(i) / 1000;
-            freqs[i] = centerFreq;
+        Equalizer tempEq = null;
+        try {
+            tempEq = new Equalizer(0, 0);
+            short bands = tempEq.getNumberOfBands();
+            int[] freqs = new int[bands];
+            for (short i = 0; i < bands; i++) {
+                int centerFreq = tempEq.getCenterFreq(i) / 1000;
+                freqs[i] = centerFreq;
+            }
+            return freqs;
+        } catch (Exception e) {
+            LogUtils.e("获取均衡器频率失败：" + e.getMessage());
+            return new int[0];
+        } finally {
+            if (tempEq != null) {
+                try {
+                    tempEq.release();
+                } catch (Exception ignore) {}
+            }
         }
-        tempEq.release();
-        return freqs;
     }
 
     /**
-     * 设置均衡器参数。
+     * 设置均衡器参数。记住参数并在当前 audioSessionId 有效时立即挂载；
+     * 若此时播放器尚未 prepare，会在之后 prepare / 起播时自动重新应用。
      *
      * @param bandLevels 均衡器参数
      */
     public void setEqualizer(int[] bandLevels) {
-        Equalizer newEq = getEqualizer(bandLevels);
-        if (newEq != null) {
-            equalizer = newEq;
-            equalizer.setEnabled(true);
-            equalizer.setParameterListener(new Equalizer.OnParameterChangeListener() {
+        mEqualizerBandLevels = bandLevels == null ? null : bandLevels.clone();
+        applyEqualizer();
+    }
+
+    /** 按缓存的均衡器参数挂载/更新音效实例 */
+    private void applyEqualizer() {
+        if (mMediaPlayer == null || mEqualizerBandLevels == null || mEqualizerBandLevels.length == 0) {
+            return;
+        }
+        int audioSessionId = mMediaPlayer.getAudioSessionId();
+        if (audioSessionId == AudioManager.AUDIO_SESSION_ID_GENERATE || audioSessionId < 0) {
+            return;
+        }
+        if (!hasNonZero(mEqualizerBandLevels)) {
+            // 全 0 相当于关闭，释放效果避免无谓占用
+            releaseEqualizer();
+            return;
+        }
+        // 同一会话复用已挂载实例，仅更新各段增益；播放中销毁并重建同 session 的
+        // Equalizer 会让两个同优先级效果短暂共存，容易触发 native 层崩溃闪退
+        if (equalizer != null && mEffectAudioSessionId == audioSessionId) {
+            try {
+                setEqualizerBandLevels(equalizer, mEqualizerBandLevels);
+                if (!equalizer.getEnabled()) {
+                    equalizer.setEnabled(true);
+                }
+                return;
+            } catch (Exception e) {
+                LogUtils.e("Equalizer 更新参数异常，重新挂载：" + e.getMessage());
+                releaseEqualizer();
+            }
+        }
+        // 会话变化或尚无实例：先彻底释放旧实例，再创建新实例
+        releaseEqualizer();
+        try {
+            Equalizer eq = new Equalizer(1, audioSessionId);
+            setEqualizerBandLevels(eq, mEqualizerBandLevels);
+            eq.setEnabled(true);
+            eq.setParameterListener(new Equalizer.OnParameterChangeListener() {
                 @Override
                 public void onParameterChange(Equalizer effect, int status, int param1, int param2, int value) {
                     LogUtils.i("均衡器参数改变:" + status + "," + param1 + "," + param2 + "," + value);
                 }
             });
+            equalizer = eq;
+            mEffectAudioSessionId = audioSessionId;
+        } catch (Exception e) {
+            LogUtils.e("Equalizer 挂载异常：" + e.getMessage());
+            releaseEqualizer();
         }
     }
 
-    private Equalizer getEqualizer(int[] bandLevels) {
+    private void releaseEqualizer() {
+        try {
+            if (equalizer != null) {
+                equalizer.release();
+            }
+        } catch (Exception ignore) {}
+        equalizer = null;
+    }
+
+    /** 把 5 段自定义分贝值（-12~12）换算并钳制到设备实际支持范围内 */
+    private void setEqualizerBandLevels(Equalizer eq, int[] bandLevels) {
+        short minEQLevel = eq.getBandLevelRange()[0];
+        short maxEQLevel = eq.getBandLevelRange()[1];
+        int singleEQLevel = (maxEQLevel - minEQLevel) / 25;
+        int bands = Math.min(bandLevels.length, eq.getNumberOfBands());
+        for (short i = 0; i < bands; i++) {
+            int level = singleEQLevel * bandLevels[i];
+            level = Math.max(minEQLevel, Math.min(maxEQLevel, level));
+            eq.setBandLevel(i, (short) level);
+        }
+    }
+
+    private static boolean hasNonZero(int[] levels) {
+        for (int level : levels) {
+            if (level != 0) return true;
+        }
+        return false;
+    }
+
+    /**
+     * 在播放器 prepare 完成、audioSessionId 有效后，按已保存设置重新挂载重低音与均衡器。
+     * MediaPlayer.reset() 会重建 audioSessionId，必须在 reset 之后、起播之前调用，
+     * 否则效果会挂到旧会话而失效（表现为播放一会后音效消失）。
+     */
+    private void applyAudioEffects() {
+        if (mMediaPlayer == null) return;
         int audioSessionId = mMediaPlayer.getAudioSessionId();
         if (audioSessionId == AudioManager.AUDIO_SESSION_ID_GENERATE || audioSessionId < 0) {
-            LogUtils.e("Equalizer 初始化失败：无效的 audioSessionId");
-            return null;
+            LogUtils.e("音频效果初始化失败：无效的 audioSessionId");
+            return;
         }
-        Equalizer eq = new Equalizer(1, audioSessionId);
-        // 获取均衡控制器支持最小值和最大值
-        short minEQLevel = eq.getBandLevelRange()[0];  // 第一个下标为最低的限度范围
-        short maxEQLevel = eq.getBandLevelRange()[1];  // 第二个下标为最高的限度范围
-        int distanceEQLevel = maxEQLevel - minEQLevel;
-        int singleEQLevel = distanceEQLevel / 25;
-        for (short i = 0; i < bandLevels.length; i++) {
-            eq.setBandLevel(i, (short) (singleEQLevel * bandLevels[i]));
+        mEffectAudioSessionId = audioSessionId;
+        if (mPrefsManager.getBassBoost()) {
+            setBassBoost(1000);
+        } else {
+            setBassBoost(1);
         }
-        return eq;
+        if (mEqualizerBandLevels == null) {
+            String saved = mPrefsManager.getEqualizerDecibels();
+            if (!TextUtils.isNotEmpty(saved)) {
+                return;
+            }
+            try {
+                String[] values = saved.split(",");
+                int[] freqs = getEqualizerFreq();
+                int[] decibels = new int[freqs.length];
+                for (int i = 0; i < decibels.length && i < values.length; i++) {
+                    decibels[i] = Integer.parseInt(values[i]);
+                }
+                mEqualizerBandLevels = decibels;
+            } catch (Exception ignore) {
+                return;
+            }
+        }
+        applyEqualizer();
+    }
+
+    /** 起播/恢复时兜底：会话被系统重建或效果丢失则重新挂载 */
+    private void ensureAudioEffects() {
+        if (mMediaPlayer == null) return;
+        int audioSessionId = mMediaPlayer.getAudioSessionId();
+        if (audioSessionId == AudioManager.AUDIO_SESSION_ID_GENERATE || audioSessionId < 0) {
+            return;
+        }
+        boolean eqActive = mEqualizerBandLevels != null && hasNonZero(mEqualizerBandLevels);
+        if (mEffectAudioSessionId != audioSessionId
+                || bassBoost == null
+                || (eqActive && equalizer == null)) {
+            applyAudioEffects();
+        }
     }
 
     /**
@@ -265,60 +386,62 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
      * 缓冲准备。
      * 唯一结算点：切换前在此结算上一首中途时长。
      *
-     * @param pos 歌曲在列表中的索引
+     * 从 pos 起向后查找首个本地文件仍存在的歌曲；若目标歌曲文件已被删除
+     * 或无法解码，则自动跳过、继续尝试下一首，避免把坏路径交给
+     * MediaPlayer.setDataSource 触发 native 崩溃，同时实现「跳过并自动播放下一首」。
+     *
+     * @param pos 歌曲在列表中的起始索引
      * @return 是否缓冲成功
      */
     public boolean prepare(int pos) {
-        if (pos == -1 || pos >= mPlaylist.size()) {
+        int size = mPlaylist.size();
+        if (pos == -1 || pos >= size) {
             return false;
         }
         // 切歌：中途结束（内部幂等，重复调用不会重复累加）
         commitCurrentPlayDuration(false);
         releaseEffects();
-        mCurPlayIndex = pos;
-        mPendingProgress = 0;
-        mMediaPlayer.reset();
-        if (mPrefsManager.getBassBoost()) {
-            setBassBoost(1000);
-        } else {
-            setBassBoost(1);
-        }
-        if (!mPrefsManager.getEqualizerDecibels().isEmpty()) {
-            try {
-                String[] values = mPrefsManager.getEqualizerDecibels().split(",");
-                int[] equalizerFreq = getEqualizerFreq();
-                int[] decibels = new int[equalizerFreq.length];
-                for (int i = 0; i < decibels.length; i++) {
-                    decibels[i] = Integer.parseInt(values[i]);
-                }
-                setEqualizer(decibels);
-            } catch (Exception ignore) {
+        for (int candidate = pos; candidate < size; candidate++) {
+            Music music = mPlaylist.get(candidate);
+            String path = music == null ? null : music.data;
+            // 本地文件必须真实存在，否则直接跳过（网络/代理 URL 不在此路径）
+            if (!TextUtils.isNotEmpty(path) || !isLocalFileExists(path)) {
+                continue;
             }
-        }
-        String path = mPlaylist.get(pos).data;
-        if (TextUtils.isNotEmpty(path)) {
+            mCurPlayIndex = candidate;
+            mPendingProgress = 0;
+            mMediaPlayer.reset();
             try {
                 mMediaPlayer.setDataSource(path);
                 mMediaPlayer.prepare();
                 mPlayState = MPS_PREPARE;
             } catch (Exception e) {
+                // 文件损坏或解码失败：跳过尝试下一首，不递归，避免栈溢出
+                LogUtils.e("跳过无法播放的歌曲：" + path + " " + e.getMessage());
                 mPlayState = MPS_INVALID;
-                if (pos < mPlaylist.size()) {
-                    pos++;
-                    if (pos < mPlaylist.size()) {
-                        playById(mPlaylist.get(pos).songId);
-                    }
-                }
-                return false;
+                continue;
             }
-        } else {
-            ToastUtils.showShort(mContext, "歌曲路径为空");
+            // 必须在 prepare 完成后挂载音效：reset 会重建 audioSessionId，
+            // 之前提前挂载会绑到已失效的旧会话，导致播放一会后音效消失
+            applyAudioEffects();
+            mCurMusic = mPlaylist.get(mCurPlayIndex);
+            // 成就：切到新的一首，清计数指纹，让接下来真正起播时必定计一次
+            mCountedSongKey = null;
+            sendPlayMusicEvent();
+            return true;
         }
-        mCurMusic = mPlaylist.get(mCurPlayIndex);
-        // 成就：切到新的一首，清计数指纹，让接下来真正起播时必定计一次
-        mCountedSongKey = null;
-        sendPlayMusicEvent();
-        return true;
+        // 后面已无可播放的歌曲
+        mPlayState = MPS_NO_FILE;
+        return false;
+    }
+
+    /** 本地音频路径是否存在且为文件；非本地路径（content://、网络）返回 true 交给播放器处理 */
+    private boolean isLocalFileExists(String path) {
+        if (path.startsWith("content://") || path.startsWith("http://")
+                || path.startsWith("https://") || path.startsWith("rtsp://")) {
+            return true;
+        }
+        return new File(path).isFile();
     }
 
     /**
@@ -346,6 +469,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             if (mPlayState == MPS_INVALID || mPlayState == MPS_NO_FILE) {
                 return false;
             }
+            ensureAudioEffects();
             mMediaPlayer.start();
             mPlayState = MPS_PLAYING;
             mCurMusic = mPlaylist.get(mCurPlayIndex);
@@ -382,6 +506,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             return false;
         }
         try {
+            ensureAudioEffects();
             mMediaPlayer.start();
         } catch (IllegalStateException e) {
             // 极端情况下播放器已被 reset，退回完整播放流程
@@ -467,6 +592,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 mMediaPlayer.setDataSource(localProxyUrl);
                 mMediaPlayer.prepareAsync();
                 mMediaPlayer.setOnPreparedListener(mp -> {
+                    applyAudioEffects();
                     mMediaPlayer.start();
                     mPlayState = MPS_PLAYING;
                     mLastPos = mMediaPlayer.getCurrentPosition();
@@ -495,6 +621,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 mMediaPlayer.reset();
                 mMediaPlayer.setDataSource(path);
                 mMediaPlayer.setOnPreparedListener(mp -> {
+                    applyAudioEffects();
                     mMediaPlayer.start();
                     mPlayState = MPS_PLAYING;
                     mLastPos = mMediaPlayer.getCurrentPosition();
@@ -997,6 +1124,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             if (mMediaPlayer.isPlaying()) {
                 mMediaPlayer.stop();
             }
+            releaseEffects();
             mMediaPlayer.reset();
         }
         mPlaylist.remove(index);

@@ -143,7 +143,7 @@ class PlayerBgSelectActivity :
 
                 override fun onCancel(eventType: String) {}
             }).show(BUY_MALL_BG,
-                getString(R.string.bg_mall_buy_confirm, background.name)
+                getString(R.string.bg_mall_buy_confirm, background.name, costPoints)
             ) { themeColor(skinThemeColor) }
             return
         }

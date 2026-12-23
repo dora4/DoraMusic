@@ -216,7 +216,7 @@
     <string name="tab_title_bg_gallery">Фон галереи</string>
     <string name="tab_title_bg_mall">Фон магазина</string>
     <string name="tab_title_bg_system">Системный фон</string>
-    <string name="bg_mall_buy_confirm">Хотите потратить 10000 баллов, чтобы купить【%1$s】?</string>
+    <string name="bg_mall_buy_confirm">Хотите потратить %2$d баллов, чтобы купить【%1$s】?</string>
     <string name="bg_mall_not_enough_note">Недостаточно баллов для покупки</string>
     <string name="bg_mall_buy_success">Покупка успешна, фон【%1$s】установлен</string>
     <string name="bg_mall_cost_format">%1$d баллов</string>
