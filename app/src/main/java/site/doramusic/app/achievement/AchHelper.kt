@@ -61,13 +61,13 @@ object AchHelper {
     }
 
     /** 定位当前歌曲成就：用过一次即达成（EXPLORE_LOCATE，flag 型） */
-    fun onLocateAchievement(context: Context) {
+    fun onLocate(context: Context) {
         AchievementDataSource.get(context).onExplore(EXPLORE_LOCATE)
         AchievementEngine.get(context).onSource(EXPLORE_LOCATE)
     }
 
     /** 摇一摇换歌成功：记账 + 触发评估 */
-    fun onShakeAchievement(context: Context) {
+    fun onShake(context: Context) {
         AchievementDataSource.get(context).onExplore(EXPLORE_SHAKE)
         AchievementEngine.get(context).onSource(EXPLORE_SHAKE)
     }
@@ -85,13 +85,13 @@ object AchHelper {
     }
 
     /** 更换主题色成就：保存并真正换肤时记一次（EXPLORE_THEME，1/10/100 三档计次） */
-    fun onThemeAchievement(context: Context) {
+    fun onThemeChanged(context: Context) {
         AchievementDataSource.get(context).onExplore(EXPLORE_THEME)
         AchievementEngine.get(context).onSource(EXPLORE_THEME)
     }
 
     /** 睡眠定时成就：真正开启定时才记一次（EXPLORE_SLEEP，1/10/100 三档计次） */
-    fun onSleepAchievement(context: Context) {
+    fun onSleepTimer(context: Context) {
         AchievementDataSource.get(context).onExplore(EXPLORE_SLEEP)
         AchievementEngine.get(context).onSource(EXPLORE_SLEEP)
     }

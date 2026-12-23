@@ -416,7 +416,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                     mapOf("source" to "quick")
                 )
                 SpmUtils.selectContent(context, "快捷播放列表定位当前")
-                AchHelper.onLocateAchievement(context)
+                AchHelper.onLocate(context)
                 scrollToCurrentPlaying(true)
             }
             // 重要！给到的列表就是排序好的，不需要排序。再次排序会把最近播放按时间顺序排序打乱
