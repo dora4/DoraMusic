@@ -166,7 +166,8 @@
     <string name="failed_to_claim">Не удалось забрать награду</string>
     <string name="input_content">Введите текст</string>
     <string name="default_guessing_topic">Событие прогнозов открыто — нажмите для участия</string>
-    <string name="search_music_hint">Поиск музыки/исполнителя</string>
+    <string name="search_music_hint">Поиск по названию / исполнителю</string>
+    <string name="filter_music_hint">Фильтр по названию / исполнителю / названию альбома</string>
     <string name="scan">Сканировать</string>
     <string name="prepare_to_scan_local_music">Подготовка к сканированию локальной музыки</string>
     <string name="selected_0_1000">Выбрано 0 / 1000</string>

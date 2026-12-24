@@ -170,7 +170,8 @@
     <string name="failed_to_claim">领取失败</string>
     <string name="input_content">输入内容</string>
     <string name="default_guessing_topic">竞猜活动开启中，点此参与</string>
-    <string name="search_music_hint">搜索歌曲/歌手</string>
+    <string name="search_music_hint">搜索歌名 / 歌手</string>
+    <string name="filter_music_hint">通过歌名 / 歌手 / 专辑名筛选</string>
     <string name="scan">扫描</string>
     <string name="prepare_to_scan_local_music">准备扫描本地歌曲</string>
     <string name="selected_0_1000">已选择 0 / 1000</string>

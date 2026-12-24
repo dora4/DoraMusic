@@ -166,7 +166,8 @@
     <string name="failed_to_claim">Gagal menuntut</string>
     <string name="input_content">Masukkan kandungan</string>
     <string name="default_guessing_topic">Pertandingan teka sudah dibuka—klik di sini untuk menyertai</string>
-    <string name="search_music_hint">Cari Muzik/Penyanyi</string>
+    <string name="search_music_hint">Cari mengikut tajuk / artis</string>
+    <string name="filter_music_hint">Tapis mengikut tajuk / artis / nama album</string>
     <string name="scan">Imbas</string>
     <string name="prepare_to_scan_local_music">Bersedia untuk imbas muzik tempatan</string>
     <string name="selected_0_1000">Dipilih 0 / 1000</string>

@@ -12,6 +12,7 @@ import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.conf.AppConfig.Companion.COLOR_THEME
 import site.doramusic.app.db.Music
 import site.doramusic.app.media.MediaManager
+import site.doramusic.app.media.UnplayableSongs
 import site.doramusic.app.util.PrefsManager
 
 class PlaylistItemAdapter : BaseSortItemAdapter<Music>(R.layout.item_playlist) {
@@ -42,5 +43,7 @@ class PlaylistItemAdapter : BaseSortItemAdapter<Music>(R.layout.item_playlist) {
         } else {
             vIndicator.visibility = View.INVISIBLE
         }
+        // 无法播放的歌曲整体变灰一点，仅视觉提示，不影响点击等任何操作
+        holder.itemView.alpha = if (UnplayableSongs.isUnplayable(item.data)) 0.5f else 1f
     }
 }

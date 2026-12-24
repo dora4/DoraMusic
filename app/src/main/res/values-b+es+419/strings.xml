@@ -166,7 +166,8 @@
     <string name="failed_to_claim">Fallo al recoger recompensa</string>
     <string name="input_content">Escribe el contenido</string>
     <string name="default_guessing_topic">Evento de predicción abierto — toca para participar</string>
-    <string name="search_music_hint">Buscar canción/artista</string>
+    <string name="search_music_hint">Buscar por título / artista</string>
+    <string name="filter_music_hint">Filtrar por título / artista / nombre del álbum</string>
     <string name="scan">Escanear</string>
     <string name="prepare_to_scan_local_music">Preparando para escanear música local</string>
     <string name="selected_0_1000">Seleccionado 0 / 1000</string>

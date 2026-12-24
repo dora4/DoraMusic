@@ -166,7 +166,8 @@
     <string name="failed_to_claim">Belohnung konnte nicht abgeholt werden</string>
     <string name="input_content">Inhalt eingeben</string>
     <string name="default_guessing_topic">Prognose-Event ist gestartet — tippe, um teilzunehmen</string>
-    <string name="search_music_hint">Musik/Künstler suchen</string>
+    <string name="search_music_hint">Nach Titel / Interpret suchen</string>
+    <string name="filter_music_hint">Nach Titel / Interpret / Albumname filtern</string>
     <string name="scan">Scannen</string>
     <string name="prepare_to_scan_local_music">Vorbereitung zum Scannen lokaler Musik</string>
     <string name="selected_0_1000">Ausgewählt 0 / 1000</string>

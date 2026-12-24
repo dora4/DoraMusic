@@ -166,7 +166,8 @@
     <string name="failed_to_claim">รับรางวัลล้มเหลว</string>
     <string name="input_content">กรอกเนื้อหา</string>
     <string name="default_guessing_topic">กิจกรรมคาดการณ์เปิดแล้ว — กดคลิกเพื่อเข้าร่วม</string>
-    <string name="search_music_hint">ค้นหาเพลง/ศิลปิน</string>
+    <string name="search_music_hint">ค้นหาตามชื่อเพลง / ศิลปิน</string>
+    <string name="filter_music_hint">กรองตามชื่อเพลง / ศิลปิน / ชื่ออัลบั้ม</string>
     <string name="scan">สแกน</string>
     <string name="prepare_to_scan_local_music">เตรียมสแกนเพลงในเครื่อง</string>
     <string name="selected_0_1000">เลือก 0 / 1000</string>

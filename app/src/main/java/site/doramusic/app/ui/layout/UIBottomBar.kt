@@ -43,6 +43,7 @@ import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.conf.AppConfig.Companion.COLOR_THEME
 import site.doramusic.app.db.Music
 import site.doramusic.app.event.PlaylistChangedEvent
+import site.doramusic.app.event.UnplayableSongsChangedEvent
 import site.doramusic.app.media.MediaManager
 import site.doramusic.app.media.PlayModeControl
 import site.doramusic.app.track.EventType
@@ -118,6 +119,13 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                     if (MediaManager.playlist.isEmpty() || MediaManager.curMusic == null) {
                         resetToDefault()
                     }
+                })
+        addDisposable(
+            RxBus.getInstance()
+                .toObservable(UnplayableSongsChangedEvent::class.java)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe {
+                    sheetAdapter?.notifyDataSetChanged()
                 })
     }
 

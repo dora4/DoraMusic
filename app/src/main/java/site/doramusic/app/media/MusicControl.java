@@ -27,6 +27,7 @@ import site.doramusic.app.db.Music;
 import site.doramusic.app.event.PlayMusicEvent;
 import site.doramusic.app.event.RefreshHomeItemEvent;
 import site.doramusic.app.event.RefreshStatEvent;
+import site.doramusic.app.event.UnplayableSongsChangedEvent;
 import site.doramusic.app.stat.PlayStatManager;
 import site.doramusic.app.track.EventType;
 import site.doramusic.app.util.PrefsManager;
@@ -401,11 +402,13 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         // 切歌：中途结束（内部幂等，重复调用不会重复累加）
         commitCurrentPlayDuration(false);
         releaseEffects();
+        boolean unplayableChanged = false;
         for (int candidate = pos; candidate < size; candidate++) {
             Music music = mPlaylist.get(candidate);
             String path = music == null ? null : music.data;
             // 本地文件必须真实存在，否则直接跳过（网络/代理 URL 不在此路径）
             if (!TextUtils.isNotEmpty(path) || !isLocalFileExists(path)) {
+                unplayableChanged |= UnplayableSongs.markUnplayable(path);
                 continue;
             }
             mCurPlayIndex = candidate;
@@ -419,8 +422,11 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 // 文件损坏或解码失败：跳过尝试下一首，不递归，避免栈溢出
                 LogUtils.e("跳过无法播放的歌曲：" + path + " " + e.getMessage());
                 mPlayState = MPS_INVALID;
+                unplayableChanged |= UnplayableSongs.markUnplayable(path);
                 continue;
             }
+            // 能正常准备播放：清除「无法播放」标记，下次列表 item 恢复正常
+            unplayableChanged |= UnplayableSongs.markPlayable(path);
             // 必须在 prepare 完成后挂载音效：reset 会重建 audioSessionId，
             // 之前提前挂载会绑到已失效的旧会话，导致播放一会后音效消失
             applyAudioEffects();
@@ -428,10 +434,16 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             // 成就：切到新的一首，清计数指纹，让接下来真正起播时必定计一次
             mCountedSongKey = null;
             sendPlayMusicEvent();
+            if (unplayableChanged) {
+                RxBus.getInstance().post(new UnplayableSongsChangedEvent());
+            }
             return true;
         }
         // 后面已无可播放的歌曲
         mPlayState = MPS_NO_FILE;
+        if (unplayableChanged) {
+            RxBus.getInstance().post(new UnplayableSongsChangedEvent());
+        }
         return false;
     }
 

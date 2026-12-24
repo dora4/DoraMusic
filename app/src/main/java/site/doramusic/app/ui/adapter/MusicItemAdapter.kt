@@ -10,6 +10,7 @@ import site.doramusic.app.R
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.db.Music
 import site.doramusic.app.media.MediaManager
+import site.doramusic.app.media.UnplayableSongs
 import site.doramusic.app.util.ThemeSelector
 
 class MusicItemAdapter : BaseSortItemAdapter<Music>(R.layout.item_music) {
@@ -32,5 +33,7 @@ class MusicItemAdapter : BaseSortItemAdapter<Music>(R.layout.item_music) {
         } else {
             progressBar.visibility = View.GONE
         }
+        // 无法播放的歌曲整体变灰一点，仅视觉提示，不影响点击等任何操作
+        holder.itemView.alpha = if (UnplayableSongs.isUnplayable(item.data)) 0.5f else 1f
     }
 }

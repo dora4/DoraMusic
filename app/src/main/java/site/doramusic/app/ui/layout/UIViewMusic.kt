@@ -6,11 +6,16 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.media.AudioManager
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -54,6 +59,7 @@ import site.doramusic.app.db.Music
 import site.doramusic.app.event.PlayMusicEvent
 import site.doramusic.app.event.PlaylistChangedEvent
 import site.doramusic.app.event.RefreshHomeItemEvent
+import site.doramusic.app.event.UnplayableSongsChangedEvent
 import site.doramusic.app.media.MediaManager
 import site.doramusic.app.media.MusicScanner
 import site.doramusic.app.track.EventType
@@ -75,6 +81,12 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     private lateinit var adapter: MusicItemAdapter
     private lateinit var lvMusic: DoraLetterView
     private lateinit var tvMusicDialog: TextView
+    private lateinit var etMusicFilter: AppCompatEditText
+    private lateinit var tvMusicFilterClear: TextView
+    /** 未经过滤的完整歌曲列表，清除筛选时恢复使用 */
+    private var allMusics: MutableList<Music> = mutableListOf()
+    /** 当前列表是否需要按拼音排序（最近播放为 false） */
+    private var listNeedSort: Boolean = true
     private val musicDao = DaoFactory.getDao(Music::class.java)
     private val loadingDialog: DoraLoadingDialog by lazy { DoraLoadingDialog(manager.view.context) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -100,12 +112,20 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 .subscribe {
                     adapter.notifyDataSetChanged()
                 })
+        addDisposable(
+            RxBus.getInstance()
+                .toObservable(UnplayableSongsChangedEvent::class.java)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe {
+                    adapter.notifyDataSetChanged()
+                })
     }
 
     private fun updateMusicListUI(musics: MutableList<Music>, sort: Boolean = true) {
+        allMusics = musics
+        listNeedSort = sort
         adapter = MusicItemAdapter().apply {
             setNeedSort(sort)
-            setList(musics)
             setOnItemClickListener { _, _, position ->
                 if (position >= adapter.data.size) {
                     return@setOnItemClickListener
@@ -175,6 +195,26 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         }
         rvMusic.adapter = adapter
         if (!sort) lvMusic.visibility = View.GONE
+        applyFilter()
+    }
+
+    /** 按歌名 / 歌手 / 专辑名过滤当前歌曲列表，忽略大小写；关键词为空时展示完整列表 */
+    private fun applyFilter() {
+        if (!::adapter.isInitialized || !::etMusicFilter.isInitialized) return
+        val keyword = etMusicFilter.text.toString().trim()
+        tvMusicFilterClear.visibility = if (keyword.isEmpty()) View.GONE else View.VISIBLE
+        val filtered = if (keyword.isEmpty()) {
+            allMusics
+        } else {
+            val q = keyword.lowercase()
+            allMusics.filter {
+                it.musicName.orEmpty().contains(q, ignoreCase = true)
+                    || it.artist.orEmpty().contains(q, ignoreCase = true)
+                    || it.albumName.orEmpty().contains(q, ignoreCase = true)
+            }.toMutableList()
+        }
+        adapter.setNeedSort(listNeedSort)
+        adapter.setList(filtered)
     }
 
     /**
@@ -199,6 +239,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             }
             withContext(Dispatchers.Main) {
                 if (ok) {
+                    allMusics.remove(music)
                     adapter.remove(position)
                     adapter.notifyItemRemoved(position)
                     RxBus.getInstance().post(RefreshHomeItemEvent())
@@ -247,18 +288,37 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         titleBar = view.findViewById(R.id.titlebar_music)
         ThemeSelector.applyViewTheme(titleBar)
         rvMusic = view.findViewById(R.id.rv_music)
+        etMusicFilter = view.findViewById(R.id.et_music_filter)
+        tvMusicFilterClear = view.findViewById(R.id.tv_music_filter_clear)
 
         setupTitleBar()
         setupRecyclerView(activity)
         setupLetterView()
+        setupFilterBar()
+
+        // 关闭界面（返回键 / 滑动返回 / 标题栏返回）时收起软键盘，避免键盘残留在首页
+        view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {}
+            override fun onViewDetachedFromWindow(v: View) {
+                hideKeyboard()
+            }
+        })
 
         loadingDialog.show()
         loadMusicData(activity)
     }
 
+    private fun hideKeyboard() {
+        if (!::etMusicFilter.isInitialized) return
+        val imm = etMusicFilter.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        val token = etMusicFilter.windowToken ?: manager.view.windowToken
+        imm?.hideSoftInputFromWindow(token, 0)
+    }
+
     private fun setupTitleBar() {
         titleBar.setOnIconClickListener(object : DoraTitleBar.OnIconClickListener {
             override fun onIconBackClick(icon: AppCompatImageView) {
+                hideKeyboard()
                 manager.setCurrentItem()
             }
 
@@ -306,6 +366,28 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 )
             }
             false
+        }
+    }
+
+    private fun setupFilterBar() {
+        etMusicFilter.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                applyFilter()
+            }
+        })
+        etMusicFilter.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard()
+                true
+            } else {
+                false
+            }
+        }
+        tvMusicFilterClear.setOnClickListener {
+            etMusicFilter.setText("")
+            etMusicFilter.requestFocus()
         }
     }
 
