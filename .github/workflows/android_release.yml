@@ -6,6 +6,9 @@ on:
     tags:
       - '*' # 打TAG时触发
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
