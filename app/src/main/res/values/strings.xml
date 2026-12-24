@@ -179,7 +179,8 @@ The [Dora Music] Team</string>
     <string name="failed_to_claim">Failed to claim</string>
     <string name="input_content">Input content</string>
     <string name="default_guessing_topic">Guessing contest is now open—click here to join</string>
-    <string name="search_music_hint">Search Music/Singer</string>
+    <string name="search_music_hint">Search by title / artist</string>
+    <string name="filter_music_hint">Filter by title / artist / album name</string>
     <string name="scan">Scan</string>
     <string name="prepare_to_scan_local_music">Prepare to scan local music</string>
     <string name="selected_0_1000">Selected 0 / 1000</string>

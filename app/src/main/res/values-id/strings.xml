@@ -166,7 +166,8 @@
     <string name="failed_to_claim">Gagal mengambil hadiah</string>
     <string name="input_content">Masukkan konten</string>
     <string name="default_guessing_topic">Acara prediksi dimulai — ketuk untuk ikut</string>
-    <string name="search_music_hint">Cari musik/artis</string>
+    <string name="search_music_hint">Cari berdasarkan judul / artis</string>
+    <string name="filter_music_hint">Filter berdasarkan judul / artis / nama album</string>
     <string name="scan">Pindai</string>
     <string name="prepare_to_scan_local_music">Bersiap memindai musik lokal</string>
     <string name="selected_0_1000">Dipilih 0 / 1000</string>

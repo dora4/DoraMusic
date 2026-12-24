@@ -166,7 +166,8 @@
     <string name="failed_to_claim">Échec de récupération de la récompense</string>
     <string name="input_content">Saisissez le texte</string>
     <string name="default_guessing_topic">Événement de prédiction ouvert — appuyez pour participer</string>
-    <string name="search_music_hint">Rechercher musique/artiste</string>
+    <string name="search_music_hint">Rechercher par titre / artiste</string>
+    <string name="filter_music_hint">Filtrer par titre / artiste / nom d\'album</string>
     <string name="scan">Analyser</string>
     <string name="prepare_to_scan_local_music">Préparation à l’analyse des musiques locales</string>
     <string name="selected_0_1000">Sélectionné 0 / 1000</string>

@@ -166,7 +166,8 @@
     <string name="failed_to_claim">Falha ao resgatar recompensa</string>
     <string name="input_content">Digite o conteúdo</string>
     <string name="default_guessing_topic">Evento de previsão aberto — toque para participar</string>
-    <string name="search_music_hint">Pesquisar música/Artista</string>
+    <string name="search_music_hint">Pesquisar por título / artista</string>
+    <string name="filter_music_hint">Filtrar por título / artista / nome do álbum</string>
     <string name="scan">Escanear</string>
     <string name="prepare_to_scan_local_music">Preparando para escanear músicas locais</string>
     <string name="selected_0_1000">Selecionado 0 / 1000</string>

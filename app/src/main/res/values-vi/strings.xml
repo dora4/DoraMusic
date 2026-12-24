@@ -166,7 +166,8 @@
     <string name="failed_to_claim">Nhận thưởng thất bại</string>
     <string name="input_content">Nhập nội dung</string>
     <string name="default_guessing_topic">Sự kiện dự đoán đã mở — nhấn để tham gia</string>
-    <string name="search_music_hint">Tìm nhạc/Nghệ sĩ</string>
+    <string name="search_music_hint">Tìm theo tên bài hát / nghệ sĩ</string>
+    <string name="filter_music_hint">Lọc theo tên bài hát / nghệ sĩ / tên album</string>
     <string name="scan">Quét</string>
     <string name="prepare_to_scan_local_music">Chuẩn bị quét nhạc cục bộ</string>
     <string name="selected_0_1000">Đã chọn 0 / 1000</string>

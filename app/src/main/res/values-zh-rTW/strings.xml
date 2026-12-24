@@ -166,7 +166,8 @@
     <string name="failed_to_claim">領取失敗</string>
     <string name="input_content">輸入內容</string>
     <string name="default_guessing_topic">競猜活動開啟中，點此參與</string>
-    <string name="search_music_hint">搜尋歌曲/歌手</string>
+    <string name="search_music_hint">搜尋歌名 / 歌手</string>
+    <string name="filter_music_hint">透過歌名 / 歌手 / 專輯名篩選</string>
     <string name="scan">掃描</string>
     <string name="prepare_to_scan_local_music">準備掃描本機歌曲</string>
     <string name="selected_0_1000">已選擇 0 / 1000</string>
