@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Extract ref info
+      - name: Extract Ref Info
         id: vars
         run: |
           short_ref=${GITHUB_REF#refs/*/}
@@ -38,8 +38,8 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4.0.4
         with:
-          cmdline-tools-version: 15859902   # 22.0 的长版本号
-          packages: ''                       # 不让 action 自己装老 tools 包
+          cmdline-tools-version: "15859902"   # 22.0 的长版本号
+          # packages: ''                       # 不让 action 自己装老 tools 包（已移除：该 action 不支持此参数，会导致 YAML 解析失败）
 
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
@@ -54,12 +54,21 @@ jobs:
         run: |
           ./gradlew app:assembleBetaRelease --no-daemon
 
+      - name: Rename APK
+        id: rename
+        run: |
+          VERSION=$(grep 'val version' app/build.gradle.kts | head -n1 | sed -E 's/.*"(.*)".*/\1/')
+          SRC=$(ls app/build/outputs/apk/beta/release/*.apk | head -n1)
+          DEST="Dora_Music_${VERSION}-beta.apk"
+          mv "$SRC" "$DEST"
+          echo "apk_path=$DEST" >> $GITHUB_OUTPUT
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: apk-${{ steps.vars.outputs.tag }}
-          path: app/build/outputs/apk/beta/release/*.apk
+          path: ${{ steps.rename.outputs.apk_path }}
           if-no-files-found: warn
 
       - name: Create GitHub Release
@@ -68,6 +77,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          files: app/build/outputs/apk/beta/release/*.apk
+          files: ${{ steps.rename.outputs.apk_path }}
           fail_on_unmatched_files: true
           generate_release_notes: true
