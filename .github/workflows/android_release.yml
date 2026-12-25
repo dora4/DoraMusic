@@ -39,12 +39,10 @@ jobs:
         uses: android-actions/setup-android@v4.0.4
         with:
           cmdline-tools-version: "15859902"   # 22.0 的长版本号
-          # packages: ''                       # 不让 action 自己装老 tools 包（已移除：该 action 不支持此参数，会导致 YAML 解析失败）
 
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
         with:
-          # 自动缓存依赖
           cache-encryption-key: ${{ secrets.GRADLE_CACHE_KEY }}
 
       - name: Unit Tests
@@ -62,6 +60,28 @@ jobs:
           DEST="Dora_Music_${VERSION}-beta.apk"
           mv "$SRC" "$DEST"
           echo "apk_path=$DEST" >> $GITHUB_OUTPUT
+
+      - name: Upload to Pgyer
+        id: pgyer
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: PGYER/pgyer-upload-app-action@v2
+        with:
+          _api_key: ${{ secrets.PGYER_API_KEY }}
+          appFilePath: ${{ steps.rename.outputs.apk_path }}
+          buildInstallType: '1'                 # 1-公开 2-密码 3-邀请
+          buildPassword: ${{ secrets.PGYER_INSTALL_PASSWORD }}
+          buildUpdateDescription: |
+            Tag: ${{ steps.vars.outputs.tag }}
+            Run: ${{ github.run_number }}
+            Commit: ${{ github.sha }}
+
+      - name: Pgyer Summary
+        if: steps.pgyer.outcome == 'success'
+        run: |
+          echo "### 蒲公英内测包" >> $GITHUB_STEP_SUMMARY
+          echo "- 版本: ${{ steps.pgyer.outputs.buildVersion }}" >> $GITHUB_STEP_SUMMARY
+          echo "- 安装页: ${{ steps.pgyer.outputs.appBuildURL }}" >> $GITHUB_STEP_SUMMARY
+          echo "- 二维码: ${{ steps.pgyer.outputs.buildQRCodeURL }}" >> $GITHUB_STEP_SUMMARY
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
