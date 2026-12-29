@@ -65,33 +65,27 @@ android {
             val alias = System.getenv("ANDROID_KEY_ALIAS")
             val storePass = System.getenv("ANDROID_STORE_PASSWORD")
             val keyPass = System.getenv("ANDROID_KEY_PASSWORD")
-            // 仅当四个签名变量都存在时才配置 release 签名，
-            // 跑 debug / 纯单元测试时缺变量直接跳过，不会 require 失败
             if (storePath != null && alias != null && storePass != null && keyPass != null) {
-                // 支持绝对路径，也支持相对仓库根目录的路径
                 storeFile = rootProject.file(storePath)
+                storeType = "PKCS12"
                 keyAlias = alias
                 storePassword = storePass
                 keyPassword = keyPass
                 enableV1Signing = true
                 enableV2Signing = true
-            } else {
-                // CI 没注入环境变量时给一个占位，避免 validateSigning 阶段直接 NPE
-                // 真正打 release 包时一定要在 workflow 里注入完整 env
-                storeFile = rootProject.file("app/doramusic.jks")
-                keyAlias = ""
-                storePassword = ""
-                keyPassword = ""
-                enableV1Signing = false
-                enableV2Signing = false
             }
         }
     }
     buildTypes {
         release {
             isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            if (System.getenv("ANDROID_STORE_FILE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
