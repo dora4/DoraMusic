@@ -13,3 +13,14 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# ==== 签名与密钥（严禁提交）====
+# Android 签名密钥库
+*.jks
+*.keystore
+*.p12
+*.pfx
+# base64 中间产物 / 待粘贴到 CI Secret 的文件
+*.b64
+*.jks.b64
+*.keystore.b64

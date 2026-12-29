@@ -61,13 +61,12 @@ android {
     }
     signingConfigs {
         create("release") {
-            val storePath = System.getenv("ANDROID_STORE_FILE")
+            val storePath = System.getenv("ANDROID_KEYSTORE_FILE")
             val alias = System.getenv("ANDROID_KEY_ALIAS")
-            val storePass = System.getenv("ANDROID_STORE_PASSWORD")
+            val storePass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
             val keyPass = System.getenv("ANDROID_KEY_PASSWORD")
             if (storePath != null && alias != null && storePass != null && keyPass != null) {
                 storeFile = rootProject.file(storePath)
-                storeType = "PKCS12"
                 keyAlias = alias
                 storePassword = storePass
                 keyPassword = keyPass
@@ -83,7 +82,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (System.getenv("ANDROID_STORE_FILE") != null) {
+            if (System.getenv("ANDROID_KEYSTORE_FILE") != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
