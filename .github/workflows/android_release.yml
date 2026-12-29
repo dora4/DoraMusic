@@ -53,6 +53,32 @@ jobs:
           printf '%s' "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/doramusic.jks
           test -s app/doramusic.jks
 
+      - name: Verify keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Keystore file info:"
+          ls -l app/doramusic.jks
+          file app/doramusic.jks
+          sha256sum app/doramusic.jks
+
+          echo "Keystore header:"
+          xxd -l 64 app/doramusic.jks
+
+          echo "Verify PKCS12 keystore with store password:"
+          keytool -list -v \
+            -storetype PKCS12 \
+            -keystore app/doramusic.jks \
+            -storepass "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+
+          echo "Verify alias: ${{ secrets.ANDROID_KEY_ALIAS }}"
+          keytool -list \
+            -storetype PKCS12 \
+            -keystore app/doramusic.jks \
+            -storepass "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
+            -alias "${{ secrets.ANDROID_KEY_ALIAS }}"
+
       - name: Unit Tests
         env:
           ANDROID_STORE_FILE: ${{ github.workspace }}/app/doramusic.jks
