@@ -35,7 +35,6 @@ android {
         jniLibs {
             useLegacyPackaging = true
         }
-        pickFirst("**/libovpnexec.so")
     }
     flavorDimensions("app")
     productFlavors {
@@ -62,10 +61,18 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = File(rootDir, "doramusic.jks")
-            keyAlias = "key0"
-            keyPassword = "123456"
-            storePassword = "123456"
+            val storePath = System.getenv("ANDROID_STORE_FILE")
+            val alias = System.getenv("ANDROID_KEY_ALIAS")
+            val storePass = System.getenv("ANDROID_STORE_PASSWORD")
+            val keyPass = System.getenv("ANDROID_KEY_PASSWORD")
+            requireNotNull(storePath) { "缺少环境变量 ANDROID_STORE_FILE" }
+            requireNotNull(alias) { "缺少环境变量 ANDROID_KEY_ALIAS" }
+            requireNotNull(storePass) { "缺少环境变量 ANDROID_STORE_PASSWORD" }
+            requireNotNull(keyPass) { "缺少环境变量 ANDROID_KEY_PASSWORD" }
+            storeFile = File(storePath)
+            keyAlias = alias
+            storePassword = storePass
+            keyPassword = keyPass
             enableV1Signing = true
             enableV2Signing = true
         }

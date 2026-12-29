@@ -24,10 +24,23 @@ jobs:
         with:
           packages: platform-tools
 
+      - name: Decode keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app
+          printf '%s' "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/doramusic.jks
+          test -s app/doramusic.jks
+
       - name: Unit Tests
         run: ./gradlew testBetaDebugUnitTest --no-daemon --stacktrace
 
       - name: Build with Gradle
+        env:
+          ANDROID_STORE_FILE: doramusic.jks
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleBetaRelease --no-daemon
 
       - name: Upload APK
@@ -37,7 +50,11 @@ jobs:
           path: app/build/outputs/apk/beta/release/*.apk
           if-no-files-found: error
 
-  # 仪器测试
+      - name: Cleanup keystore
+        if: always()
+        shell: bash
+        run: rm -f app/doramusic.jks
+
   instrumented-test:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
