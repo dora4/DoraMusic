@@ -65,16 +65,26 @@ android {
             val alias = System.getenv("ANDROID_KEY_ALIAS")
             val storePass = System.getenv("ANDROID_STORE_PASSWORD")
             val keyPass = System.getenv("ANDROID_KEY_PASSWORD")
-            requireNotNull(storePath) { "缺少环境变量 ANDROID_STORE_FILE" }
-            requireNotNull(alias) { "缺少环境变量 ANDROID_KEY_ALIAS" }
-            requireNotNull(storePass) { "缺少环境变量 ANDROID_STORE_PASSWORD" }
-            requireNotNull(keyPass) { "缺少环境变量 ANDROID_KEY_PASSWORD" }
-            storeFile = File(storePath)
-            keyAlias = alias
-            storePassword = storePass
-            keyPassword = keyPass
-            enableV1Signing = true
-            enableV2Signing = true
+            // 仅当四个签名变量都存在时才配置 release 签名，
+            // 跑 debug / 纯单元测试时缺变量直接跳过，不会 require 失败
+            if (storePath != null && alias != null && storePass != null && keyPass != null) {
+                // 支持绝对路径，也支持相对仓库根目录的路径
+                storeFile = rootProject.file(storePath)
+                keyAlias = alias
+                storePassword = storePass
+                keyPassword = keyPass
+                enableV1Signing = true
+                enableV2Signing = true
+            } else {
+                // CI 没注入环境变量时给一个占位，避免 validateSigning 阶段直接 NPE
+                // 真正打 release 包时一定要在 workflow 里注入完整 env
+                storeFile = rootProject.file("app/doramusic.jks")
+                keyAlias = ""
+                storePassword = ""
+                keyPassword = ""
+                enableV1Signing = false
+                enableV2Signing = false
+            }
         }
     }
     buildTypes {
