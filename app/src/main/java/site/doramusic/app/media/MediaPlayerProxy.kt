@@ -1,3 +1,15 @@
+/**
+ * File: MediaPlayerProxy.kt
+ * 文件：MediaPlayerProxy.kt
+ * Package: site.doramusic.app.media
+ * 包名：site.doramusic.app.media
+ * Responsibility: Local HTTP proxy player (reference for streaming while downloading): rewrites network audio URLs to the 127.0.0.1 local proxy, forwards real socket requests and caches progress and files; not wired into the main flow.
+ * 职责：本地 HTTP 代理播放器实现（边下边播参考代码）：把网络音频 URL 重写为 127.0.0.1 本地代理地址、转发真实 socket 请求并缓存进度与文件，当前未接入主流程。
+ * Role: Media playback
+ * 角色：媒体播放
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.media
 
 import android.media.MediaPlayer
@@ -11,43 +23,139 @@ import java.util.*
 import java.util.regex.Pattern
 
 /**
+ * Local player proxy for streaming while downloading; reference only, not used.
  * 本地播放器代理，用于边下边播，仅供参考，没有使用到。
+ *
+ * Local HTTP proxy player (reference for streaming while downloading): rewrites network audio URLs to the 127.0.0.1 local proxy, forwards real socket requests and caches progress and files; not wired into the main flow.
+ * 本地 HTTP 代理播放器实现（边下边播参考代码）：把网络音频 URL 重写为 127.0.0.1 本地代理地址、转发真实 socket 请求并缓存进度与文件，当前未接入主流程。
+ * Main members: constructor, audioCachePath, needCacheAudio, localProxyPort, bufferingMusicUrlList, onCachedProgressUpdateListener, latestProxyId, currProxyId.
+ * 主要成员：constructor、audioCachePath、needCacheAudio、localProxyPort、bufferingMusicUrlList、onCachedProgressUpdateListener、latestProxyId、currProxyId。
+ * Key behavior: Wraps risky work in try/catch and degrades instead of throwing; Drives the audio player or playback service.
+ * 关键行为：用 try/catch 包裹有风险的操作，失败时降级而非抛出异常；驱动音频播放器或播放服务。
  */
-class MediaPlayerProxy private constructor(private var audioCachePath: String, // 是否缓存播放文件
+class MediaPlayerProxy private constructor(private var audioCachePath: String, // whether to cache the playback file
                                            private var needCacheAudio: Boolean = true) : MediaPlayer() {
 
+    /**
+     * local proxy port: initialized to 9090.
+     * 本地代理 port：初始值为 9090。
+     */
     private var localProxyPort = 9090
-    private var bufferingMusicUrlList: MutableList<String> = ArrayList() // 正在缓存的网络音乐地址
+    /**
+     * buffering music URL list: used by add; initialized to ArrayList(); type MutableList<String>.
+     * buffering 歌曲 URL 列表：被 add 使用；初始值为 ArrayList()；类型为 MutableList<String>。
+     */
+    private var bufferingMusicUrlList: MutableList<String> = ArrayList() // network music URL being cached
+    /**
+     * on cached progress update listener: initialized to null; type OnCachedProgressUpdateListener?.
+     * on cached 进度更新监听器：初始值为 null；类型为 OnCachedProgressUpdateListener?。
+     */
     private var onCachedProgressUpdateListener: OnCachedProgressUpdateListener? = null
-    private var latestProxyId: Long = 0 // 最新的代理ID
-    private var currProxyId: Long = 0 // 当前代理ID
+    /**
+     * latest proxy ID: initialized to 0; type Long.
+     * latest 代理 ID：初始值为 0；类型为 Long。
+     */
+    private var latestProxyId: Long = 0 // latest proxy ID
+    /**
+     * curr proxy ID: initialized to 0; type Long.
+     * curr 代理 ID：初始值为 0；类型为 Long。
+     */
+    private var currProxyId: Long = 0 // current proxy ID
+    /**
+     * local server socket: initialized to null; type ServerSocket?.
+     * 本地 server 套接字：初始值为 null；类型为 ServerSocket?。
+     */
     private var localServerSocket: ServerSocket? = null
-    private var remoteHostAndPort = "" // 这个用来到时替换本地地址的
+    /**
+     * remote host and port: initialized to "".
+     * 远程 host and port：初始值为 ""。
+     */
+    private var remoteHostAndPort = "" // used to replace the local address when the time comes
+    /**
+     * remote address: initialized to null; type SocketAddress?.
+     * 远程 address：初始值为 null；类型为 SocketAddress?。
+     */
     private var remoteAddress: SocketAddress? = null
-    private var socketRequestInfoStr = "" // 音乐的远程socket请求地址
-    private var remoteUrl = "" // 远程音乐地址
-    private val musicKey = "" // 音乐对象的key
-    private var currPlayDegree = 0 // 当前音乐播放进度
-    private var cachedFileLength: Long = 0 // 已缓存的文件长度
-    private var fileTotalLength: Long = 0 // 要缓存的文件总长度
-    private var currMusicCachedProgress = 0 // 当前的音乐缓冲值（seek bar上的缓冲值）
+    /**
+     * socket request info str: initialized to "".
+     * 套接字请求信息 str：初始值为 ""。
+     */
+    private var socketRequestInfoStr = "" // remote socket request address of the music
+    /**
+     * remote URL: used by add; initialized to "".
+     * 远程 URL：被 add 使用；初始值为 ""。
+     */
+    private var remoteUrl = "" // remote music URL
+    /**
+     * music key: initialized to "".
+     * 歌曲键：初始值为 ""。
+     */
+    private val musicKey = "" // key of the music object
+    /**
+     * curr play degree: initialized to 0.
+     * curr 播放 degree：初始值为 0。
+     */
+    private var currPlayDegree = 0 // current playback position
+    /**
+     * cached file length: initialized to 0; type Long.
+     * cached 文件长度：初始值为 0；类型为 Long。
+     */
+    private var cachedFileLength: Long = 0 // length of the cached file
+    /**
+     * file total length: initialized to 0; type Long.
+     * 文件总计长度：初始值为 0；类型为 Long。
+     */
+    private var fileTotalLength: Long = 0 // total length of the file to cache
+    /**
+     * curr music cached progress: initialized to 0.
+     * curr 歌曲 cached 进度：初始值为 0。
+     */
+    private var currMusicCachedProgress = 0 // current buffered value of the song (buffer on the seek bar)
+    /**
+     * music control interface: initialized to null; type MusicControlInterface?.
+     * 歌曲 control interface：初始值为 null；类型为 MusicControlInterface?。
+     */
     private var musicControlInterface: MusicControlInterface? = null
 
     constructor() : this("", false)
 
+    /**
+     * Sets audio cache path.
+     * 设置音频缓存路径。
+     * @param path absolute file path
+     * @param path 本地文件的绝对路径
+     */
     fun setAudioCachePath(path: String) {
         audioCachePath = path
     }
 
+    /**
+     * Sets need cache audio.
+     * 设置need 缓存音频。
+     * @param isNeedCacheAudio is need cache audio (Boolean)
+     * @param isNeedCacheAudio 判断 need 缓存音频（Boolean）
+     */
     fun setNeedCacheAudio(isNeedCacheAudio: Boolean) {
         needCacheAudio = isNeedCacheAudio
     }
 
     /**
+     * Converts the network URL into a local URL, replacing the host with 127.0.0.1 and setting the remote socket address.
      * 把网络URL转为本地URL，127.0.0.1替换网络域名，且设置远程的socket连接地址。
      *
+     * @param url network URL
      * @param url 网络URL
+     * @return local URL
      * @return 本地URL
+     *
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Branches into 4 conditional paths for the different states.
+     * - 根据状态分为 4 个条件分支。
      */
     fun getLocalURLAndSetRemoteSocketAddress(url: String): String {
         return try {
@@ -59,7 +167,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
             val originalURI = URI.create(url)
             val remoteHost = originalURI.host
             if (TextUtils.isNotEmpty(remoteHost)) {
-                if (originalURI.port != -1) { //URL带Port
+                if (originalURI.port != -1) { // URL with port
                     Thread {
                         remoteAddress = InetSocketAddress(
                             remoteHost,
@@ -69,10 +177,10 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
                     localProxyUrl = url.replace(remoteHost + ":" + originalURI.port,
                             "$LOCALHOST:$localProxyPort")
                     remoteHostAndPort = remoteHost + ":" + originalURI.port
-                } else { //URL不带Port
+                } else { // URL without port
                     if (TextUtils.isNotEmpty(remoteHost)) {
                         Thread(Runnable {
-                            remoteAddress = InetSocketAddress(remoteHost, HTTP_PORT) //使用80端口
+                            remoteAddress = InetSocketAddress(remoteHost, HTTP_PORT) // use port 80
                         }).start()
                         localProxyUrl = url.replace(remoteHost, "$LOCALHOST:$localProxyPort")
                         remoteHostAndPort = remoteHost
@@ -86,25 +194,35 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
     }
 
     /**
+     * Obtain the real socket request info.
      * 获得真实的socket请求信息。
      *
      * @param localSocket
+     * 本地套接字
      * @throws Exception
+     * 可能抛出 Exception 异常
+     *
+     * Notes:
+     * 说明：
+     * - Drives the audio player or playback service.
+     * - 驱动音频播放器或播放服务。
      */
     @Throws(Exception::class)
     fun getTrueSocketRequestInfo(localSocket: Socket) {
         val inLocalSocket = localSocket.getInputStream()
-        var trueSocketRequestInfoStr = "" // 保存MediaPlayer的真实HTTP请求
+        var trueSocketRequestInfoStr = "" // saves MediaPlayer's real HTTP requests
         val localRequest = ByteArray(1024)
         while (inLocalSocket.read(localRequest) != -1) {
             val str = String(localRequest)
             trueSocketRequestInfoStr += str
             if (trueSocketRequestInfoStr.contains("GET")
                     && trueSocketRequestInfoStr.contains("\r\n\r\n")) {
+                // Replaces the local ip in the request with the remote ip
                 // 把request中的本地ip改为远程ip
                 trueSocketRequestInfoStr = trueSocketRequestInfoStr
                         .replace("$LOCALHOST:$localProxyPort", remoteHostAndPort)
                 socketRequestInfoStr = trueSocketRequestInfoStr
+                // If the user dragged the seek bar and a Range remains, the local song is not fully cached, so stop saving
                 // 如果用户拖动了进度条，因为拖动了滚动条还有Range则表示本地歌曲还未缓存完，不再保存
                 if (trueSocketRequestInfoStr.contains("Range")) {
                     needCacheAudio = false
@@ -115,13 +233,16 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
     }
 
     /**
+     * Sends a remote request over a remote socket and returns remote_socket.
      * 通过远程socket连接远程请求，并返回remote_socket。
      *
      * @return
+     * 返回值
      * @throws Exception
+     * 可能抛出 Exception 异常
      */
     @Throws(Exception::class)
-    fun sendRemoteRequest(): Socket { // 创建远程socket用来请求网络数据
+    fun sendRemoteRequest(): Socket { // creates a remote socket for network requests
         val remoteSocket = Socket()
         remoteSocket.connect(remoteAddress, SOCKET_TIMEOUT)
         remoteSocket.getOutputStream().write(socketRequestInfoStr.toByteArray())
@@ -130,17 +251,32 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
     }
 
     /**
+     * Handles real requests, forwarding the network server's response to MediaPlayer: server -> proxy server -> MediaPlayer.
      * 处理真实请求信息，把网络服务器的反馈发到MediaPlayer，网络服务器->代理服务器->MediaPlayer。
      *
      * @param remoteSocket
+     * 远程套接字
      * @param localSocket
+     * 本地套接字
+     *
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Branches into 5 conditional paths for the different states.
+     * - 根据状态分为 5 个条件分支。
+     * @return the resulting fun
+     * @return 返回函数
      */
-    private fun processTrueRequestInfo(remoteSocket: Socket, localSocket: Socket) { // 如果要写入本地文件的实例声明
+    private fun processTrueRequestInfo(remoteSocket: Socket, localSocket: Socket) { // instance declaration for writing to a local file
         var fileOutputStream: FileOutputStream? = null
         var file: File? = null
-        try { // 获取音乐网络数据
+        try { // fetches the music's network data
             val inRemoteSocket = remoteSocket.getInputStream() ?: return
             val outLocalSocket = localSocket.getOutputStream() ?: return
+            // Configure the relevant instances if writing to a file
             // 如果要写入文件，配置相关实例
             if (needCacheAudio) {
                 file = File(audioCachePath)
@@ -149,23 +285,25 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
             try {
                 var readLength: Int
                 val remoteReply = ByteArray(4096)
-                var firstData = true // 是否循环中第一次获得数据
+                var firstData = true // whether this is the first data received in the loop
+                // While remote data is still available and the player has not switched to another online track
                 // 当从远程还能取到数据且播放器还没切换另一首网络音乐
                 while (inRemoteSocket.read(remoteReply, 0, remoteReply.size).also
-                        { readLength = it } != -1 && currProxyId == latestProxyId) { // 首先从数据中获得文件总长度
+                        { readLength = it } != -1 && currProxyId == latestProxyId) { // first get the total file length from the data
                     try {
                         if (firstData) {
                             firstData = false
                             val str = String(remoteReply, Charset.forName("utf-8"))
                             val pattern = Pattern.compile("Content-Length:\\s*(\\d+)")
                             val matcher = pattern.matcher(str)
-                            if (matcher.find()) { // 获取数据的大小
+                            if (matcher.find()) { // gets the data size
                                 fileTotalLength = matcher.group(1)?.toLong() ?: 0
                             }
                         }
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
+                    // Writes data received from the remote socket into the local socket for the media player to play
                     // 把远程socket拿到的数据用本地socket写到media player中播放
                     try {
                         outLocalSocket.write(remoteReply, 0, readLength)
@@ -173,6 +311,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
+                    // Computes the buffered value on the seek bar for the current playback and refreshes the progress bar
                     // 计算当前播放时，其在seek bar上的缓冲值,并刷新进度条
                     try {
                         cachedFileLength += readLength.toLong()
@@ -185,6 +324,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
+                    // Cache locally when local caching is needed
                     // 如果需要缓存数据到本地，就缓存到本地
                     if (needCacheAudio) {
                         try {
@@ -198,6 +338,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
                 if (onCachedProgressUpdateListener != null) {
                     onCachedProgressUpdateListener!!.updateCachedProgress(100)
                 }
+                // If the loop exited because of a song switch and the current progress is less than 1/4 of the seek bar maximum, clear the locally cached data for that song
                 // 如果是因为切换音乐跳出循环的，当前音乐播放进度，小于 seek bar最大值的1/4，就把当前音乐缓存在本地的数据清除了
                 if (currProxyId != latestProxyId && currPlayDegree < 25) {
                     bufferingMusicUrlList.remove(remoteUrl)
@@ -213,6 +354,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
                 outLocalSocket.close()
                 if (fileOutputStream != null) {
                     fileOutputStream.close()
+                    // Handle after the audio file finishes caching
                     // 音频文件缓存完后处理
                     if (file != null && file.exists()) {
                         convert2RightAudioFile(file)
@@ -233,37 +375,87 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
         }
     }
 
+    /**
+     * MusicControlInterface — Media playback.
+     * MusicControlInterface — 媒体播放。
+     * Local HTTP proxy player (reference for streaming while downloading): rewrites network audio URLs to the 127.0.0.1 local proxy, forwards real socket requests and caches progress and files; not wired into the main flow.
+     * 本地 HTTP 代理播放器实现（边下边播参考代码）：把网络音频 URL 重写为 127.0.0.1 本地代理地址、转发真实 socket 请求并缓存进度与文件，当前未接入主流程。
+     * Main members: updateBufferFinishMusicPath.
+     * 主要成员：updateBufferFinishMusicPath。
+     */
     interface MusicControlInterface {
+        /**
+         * Updates buffer finish music path.
+         * 更新buffer finish 歌曲路径。
+         * @param musicKey music key (String?)
+         * @param musicKey 歌曲键（String?）
+         * @param localPath local path (String?)
+         * @param localPath 本地路径（String?）
+         */
         fun updateBufferFinishMusicPath(musicKey: String?, localPath: String?)
     }
 
+    /**
+     * OnCachedProgressUpdateListener — Media playback.
+     * OnCachedProgressUpdateListener — 媒体播放。
+     * Local HTTP proxy player (reference for streaming while downloading): rewrites network audio URLs to the 127.0.0.1 local proxy, forwards real socket requests and caches progress and files; not wired into the main flow.
+     * 本地 HTTP 代理播放器实现（边下边播参考代码）：把网络音频 URL 重写为 127.0.0.1 本地代理地址、转发真实 socket 请求并缓存进度与文件，当前未接入主流程。
+     * Main members: updateCachedProgress.
+     * 主要成员：updateCachedProgress。
+     */
     interface OnCachedProgressUpdateListener {
+        /**
+         * Updates cached progress.
+         * 更新cached 进度。
+         * @param progress target progress value
+         * @param progress 目标进度值
+         */
         fun updateCachedProgress(progress: Int)
     }
 
+    /**
+     * Sets on cached progress update listener.
+     * 设置on cached 进度更新监听器。
+     * @param listener listener that receives the result or state change
+     * @param listener 接收结果或状态变化的监听器
+     */
     fun setOnCachedProgressUpdateListener(listener: OnCachedProgressUpdateListener?) {
         onCachedProgressUpdateListener = listener
     }
 
     /**
+     * Start the proxy server.
      * 启动代理服务器。
+     *
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Drives the audio player or playback service.
+     * - 驱动音频播放器或播放服务。
      */
     fun startProxy() {
         Thread(Runnable {
-            try { // 监听MediaPlayer的请求，MediaPlayer->代理服务器
+            try { // listens for MediaPlayer requests: MediaPlayer -> proxy server
                 val localSocket = localServerSocket!!.accept()
+                // Obtain the real request info
                 // 获得真实请求信息
                 getTrueSocketRequestInfo(localSocket)
+                // Ensure the remote socket address is created before continuing
                 // 保证创建了远程socket地址再进行下一步
                 while (remoteAddress == null) {
                     SystemClock.sleep(25)
                 }
+                // Sends a real socket request and returns remote_socket
                 // 发送真实socket请求，并返回remote_socket
                 val remoteSocket = sendRemoteRequest()
+                // Handles real request info
                 // 处理真实请求信息
                 processTrueRequestInfo(remoteSocket, localSocket)
             } catch (_: Exception) {
-            } finally { // 最后释放本地代理server socket
+            } finally { // finally releases the local proxy server socket
                 if (localServerSocket != null) {
                     try {
                         localServerSocket!!.close()
@@ -277,9 +469,20 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
     }
 
     /**
+     * Convert into a valid audio file.
      * 转换为正确的音频文件。
      *
      * @param file
+     * 目标文件
+     *
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * @return the resulting fun
+     * @return 返回函数
      */
     private fun convert2RightAudioFile(file: File?) {
         var inputStream: InputStream? = null
@@ -311,15 +514,36 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
         }
     }
 
+    /**
+     * Companion object — Media playback.
+     * 伴生对象 — 媒体播放。
+     * Local HTTP proxy player (reference for streaming while downloading): rewrites network audio URLs to the 127.0.0.1 local proxy, forwards real socket requests and caches progress and files; not wired into the main flow.
+     * 本地 HTTP 代理播放器实现（边下边播参考代码）：把网络音频 URL 重写为 127.0.0.1 本地代理地址、转发真实 socket 请求并缓存进度与文件，当前未接入主流程。
+     * Main members: LOCALHOST, HTTP_PORT, SOCKET_TIMEOUT.
+     * 主要成员：LOCALHOST、HTTP_PORT、SOCKET_TIMEOUT。
+     */
     companion object {
+        /**
+         * localhost: immutable constant; initialized to "127.0.0.1".
+         * localhost：不可变常量；初始值为 "127.0.0.1"。
+         */
         private const val LOCALHOST = "127.0.0.1"
+        /**
+         * http port: immutable constant; initialized to 80.
+         * HTTP port：不可变常量；初始值为 80。
+         */
         private const val HTTP_PORT = 80
+        /**
+         * socket timeout: immutable constant; initialized to 5000.
+         * 套接字超时：不可变常量；初始值为 5000。
+         */
         private const val SOCKET_TIMEOUT = 5000
     }
 
     init {
         try {
             if (localServerSocket == null || localServerSocket!!.isClosed) {
+                // Creates a local socket server to listen for media player requests and serve it data
                 // 创建本地socket服务器，用来监听media player请求和给media player提供数据
                 localServerSocket = ServerSocket()
                 localServerSocket!!.reuseAddress = true

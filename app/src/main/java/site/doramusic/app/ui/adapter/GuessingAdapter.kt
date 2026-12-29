@@ -1,3 +1,15 @@
+/**
+ * File: GuessingAdapter.kt
+ * 文件：GuessingAdapter.kt
+ * Package: site.doramusic.app.ui.adapter
+ * 包名：site.doramusic.app.ui.adapter
+ * Responsibility: Quiz topic list adapter: renders options with local bet totals and chosen option, computes odds from the bet amount and starts betting.
+ * 职责：竞猜题目列表适配器：渲染候选项与本地累计投注/已投选项、按投注额计算赔率并发起下注。
+ * Role: List adapter
+ * 角色：列表适配器
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.ui.adapter
 
 import android.graphics.drawable.Drawable
@@ -25,6 +37,16 @@ import site.doramusic.app.http.service.GuessingService
 import site.doramusic.app.score.PointsManager
 import site.doramusic.app.score.PointsSource
 
+/**
+ * GuessingAdapter — List adapter.
+ * GuessingAdapter — 列表适配器。
+ * Quiz topic list adapter: renders options with local bet totals and chosen option, computes odds from the bet amount and starts betting.
+ * 竞猜题目列表适配器：渲染候选项与本地累计投注/已投选项、按投注额计算赔率并发起下注。
+ * Main members: token, onPointsChanged, betCache, selectedOptionCache, bettingSet, convert, markView, tvTitle.
+ * 主要成员：token、onPointsChanged、betCache、selectedOptionCache、bettingSet、convert、markView、tvTitle。
+ * Key behavior: Updates views or list rendering.
+ * 关键行为：更新视图或列表渲染。
+ */
 class GuessingAdapter(private val token: String,
                       private val onPointsChanged: (() -> Unit)? = null) :
     BaseQuickAdapter<DoraGuessingInfoWithItems, BaseViewHolder>(
@@ -32,25 +54,46 @@ class GuessingAdapter(private val token: String,
     ) {
 
     /**
+     * optionId -> local accumulated bets.
      * optionId -> 本地累计投注。
      */
     private val betCache = mutableMapOf<Long, Long>()
 
     /**
+     * guessingId -> the option already bet on.
      * guessingId -> 已投注选项。
      *
+     * Note:
      * 注意：
+     * The backend response is authoritative in the end.
      * 最终应该以后端返回为准。
      */
     private val selectedOptionCache =
         mutableMapOf<Long, Long>()
 
     /**
+     * Prevents duplicate clicks.
      * 防重复点击。
      */
     private val bettingSet =
         mutableSetOf<Long>()
 
+    /**
+     * Converts the target.
+     * 转换目标。
+     * Notes:
+     * 说明：
+     * - Updates views or list rendering.
+     * - 更新视图或列表渲染。
+     * - Branches into 6 conditional paths for the different states.
+     * - 根据状态分为 6 个条件分支。
+     * @param holder holder (BaseViewHolder)
+     * @param holder ViewHolder 参数（类型 BaseViewHolder）
+     * @param item item (DoraGuessingInfoWithItems)
+     * @param item 条目（DoraGuessingInfoWithItems）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun convert(
         holder: BaseViewHolder,
         item: DoraGuessingInfoWithItems
@@ -86,6 +129,7 @@ class GuessingAdapter(private val token: String,
                         gravity = Gravity.BOTTOM or Gravity.END, 0)
                 }
             } else {
+                // Not involved
                 // 未参与
 //                markView.addDrawableMark(ContextCompat.getDrawable(context,
 //                    R.drawable.ic_seal_miss) as Drawable,
@@ -100,6 +144,8 @@ class GuessingAdapter(private val token: String,
                     "yyyy-MM-dd HH:mm"
                 )
             )
+        // Branches by state or type to handle each case
+        // 按状态或类型分支处理不同场景
         when (item.status) {
             0 -> {
                 markView.addDrawableMark(ContextCompat.getDrawable(context,
@@ -183,13 +229,16 @@ class GuessingAdapter(private val token: String,
                 }
             chip.layoutParams = params
             root.setOnClickListener {
+                // Prevent duplicate requests
                 // 防重复请求
                 if (bettingSet.contains(item.id)) {
                     return@setOnClickListener
                 }
+                // The option already bet on in the current quiz
                 // 当前竞猜已投注选项
                 val selectedOptionId =
                     selectedOptionCache[item.id]
+                // Bet on another option
                 // 已投其它选项
                 if (selectedOptionId != null
                     && selectedOptionId != option.id
@@ -199,6 +248,7 @@ class GuessingAdapter(private val token: String,
                     )
                     return@setOnClickListener
                 }
+                // Recompute odds on tap
                 // 点击时重新计算赔率
                 val latestTotalPool =
                     items.sumOf {
@@ -223,6 +273,7 @@ class GuessingAdapter(private val token: String,
                         optionId = option.id,
                         amount = amount,
                         onSuccess = {
+                            // Record on success
                             // 成功后记录
                             selectedOptionCache[item.id] =
                                 option.id
@@ -234,6 +285,8 @@ class GuessingAdapter(private val token: String,
                             val position =
                                 holder.bindingAdapterPosition
                             if (position != RecyclerView.NO_POSITION) {
+                                // Notifies the adapter that data changed so the list redraws
+                                // 通知适配器数据已变化，触发列表重绘
                                 notifyItemChanged(position)
                             }
                         },
@@ -248,7 +301,15 @@ class GuessingAdapter(private val token: String,
     }
 
     /**
+     * Odds calculation.
      * 赔率计算。
+     *
+     * @param totalPool total pool (Long)
+     * @param totalPool 总计 pool（Long）
+     * @param itemBet item bet (Long)
+     * @param itemBet 条目下注（Long）
+     * @return the resulting string
+     * @return 返回string
      */
     private fun calculateOdds(
         totalPool: Long,
@@ -264,7 +325,27 @@ class GuessingAdapter(private val token: String,
     }
 
     /**
+     * Bet.
      * 投注。
+     *
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * @param guessingId quiz ID (Long)
+     * @param guessingId 竞猜 ID（Long）
+     * @param optionId option ID (Long)
+     * @param optionId 选项 ID（Long）
+     * @param amount amount (Long)
+     * @param amount amount 参数（类型 Long）
+     * @param onSuccess on success ((() -> Unit)?)
+     * @param onSuccess on 成功（(() -> Unit)?）
+     * @return the resulting fun
+     * @return 返回函数
      */
     private fun bet(
         guessingId: Long,

@@ -1,3 +1,15 @@
+/**
+ * File: GuessingRewardAdapter.kt
+ * 文件：GuessingRewardAdapter.kt
+ * Package: site.doramusic.app.ui.adapter
+ * 包名：site.doramusic.app.ui.adapter
+ * Responsibility: Quiz reward list adapter: binds reward entries and triggers the claim callback.
+ * 职责：竞猜奖励列表适配器：绑定奖励条目并触发领取回调。
+ * Role: List adapter
+ * 角色：列表适配器
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.ui.adapter
 
 import android.annotation.SuppressLint
@@ -9,6 +21,16 @@ import com.chad.library.adapter.base.viewholder.BaseViewHolder
 import site.doramusic.app.R
 import site.doramusic.app.http.DoraGuessingReward
 
+/**
+ * GuessingRewardAdapter — List adapter.
+ * GuessingRewardAdapter — 列表适配器。
+ * Quiz reward list adapter: binds reward entries and triggers the claim callback.
+ * 竞猜奖励列表适配器：绑定奖励条目并触发领取回调。
+ * Main members: onClaim, convert, markView, btn, odds.
+ * 主要成员：onClaim、convert、markView、btn、odds。
+ * Key behavior: Updates views or list rendering.
+ * 关键行为：更新视图或列表渲染。
+ */
 class GuessingRewardAdapter(
     data: MutableList<DoraGuessingReward>,
     private val onClaim: (DoraGuessingReward) -> Unit
@@ -16,6 +38,16 @@ class GuessingRewardAdapter(
     R.layout.item_guessing_reward,
     data
 ) {
+    /**
+     * Converts the target.
+     * 转换目标。
+     * Notes:
+     * 说明：
+     * - Updates views or list rendering.
+     * - 更新视图或列表渲染。
+     * - Branches into 5 conditional paths for the different states.
+     * - 根据状态分为 5 个条件分支。
+     */
     @SuppressLint("DefaultLocale")
     override fun convert(
         holder: BaseViewHolder,
@@ -29,6 +61,7 @@ class GuessingRewardAdapter(
         holder.setGone(R.id.tv_reward, !item.win)
         holder.setGone(R.id.tv_odds, !item.win)
         holder.setGone(R.id.tv_bonus, !item.win || item.winBonusScore <= 0)
+        // Not drawn
         // 未开奖
         if (!item.opened) {
             holder.setGone(R.id.tv_reward, true)
@@ -37,6 +70,7 @@ class GuessingRewardAdapter(
             btn.visibility = View.GONE
             return
         }
+        // Drawn
         // 已开奖
         holder.setText(R.id.tv_reward,
             context.getString(R.string.reward_format, item.totalRewardScore))

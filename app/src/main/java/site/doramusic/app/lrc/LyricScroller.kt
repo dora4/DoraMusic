@@ -1,3 +1,15 @@
+/**
+ * File: LyricScroller.kt
+ * 文件：LyricScroller.kt
+ * Package: site.doramusic.app.lrc
+ * 包名：site.doramusic.app.lrc
+ * Responsibility: Lyric display and scrolling controller: parses LRC text, locates the current line from playback progress, computes scroll positions and reports line changes via LyricListener.
+ * 职责：歌词显示与滚动控制器：解析 LRC 文本、按播放进度定位当前句、计算自动滚动位置并通过 LyricListener 回调句子变化与跳转。
+ * Role: Media playback
+ * 角色：媒体播放
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.lrc
 
 import android.util.Log
@@ -9,40 +21,71 @@ import java.util.*
 import java.util.regex.Pattern
 
 /**
+ * Lyric display control.
  * 歌词的显示控制。
+ *
+ * Lyric display and scrolling controller: parses LRC text, locates the current line from playback progress, computes scroll positions and reports line changes via LyricListener.
+ * 歌词显示与滚动控制器：解析 LRC 文本、按播放进度定位当前句、计算自动滚动位置并通过 LyricListener 回调句子变化与跳转。
+ * Main members: lines, lyricListener, hasLocalLyric, indexOfCurrentSentence, bracketPattern, timePattern, charset, onLyricLoaded.
+ * 主要成员：lines、lyricListener、hasLocalLyric、indexOfCurrentSentence、bracketPattern、timePattern、charset、onLyricLoaded。
  */
 class LyricScroller {
 
     /**
+     * The set of sentences.
      * 句子集合。
      */
     private val lines: ArrayList<LyricLine> = ArrayList()
+    /**
+     * lyric listener: initialized to null; type LyricListener?.
+     * 歌词监听器：初始值为 null；类型为 LyricListener?。
+     */
     private var lyricListener: LyricListener? = null
     /**
+     * Whether local lyrics exist.
      * 是否有本地歌词。
      */
     private var hasLocalLyric = false
     /**
+     * Index of the currently playing lyric sentence in the sentence list.
      * 当前正在播放的歌词句子的在句子集合中的索引号。
      */
     private var indexOfCurrentSentence = -1
     /**
+     * A cached regex that captures the content inside [] without the brackets.
      * 用于缓存的一个正则表达式对象，识别[]中的内容，不包括中括号。
      */
     private val bracketPattern = Pattern
         .compile("(?<=\\[).*?(?=\\])")
+    /**
+     * Holds the current time pattern.
+     * 保存当前的time pattern。
+     */
     private val timePattern = Pattern
         .compile("(?<=\\[)(\\d{2}:\\d{2}\\.?\\d{0,3})(?=\\])")
+    /**
+     * charset: initialized to "utf-8".
+     * charset：初始值为 "utf-8"。
+     */
     private val charset = "utf-8"
 
     /**
+     * Listener that notifies outsiders of lyric load and change events.
      * 用于向外通知歌词载入、变化的监听器。
+     *
+     * Lyric display and scrolling controller: parses LRC text, locates the current line from playback progress, computes scroll positions and reports line changes via LyricListener.
+     * 歌词显示与滚动控制器：解析 LRC 文本、按播放进度定位当前句、计算自动滚动位置并通过 LyricListener 回调句子变化与跳转。
+     * Main members: onLyricLoaded, onLyricSentenceChanged.
+     * 主要成员：onLyricLoaded、onLyricSentenceChanged。
      */
     interface LyricListener {
         /**
+         * Called when lyrics are loaded.
          * 歌词载入时调用。
          *
+         * @param lyricLines     all lyric sentences after processing the lyric text
          * @param lyricLines     歌词文本处理后的所有歌词句子
+         * @param indexOfCurSentence index of the currently playing sentence within the sentence list
          * @param indexOfCurSentence 正在播放的句子在句子集合中的索引号
          */
         fun onLyricLoaded(
@@ -51,25 +94,51 @@ class LyricScroller {
         )
 
         /**
+         * Called when the lyric changes.
          * 歌词变化时调用。
          *
+         * @param indexOfCurSentence index of the currently playing sentence within the sentence list
          * @param indexOfCurSentence 正在播放的句子在句子集合中的索引号
          */
         fun onLyricSentenceChanged(indexOfCurSentence: Int)
     }
 
+    /**
+     * lyric sentences: initialized to lines; type List<LyricLine> get().
+     * 歌词 sentences：初始值为 lines；类型为 List<LyricLine> get()。
+     */
     val lyricSentences: List<LyricLine>
         get() = lines
 
+    /**
+     * Sets lyric listener.
+     * 设置歌词监听器。
+     * @param listener listener that receives the result or state change
+     * @param listener 接收结果或状态变化的监听器
+     */
     fun setLyricListener(listener: LyricListener) {
         lyricListener = listener
     }
 
     /**
+     * Reads and parses the lyric text from the lyric file path.
      * 根据歌词文件的路径，读取出歌词文本并解析。
      *
+     * @param lyricPath lyric file path
      * @param lyricPath 歌词文件路径
+     * @return true if lyrics exist, false otherwise
      * @return true表示存在歌词，false表示不存在歌词
+     *
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * - Branches into 6 conditional paths for the different states.
+     * - 根据状态分为 6 个条件分支。
      */
     fun loadLyric(lyricPath: String?): Boolean {
         hasLocalLyric = false
@@ -84,13 +153,16 @@ class LyricScroller {
                     val isr = InputStreamReader(fr, charset)
                     val br = BufferedReader(isr)
                     var line: String
+                    // Analyze the lyric text line by line
                     // 逐行分析歌词文本
                     while ((br.readLine().also { line = it }) != null) {
                         Log.i(TAG, "lyric line:$line")
                         parseLine(line)
                     }
+                    // Sorts the sentence list by time
                     // 按时间排序句子集合
                     lines.sortWith { object1, object2 ->
+                        // Inline anonymous compare class
                         // 内嵌，匿名的compare类
                         if (object1.startTime > object2
                                 .startTime
@@ -118,6 +190,7 @@ class LyricScroller {
                 Log.i(TAG, "歌词文件不存在")
             }
         }
+        // If anyone is listening, notify that lyrics finished loading and pass the loaded sentence list
         // 如果有谁在监听，通知它歌词载入完啦，并把载入的句子集合也传递过去
         if (lyricListener != null) {
             lyricListener!!.onLyricLoaded(
@@ -137,14 +210,17 @@ class LyricScroller {
     }
 
     /**
+     * Computes which sentence in the list corresponds to the elapsed milliseconds, then notifies listeners of the playback position.
      * 根据传递过来的已播放的毫秒数，计算应当对应到句子集合中的哪一句，再通知监听者播放到的位置。
      *
+     * @param millisecond elapsed playback time in milliseconds
      * @param millisecond 已播放的毫秒数
      */
     fun notifyTime(millisecond: Long) {
         if (hasLocalLyric && (lines.isNotEmpty())) {
             val newLyricIndex = seekSentenceIndex(millisecond)
-            if (newLyricIndex != -1 && newLyricIndex != indexOfCurrentSentence) { // 如果找到的歌词和现在的不是一句。
+            if (newLyricIndex != -1 && newLyricIndex != indexOfCurrentSentence) { // when the found lyric is not the current sentence
+                // Notify that the lyric has moved to another line!
                 // 告诉一声，歌词已经变成另外一句啦！
                 lyricListener?.onLyricSentenceChanged(newLyricIndex)
                 indexOfCurrentSentence = newLyricIndex
@@ -152,42 +228,66 @@ class LyricScroller {
         }
     }
 
+    /**
+     * Handles seek sentence index.
+     * 处理跳转进度歌词句索引。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * - Branches into 5 conditional paths for the different states.
+     * - 根据状态分为 5 个条件分支。
+     * @param millisecond elapsed milliseconds
+     * @param millisecond 已流逝的毫秒数
+     * @return the resulting int
+     * @return 返回int
+     */
     private fun seekSentenceIndex(millisecond: Long): Int {
         var findStart = 0
-        if (indexOfCurrentSentence >= 0) { // 如果已经指定了歌词，则现在位置开始
+        if (indexOfCurrentSentence >= 0) { // if lyrics were already set, start from the current position
             findStart = indexOfCurrentSentence
         }
         try {
             val lyricTime = lines[findStart].startTime
-            if (millisecond > lyricTime) { // 如果想要查找的时间在现在字幕的时间之后
+            if (millisecond > lyricTime) { // when the requested time is after the current subtitle time
+                // If the start position is already the last sentence, return it directly.
                 // 如果开始位置经是最后一句了，直接返回最后一句。
                 if (findStart == (lines.size - 1)) {
                     return findStart
                 }
                 var newIndex = findStart + 1
+                // Finds the first lyric whose start time is after the given time
                 // 找到第一句开始时间大于输入时间的歌词
                 while ((newIndex < lines.size
                             && lines[newIndex].startTime <= millisecond)
                 ) {
                     ++newIndex
                 }
+                // The sentence before this lyric is the one we want.
                 // 这句歌词的前一句就是我们要找的了。
                 return newIndex - 1
-            } else if (millisecond < lyricTime) { // 如果想要查找的时间在现在字幕的时间之前
+            } else if (millisecond < lyricTime) { // when the requested time is before the current subtitle time
+                // If the start position is already the first sentence, return it directly.
                 // 如果开始位置经是第一句了，直接返回第一句。
                 if (findStart == 0) {
                     return 0
                 }
                 var new_index = findStart - 1
+                // Finds the lyric whose start time is before the given time
                 // 找到开始时间小于输入时间的歌词
                 while ((new_index > 0
                             && lines[new_index].startTime > millisecond)
                 ) {
                     --new_index
                 }
+                // That's the one.
                 // 就是它了。
                 return new_index
-            } else { // 不用找了
+            } else { // no need to look further
                 return findStart
             }
         } catch (e: IndexOutOfBoundsException) {
@@ -198,7 +298,19 @@ class LyricScroller {
     }
 
     /**
+     * Parse each lyric line; one line of text may correspond to several timestamps.
      * 解析每行歌词文本,一行文本歌词可能对应多个时间戳。
+     *
+     * Notes:
+     * 说明：
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * - Branches into 6 conditional paths for the different states.
+     * - 根据状态分为 6 个条件分支。
+     * @param line line (String)
+     * @param line line 参数（类型 String）
+     * @return the resulting fun
+     * @return 返回函数
      */
     private fun parseLine(line: String) {
         if ((line == "")) {
@@ -208,24 +320,28 @@ class LyricScroller {
         val timeLength: Int
         var index: Int
         val matcher = timePattern.matcher(line)
-        var lastIndex = -1 // 最后一个时间标签的下标
-        var lastLength = -1 // 最后一个时间标签的长度
+        var lastIndex = -1 // index of the last time tag
+        var lastLength = -1 // length of the last time tag
+        // One text line may map to several timestamps, e.g. "[01:02.3][01:11:22.import site.doramusic.app.R;]In this bright spring sunshine"
         // 一行文本歌词可能对应多个时间戳，如“[01:02.3][01:11:22.import site.doramusic.app.R;]在这阳光明媚的春天里”
+// One line may hold several sentences, e.g. "[01:02.3]In this bright spring sunshine[01:02:22.33]my tears keep falling"
 // 一行也可能包含多个句子，如“[01:02.3]在这阳光明媚的春天里[01:02:22.33]我的眼泪忍不住流淌”
         val times: MutableList<String> =
             ArrayList()
+        // Finds all timestamps in this line and stores them in times
         // 寻找出本行所有时间戳，存入times中
-        while (matcher.find()) { // 匹配的是中括号里的字符串，如01:02.3，01:11:22.33
+        while (matcher.find()) { // matches the contents inside brackets, e.g. 01:02.3, 01:11:22.33
             val s = matcher.group()
             index = line.indexOf("[$s]")
-            if (lastIndex != -1 && index - lastIndex > lastLength + 2) { // 如果大于上次的大小，则中间夹了别的内容在里面
+            if (lastIndex != -1 && index - lastIndex > lastLength + 2) { // a larger value than last time means something else sits in between
+// This is where segmentation starts
 // 这个时候就要分段了
                 content = trimBracket(
                     line.substring(
                         lastIndex + lastLength + 2, index
                     )
                 )
-                for (string: String in times) { // 将每个时间戳对应的一份句子存入句子集合
+                for (string: String in times) { // stores one sentence per timestamp into the sentence list
                     val t = parseTime(string)
                     if (t != -1L) {
                         Log.i(
@@ -242,6 +358,7 @@ class LyricScroller {
             lastLength = s.length
             Log.i(TAG, "time match--->$s")
         }
+        // An empty list means no tags were extracted from this line
         // 如果列表为空，则表示本行没有分析出任何标签
         if (times.isEmpty()) {
             return
@@ -253,6 +370,7 @@ class LyricScroller {
             content = trimBracket(line.substring(timeLength))
         }
         Log.i(TAG, "line content match-->$content")
+        // Stores one sentence per timestamp into the sentence list
         // 将每个时间戳对应的一份句子存入句子集合
         for (s: String in times) {
             val t = parseTime(s)
@@ -263,7 +381,13 @@ class LyricScroller {
     }
 
     /**
+     * Removes [XXX]-style segments from the given string.
      * 去除指定字符串中包含[XXX]形式的字符串。
+     *
+     * @param content content (String)
+     * @param content 内容（String）
+     * @return the resulting string
+     * @return 返回string
      */
     private fun trimBracket(content: String): String {
         var s: String
@@ -277,11 +401,26 @@ class LyricScroller {
     }
 
     /**
+     * Converts a lyric timestamp string into milliseconds, e.g. 00:01:23.45.
      * 将歌词的时间字符串转化成毫秒数，如果参数是00:01:23.45。
+     *
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Branches into 3 conditional paths for the different states.
+     * - 根据状态分为 3 个条件分支。
+     * @param strTime str time (String)
+     * @param strTime str time 参数（类型 String）
+     * @return the resulting long
+     * @return 返回长按
      */
     private fun parseTime(strTime: String): Long {
         var beforeDot = "00:00:00"
         var afterDot: String? = "0"
+        // Splits the string at the decimal point into whole seconds and a fractional part.
         // 将字符串按小数点拆分成整秒部分和小数部分。
         val dotIndex = strTime.indexOf(".")
         when {
@@ -301,7 +440,7 @@ class LyricScroller {
         while (beforeDot.isNotEmpty()) {
             val colonPos = beforeDot.indexOf(":")
             try {
-                if (colonPos > 0) { // 找到冒号了。
+                if (colonPos > 0) { // found the colon.
                     intSeconds *= 60
                     intSeconds += Integer.valueOf(
                         beforeDot.substring(
@@ -310,27 +449,39 @@ class LyricScroller {
                         )
                     ).toLong()
                     beforeDot = beforeDot.substring(colonPos + 1)
-                } else if (colonPos < 0) { // 没找到，剩下都当一个数处理了。
+                } else if (colonPos < 0) { // not found: the remainder is treated as one value.
                     intSeconds *= 60
                     intSeconds += Integer.valueOf(beforeDot).toLong()
                     beforeDot = ""
-                } else { // 第一个就是冒号，不可能！
+                } else { // the first character is the colon, impossible!
                     return -1
                 }
             } catch (e: NumberFormatException) {
                 return -1
             }
             ++counter
-            if (counter > 3) { // 不会超过小时，分，秒吧。
+            if (counter > 3) { // will not exceed hours, minutes and seconds.
                 return -1
             }
         }
         val totalTime = String.format("%d.%s", intSeconds, afterDot)
-        val doubleSeconds = java.lang.Double.valueOf(totalTime) // 转成小数83.45
-        return (doubleSeconds * 1000).toLong() // 转成毫秒8345
+        val doubleSeconds = java.lang.Double.valueOf(totalTime) // converts to decimal 83.45
+        return (doubleSeconds * 1000).toLong() // converts to milliseconds 8345
     }
 
+    /**
+     * Companion object — Media playback.
+     * 伴生对象 — 媒体播放。
+     * Lyric display and scrolling controller: parses LRC text, locates the current line from playback progress, computes scroll positions and reports line changes via LyricListener.
+     * 歌词显示与滚动控制器：解析 LRC 文本、按播放进度定位当前句、计算自动滚动位置并通过 LyricListener 回调句子变化与跳转。
+     * Main members: TAG.
+     * 主要成员：TAG。
+     */
     companion object {
+        /**
+         * tag: initialized to LyricScroller::class.java.simpleName.
+         * 标签：初始值为 LyricScroller::class.java.simpleName。
+         */
         private val TAG = LyricScroller::class.java.simpleName
     }
 }
