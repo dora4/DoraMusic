@@ -34,7 +34,7 @@ jobs:
 
       - name: Unit Tests
         env:
-          ANDROID_STORE_FILE: doramusic.jks
+          ANDROID_STORE_FILE: ${{ github.workspace }}/app/doramusic.jks
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -42,7 +42,7 @@ jobs:
 
       - name: Build with Gradle
         env:
-          ANDROID_STORE_FILE: doramusic.jks
+          ANDROID_STORE_FILE: ${{ github.workspace }}/app/doramusic.jks
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
