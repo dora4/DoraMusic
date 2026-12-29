@@ -61,15 +61,21 @@ android {
     }
     signingConfigs {
         create("release") {
-            val storePath = System.getenv("ANDROID_KEYSTORE_FILE")
+            val storePath = System.getenv("ANDROID_STORE_FILE")
             val alias = System.getenv("ANDROID_KEY_ALIAS")
-            val storePass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            // 与 CI 完全一致：STORE_PASSWORD / KEY_PASSWORD
+            val storePass = System.getenv("ANDROID_STORE_PASSWORD")
+                ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
             val keyPass = System.getenv("ANDROID_KEY_PASSWORD")
-            if (storePath != null && alias != null && storePass != null && keyPass != null) {
-                storeFile = rootProject.file(storePath)
-                keyAlias = alias
+                ?: storePass
+            if (!storePath.isNullOrBlank() && !alias.isNullOrBlank() && !storePass.isNullOrBlank()) {
+                // CI 传的是绝对路径，project.file 也兼容相对路径（相对模块目录）
+                storeFile = project.file(storePath)
                 storePassword = storePass
-                keyPassword = keyPass
+                keyAlias = alias
+                keyPassword = keyPass ?: storePass
+                // CI 里 keytool 用的是 PKCS12
+                storeType = "PKCS12"
                 enableV1Signing = true
                 enableV2Signing = true
             }
@@ -82,9 +88,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (System.getenv("ANDROID_KEYSTORE_FILE") != null) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            // 本地开发用默认 debug 签名，CI 上也会走 release
+            signingConfig = signingConfigs.getByName("release")
+                .takeIf { System.getenv("ANDROID_STORE_FILE") != null }
         }
     }
     compileOptions {
@@ -106,7 +115,7 @@ kotlin {
     jvmToolchain(17)
 }
 
-fun libFileTree() : ConfigurableFileTree {
+fun libFileTree(): ConfigurableFileTree {
     val map = hashMapOf<String, Any>()
     map["include"] = arrayOf("*.jar", "*.aar")
     map["dir"] = "libs"
