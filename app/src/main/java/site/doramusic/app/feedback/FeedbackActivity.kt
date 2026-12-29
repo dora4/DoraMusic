@@ -1,3 +1,15 @@
+/**
+ * File: FeedbackActivity.kt
+ * 文件：FeedbackActivity.kt
+ * Package: site.doramusic.app.feedback
+ * 包名：site.doramusic.app.feedback
+ * Responsibility: Feedback page: edits the feedback text, counts CJK/full-width characters toward the length limit, and assembles device info to submit through FeedbackService.
+ * 职责：意见反馈页：编辑反馈内容、统计中英文字符宽度限制字数，并组装设备信息提交 FeedbackService。
+ * Role: UI screen (Activity)
+ * 角色：界面（Activity）
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.feedback
 
 import android.os.Bundle
@@ -33,20 +45,66 @@ import site.doramusic.app.track.TrackAnalysis
 import site.doramusic.app.ui.activity.BaseSkinActivity
 import site.doramusic.app.util.ThemeSelector
 
+/**
+ * FeedbackActivity — UI screen (Activity).
+ * FeedbackActivity — 界面（Activity）。
+ * Feedback page: edits the feedback text, counts CJK/full-width characters toward the length limit, and assembles device info to submit through FeedbackService.
+ * 意见反馈页：编辑反馈内容、统计中英文字符宽度限制字数，并组装设备信息提交 FeedbackService。
+ * Main members: feedbackType, getLayoutId, onSetStatusBar, skinThemeColor, initData, onIconBackClick, onIconMenuClick, etInput.
+ * 主要成员：feedbackType、getLayoutId、onSetStatusBar、skinThemeColor、initData、onIconBackClick、onIconMenuClick、etInput。
+ * Key behavior: Runs through coroutines/dispatchers to stay off the main thread.
+ * 关键行为：通过协程/调度器执行，避免占用主线程。
+ */
 class FeedbackActivity : BaseSkinActivity<ActivityFeedbackBinding>() {
 
+    /**
+     * feedback type: initialized to 0.
+     * 反馈类型：初始值为 0。
+     */
     private var feedbackType = 0
 
+    /**
+     * Returns layout ID.
+     * 返回布局 ID。
+     * @return the resulting int
+     * @return 返回int
+     */
     override fun getLayoutId(): Int {
         return R.layout.activity_feedback
     }
 
+    /**
+     * Callback for set status bar.
+     * 设置状态栏的回调。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onSetStatusBar() {
         val skinThemeColor = ThemeSelector.getThemeColor(this)
         StatusBarUtils.setStatusBarColor(this, skinThemeColor)
     }
 
 
+    /**
+     * Initializes data.
+     * 初始化数据。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Runs through coroutines/dispatchers to stay off the main thread.
+     * - 通过协程/调度器执行，避免占用主线程。
+     * - Branches into 4 conditional paths for the different states.
+     * - 根据状态分为 4 个条件分支。
+     * @param savedInstanceState saved instance state (Bundle?)
+     * @param savedInstanceState 已保存实例状态（Bundle?）
+     * @param binding binding (ActivityFeedbackBinding)
+     * @param binding 绑定（ActivityFeedbackBinding）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun initData(savedInstanceState: Bundle?, binding: ActivityFeedbackBinding) {
         ThemeSelector.applyViewTheme(binding.titlebar)
         binding.titlebar.addMenuButton(R.drawable.ic_save,
@@ -100,6 +158,8 @@ class FeedbackActivity : BaseSkinActivity<ActivityFeedbackBinding>() {
                 group: DoraRadioGroup?,
                 checkedId: Int
             ) {
+                // Branches by state or type to handle each case
+                // 按状态或类型分支处理不同场景
                 when (checkedId) {
                     R.id.rb_suggestion -> feedbackType = 0
                     R.id.rb_question -> feedbackType = 1
@@ -151,9 +211,17 @@ class FeedbackActivity : BaseSkinActivity<ActivityFeedbackBinding>() {
     }
 
     /**
+     * Computes the character width of a string.
      * 计算字符串占用的字符数。
+     * Chinese / full-width character = 2
      * 中文 / 全角字符 = 2
+     * other characters = 1
      * 其他字符 = 1
+     *
+     * @param text text (String)
+     * @param text 文本（String）
+     * @return the resulting int
+     * @return 返回int
      */
     fun countCharWidth(text: String): Int {
         var count = 0
@@ -164,7 +232,13 @@ class FeedbackActivity : BaseSkinActivity<ActivityFeedbackBinding>() {
     }
 
     /**
+     * Checks whether a character is Chinese / full-width.
      * 判断是否为中文 / 全角字符。
+     *
+     * @param c parameter of type Char
+     * @param c 类型为 Char 的参数
+     * @return true when full width holds
+     * @return 当full width成立时为 true
      */
     fun isFullWidth(c: Char): Boolean {
         val ub = Character.UnicodeBlock.of(c)

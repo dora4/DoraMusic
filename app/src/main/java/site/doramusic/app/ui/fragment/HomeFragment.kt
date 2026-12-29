@@ -1,3 +1,15 @@
+/**
+ * File: HomeFragment.kt
+ * 文件：HomeFragment.kt
+ * Package: site.doramusic.app.ui.fragment
+ * 包名：site.doramusic.app.ui.fragment
+ * Responsibility: Home fragment: aggregates library counts, listening stats, system announcements, banner ads, the timed-pause entry and quiz/guest-session initialization, with debounced stat refreshes.
+ * 职责：首页 Fragment：聚合曲库数量、听歌统计、系统公告、横幅广告、定时暂停入口与竞猜/游客会话初始化，统计刷新带防抖。
+ * Role: UI page (Fragment)
+ * 角色：页面（Fragment）
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.ui.fragment
 
 import android.content.Context
@@ -101,46 +113,159 @@ import site.doramusic.app.util.PrefsManager
 import site.doramusic.app.util.ThemeSelector
 import java.util.*
 
+/**
+ * HomeFragment — UI page (Fragment).
+ * HomeFragment — 页面（Fragment）。
+ * Home fragment: aggregates library counts, listening stats, system announcements, banner ads, the timed-pause entry and quiz/guest-session initialization, with debounced stat refreshes.
+ * 首页 Fragment：聚合曲库数量、听歌统计、系统公告、横幅广告、定时暂停入口与竞猜/游客会话初始化，统计刷新带防抖。
+ * Main members: prefsManager, uiManager, bottomBar, musicPlay, musicTimer, defaultArtwork, musicDao, artistDao.
+ * 主要成员：prefsManager、uiManager、bottomBar、musicPlay、musicTimer、defaultArtwork、musicDao、artistDao。
+ * Key behavior: Reads or writes persisted preferences; Reads or writes the local ORM/SQLite database; Updates views or list rendering.
+ * 关键行为：读写本地持久化偏好设置；读写本地 ORM/SQLite 数据库；更新视图或列表渲染。
+ */
 class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
     MusicControl.OnConnectCompletionListener, IPlayerLyricDrawer {
 
+    /**
+     * preferences manager: type PrefsManager.
+     * 偏好设置管理器：类型为 PrefsManager。
+     */
     private lateinit var prefsManager: PrefsManager
+    /**
+     * UI manager: type UIManager.
+     * 界面管理器：类型为 UIManager。
+     */
     private lateinit var uiManager: UIManager
+    /**
+     * bottom bar: type UIBottomBar.
+     * bottom 栏：类型为 UIBottomBar。
+     */
     private lateinit var bottomBar: UIBottomBar
+    /**
+     * music play: type UIMusicPlay.
+     * 歌曲播放：类型为 UIMusicPlay。
+     */
     private lateinit var musicPlay: UIMusicPlay
+    /**
+     * music timer: type MusicTimer.
+     * 歌曲计时器：类型为 MusicTimer。
+     */
     private lateinit var musicTimer: MusicTimer
+    /**
+     * default artwork: type Bitmap.
+     * 默认封面图：类型为 Bitmap。
+     */
     private lateinit var defaultArtwork: Bitmap
+    /**
+     * music dao: type OrmDao<Music>.
+     * 歌曲 DAO：类型为 OrmDao<Music>。
+     */
     private lateinit var musicDao: OrmDao<Music>
+    /**
+     * artist dao: type OrmDao<Artist>.
+     * 歌手 DAO：类型为 OrmDao<Artist>。
+     */
     private lateinit var artistDao: OrmDao<Artist>
+    /**
+     * album dao: type OrmDao<Album>.
+     * 专辑 DAO：类型为 OrmDao<Album>。
+     */
     private lateinit var albumDao: OrmDao<Album>
+    /**
+     * folder dao: type OrmDao<Folder>.
+     * 文件夹 DAO：类型为 OrmDao<Folder>。
+     */
     private lateinit var folderDao: OrmDao<Folder>
+    /**
+     * adapter: initialized to HomeAdapter().
+     * 适配器：初始值为 HomeAdapter()。
+     */
     private val adapter = HomeAdapter()
+    /**
+     * sys message list: used by clear, addAll; initialized to mutableListOf<DoraSysMsg>().
+     * sys 消息列表：被 clear、addAll 使用；初始值为 mutableListOf<DoraSysMsg>()。
+     */
     private val sysMsgList = mutableListOf<DoraSysMsg>()
+    /**
+     * tip dialog: type DoraSingleButtonDialog.
+     * tip 对话框：类型为 DoraSingleButtonDialog。
+     */
     private lateinit var tipDialog: DoraSingleButtonDialog
 
+    /**
+     * is refreshing stats: initialized to false.
+     * 判断 refreshing 统计：初始值为 false。
+     */
+    // Debounce flag preventing repeated stats refreshes in a short window
     // 防抖标记，防止短时间多次刷新统计
     private var isRefreshingStat = false
 
+    /**
+     * is home: initialized to uiManager.isLocal && !musicPlay.isOpened; type Boolean get().
+     * 判断 home：初始值为 uiManager.isLocal && !musicPlay.isOpened；类型为 Boolean get()。
+     */
     val isHome: Boolean
         get() = uiManager.isLocal && !musicPlay.isOpened
 
+    /**
+     * is sliding drawer opened: initialized to musicPlay.isOpened; type Boolean get().
+     * 判断 sliding 抽屉 opened：初始值为 musicPlay.isOpened；类型为 Boolean get()。
+     */
     val isSlidingDrawerOpened: Boolean
         get() = musicPlay.isOpened
 
+    /**
+     * Companion object — UI page (Fragment).
+     * 伴生对象 — 页面（Fragment）。
+     * Home fragment: aggregates library counts, listening stats, system announcements, banner ads, the timed-pause entry and quiz/guest-session initialization, with debounced stat refreshes.
+     * 首页 Fragment：聚合曲库数量、听歌统计、系统公告、横幅广告、定时暂停入口与竞猜/游客会话初始化，统计刷新带防抖。
+     * Main members: EVENT_TYPE_SHOW_SYS_MSG_CONTENT.
+     * 主要成员：EVENT_TYPE_SHOW_SYS_MSG_CONTENT。
+     */
     companion object {
+        /**
+         * event type show sys message content: immutable constant; initialized to "show_sys_msg_content".
+         * 事件类型显示 sys 消息内容：不可变常量；初始值为 "show_sys_msg_content"。
+         */
         const val EVENT_TYPE_SHOW_SYS_MSG_CONTENT = "show_sys_msg_content"
     }
 
+    /**
+     * HomeItem — Data model.
+     * HomeItem — 数据模型。
+     * Home fragment: aggregates library counts, listening stats, system announcements, banner ads, the timed-pause entry and quiz/guest-session initialization, with debounced stat refreshes.
+     * 首页 Fragment：聚合曲库数量、听歌统计、系统公告、横幅广告、定时暂停入口与竞猜/游客会话初始化，统计刷新带防抖。
+     * Annotations: @JvmOverloads, @DrawableRes.
+     * 注解：@JvmOverloads, @DrawableRes。
+     * Main members: iconRes, name, musicNum, getMusicNum.
+     * 主要成员：iconRes、name、musicNum、getMusicNum。
+     * Key behavior: Updates views or list rendering.
+     * 关键行为：更新视图或列表渲染。
+     */
     data class HomeItem @JvmOverloads constructor(
         @DrawableRes val iconRes: Int, val name: String,
         val musicNum: Long = 0
     ) {
 
+        /**
+         * Returns music number.
+         * 返回歌曲数量。
+         * @return the resulting string
+         * @return 返回string
+         */
         fun getMusicNum(): String {
             return musicNum.toString()
         }
     }
 
+    /**
+     * Loads sys message.
+     * 加载sys 消息。
+     * @param binding binding (FragmentHomeBinding)
+     * @param binding 绑定（FragmentHomeBinding）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun loadSysMsg(binding: FragmentHomeBinding) {
         if (!NetUtils.checkNetworkAvailable(requireContext())) {
             binding.fpHome.visibility = View.GONE
@@ -157,6 +282,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Shows sys message.
+     * 显示sys 消息。
+     * @param list list (List<DoraSysMsg>)
+     * @param list 列表（List<DoraSysMsg>）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun showSysMsg(list: List<DoraSysMsg>) {
         sysMsgList.clear()
         sysMsgList.addAll(list)
@@ -171,6 +304,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
             }
 
             override fun onFlipFinish() {
+                // Hide when playback completes
                 // 全部播完隐藏
                 mBinding.fpHome.visibility = View.GONE
             }
@@ -189,14 +323,39 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         })
     }
 
+    /**
+     * Callback for resume.
+     * 恢复的回调。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onResume() {
         super.onResume()
+        // Refresh listening stats as soon as the app returns from background
         // 后台恢复立即刷新听歌统计
         if (!isRefreshingStat) {
             loadStatData(mBinding)
         }
     }
 
+    /**
+     * Initializes data.
+     * 初始化数据。
+     * Notes:
+     * 说明：
+     * - Runs through coroutines/dispatchers to stay off the main thread.
+     * - 通过协程/调度器执行，避免占用主线程。
+     * - Reads or writes persisted preferences.
+     * - 读写本地持久化偏好设置。
+     * - Reads or writes the local ORM/SQLite database.
+     * - 读写本地 ORM/SQLite 数据库。
+     * @param savedInstanceState saved instance state (Bundle?)
+     * @param savedInstanceState 已保存实例状态（Bundle?）
+     * @param binding binding (FragmentHomeBinding)
+     * @param binding 绑定（FragmentHomeBinding）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun initData(savedInstanceState: Bundle?, binding: FragmentHomeBinding) {
         musicDao = DaoFactory.getDao(Music::class.java)
         artistDao = DaoFactory.getDao(Artist::class.java)
@@ -260,23 +419,27 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         binding.rvHomeModule.layoutManager = GridLayoutManager(context, spanCount)
         adapter.setOnItemClickListener { _, _, position ->
             var from = -1
+            // Branches by state or type to handle each case
+            // 按状态或类型分支处理不同场景
             when (position) {
-                0 // 我的音乐
+                0 // My Music
                     -> from = AppConfig.ROUTE_START_FROM_LOCAL
-                1 // 歌手
+                1 // artists
                     -> from = AppConfig.ROUTE_START_FROM_ARTIST
-                2 // 专辑
+                2 // albums
                     -> from = AppConfig.ROUTE_START_FROM_ALBUM
-                3 // 文件夹
+                3 // folders
                     -> from = AppConfig.ROUTE_START_FROM_FOLDER
-                4 // 我的最爱
+                4 // My Favorites
                     -> from = AppConfig.ROUTE_START_FROM_FAVORITE
-                5 // 最近播放
+                5 // recently played
                     -> from = AppConfig.ROUTE_START_FROM_LATEST
             }
             uiManager.setContentType(from)
         }
         adapter.setList(getHomeItems())
+        // Registers a reactive subscription that must be disposed on destroy
+        // 注册响应式订阅，销毁时必须统一释放
         addDisposable(
             RxBus.getInstance()
                 .toObservable(SysMsgEvent::class.java)
@@ -287,18 +450,24 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                     mBinding.fpHome.addText(it.sysMsg.title)
                 }
         )
+        // Registers a reactive subscription that must be disposed on destroy
+        // 注册响应式订阅，销毁时必须统一释放
         addDisposable(RxBus.getInstance()
             .toObservable(RefreshHomeItemEvent::class.java)
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe {
                 onRefreshLocalMusic()
             })
+        // Registers a reactive subscription that must be disposed on destroy
+        // 注册响应式订阅，销毁时必须统一释放
         addDisposable(RxBus.getInstance()
             .toObservable(RefreshFavoriteEvent::class.java)
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe {
                 onRefreshLocalMusic()
             })
+        // Registers a reactive subscription that must be disposed on destroy
+        // 注册响应式订阅，销毁时必须统一释放
         addDisposable(RxBus.getInstance()
             .toObservable(ChangeSkinEvent::class.java)
             .observeOn(AndroidSchedulers.mainThread())
@@ -306,28 +475,37 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 bottomBar.updateProgressColor()
                 musicPlay.updateBottomBarColor()
                 val skinThemeColor = ThemeSelector.getThemeColor(requireContext())
+                // Update the color of the auto-pause countdown button
                 // 更新自动暂停倒计时按钮的颜色
                 (mBinding.titlebarHome.getMenuBoxList()[0].getChildAt(0) as ImageView).imageTintList =
                     ColorStateList.valueOf(skinThemeColor)
                 DoraFund.setThemeColor(skinThemeColor)
             })
+        // Registers a reactive subscription that must be disposed on destroy
+        // 注册响应式订阅，销毁时必须统一释放
         addDisposable(RxBus.getInstance()
             .toObservable(RefreshStatEvent::class.java)
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe {
                 loadStatData(binding)
             })
+        // Registers a reactive subscription that must be disposed on destroy
+        // 注册响应式订阅，销毁时必须统一释放
         addDisposable(RxBus.getInstance()
             .toObservable(PlayMusicEvent::class.java)
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe {
                 onPlayMusic(it.playState, it.pendingProgress)
+                // Refresh stats after playback completes
                 // 播放完成后刷新统计
+                // after onCompletion it becomes MPS_INVALID / MPS_NO_FILE, meaning one song's stats have been stored
                 // onCompletion 之后会变成 MPS_INVALID / MPS_NO_FILE，代表一首歌统计入库完毕
                 if ((it.playState == AppConfig.MPS_INVALID || it.playState == AppConfig.MPS_NO_FILE) && !isRefreshingStat) {
                     refreshStatAsync()
                 }
             })
+        // Registers a reactive subscription that must be disposed on destroy
+        // 注册响应式订阅，销毁时必须统一释放
         addDisposable(RxBus.getInstance()
             .toObservable(HomeBannerEvent::class.java)
             .observeOn(AndroidSchedulers.mainThread())
@@ -341,7 +519,15 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
     }
 
     /**
+     * Refresh the stats panel asynchronously with debounce.
      * 异步刷新统计面板，带防抖。
+     *
+     * Notes:
+     * 说明：
+     * - Runs through coroutines/dispatchers to stay off the main thread.
+     * - 通过协程/调度器执行，避免占用主线程。
+     * @return the resulting fun
+     * @return 返回函数
      */
     private fun refreshStatAsync() {
         isRefreshingStat = true
@@ -349,6 +535,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
             val today = PlayStatManager.getDailyStat()
             val month = PlayStatManager.getMonthlyStat()
             val year = PlayStatManager.getAnnualStat()
+            // Switches back to the main thread to update UI state
+            // 切回主线程更新界面状态
             withContext(Dispatchers.Main) {
                 val ctx = requireContext()
                 mBinding.tvDailyDuration.text = today.formatDuration(ctx)
@@ -363,7 +551,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
     }
 
     /**
+     * Screen rotation callback, switches the grid column count dynamically.
      * 屏幕旋转回调，动态切换网格列数。
+     *
+     * Notes:
+     * 说明：
+     * - Updates views or list rendering.
+     * - 更新视图或列表渲染。
+     * @param newConfig new config (Configuration)
+     * @param newConfig new 配置（Configuration）
+     * @return the resulting fun
+     * @return 返回函数
      */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -373,6 +571,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         adapter.notifyDataSetChanged()
     }
 
+    /**
+     * Shows auto pause popup.
+     * 显示自动暂停弹窗。
+     * @param anchorView anchor view (View)
+     * @param anchorView anchor 视图（View）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun showAutoPausePopup(anchorView: View) {
         val popup = DoraPopupWindow.create(anchorView.context)
             .contentView(R.layout.view_popup_auto_pause)
@@ -404,6 +610,22 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         popup.show(anchorView, 0, DensityUtils.DP6)
     }
 
+    /**
+     * Starts auto pause.
+     * 启动自动暂停。
+     * Notes:
+     * 说明：
+     * - Runs through coroutines/dispatchers to stay off the main thread.
+     * - 通过协程/调度器执行，避免占用主线程。
+     * - Navigates to another component or binds a system service.
+     * - 跳转到其他组件或绑定系统服务。
+     * - Talks to the system or other components via Intent or broadcast.
+     * - 通过 Intent 或广播与系统及其他组件通信。
+     * @param minutes minutes collection
+     * @param minutes minutes集合
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun startAutoPause(minutes: Int) {
         if (IntentUtils.hasOverlayPermission(requireContext())) {
             TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_START_SLEEP_TIMER,
@@ -426,11 +648,25 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Loads stats data.
+     * 加载统计数据。
+     * Notes:
+     * 说明：
+     * - Runs through coroutines/dispatchers to stay off the main thread.
+     * - 通过协程/调度器执行，避免占用主线程。
+     * @param binding binding (FragmentHomeBinding)
+     * @param binding 绑定（FragmentHomeBinding）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun loadStatData(binding: FragmentHomeBinding) {
         lifecycleScope.launch(Dispatchers.IO) {
             val today = PlayStatManager.getDailyStat()
             val month = PlayStatManager.getMonthlyStat()
             val year = PlayStatManager.getAnnualStat()
+            // Switches back to the main thread to update UI state
+            // 切回主线程更新界面状态
             withContext(Dispatchers.Main) {
                 val ctx = requireContext()
                 binding.tvDailyDuration.text = today.formatDuration(ctx)
@@ -443,10 +679,30 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Checks whether auto dispose.
+     * 判断是否自动 dispose。
+     * @return true when auto dispose holds
+     * @return 当自动 dispose成立时为 true
+     */
     override fun isAutoDispose(): Boolean {
         return true
     }
 
+    /**
+     * Initializes guest.
+     * 初始化游客。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Reads or writes persisted preferences.
+     * - 读写本地持久化偏好设置。
+     * @return the resulting guest session, or null when unavailable
+     * @return 返回游客会话，不可用时为 null
+     */
     private suspend fun initGuest() : GuestSession? {
         val resp = try {
             api(GuessingService::class) {
@@ -456,18 +712,34 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
             showShortToast(e.toString())
             null
         }
+        // Reads or writes user preferences for persistence
+        // 读写用户偏好设置以持久化配置
         SPUtils.writeString(requireContext(), EXTRA_TOKEN, resp?.token)
+        // Reads or writes user preferences for persistence
+        // 读写用户偏好设置以持久化配置
         SPUtils.writeString(requireContext(), EXTRA_USER_ID, resp?.userId)
         return resp
     }
 
+    /**
+     * Returns available guest session.
+     * 返回可用游客会话。
+     * Notes:
+     * 说明：
+     * - Reads or writes persisted preferences.
+     * - 读写本地持久化偏好设置。
+     * @return the resulting guest session, or null when unavailable
+     * @return 返回游客会话，不可用时为 null
+     */
     private suspend fun getAvailableGuestSession(): GuestSession? {
         val token = SPUtils.readString(requireContext(), EXTRA_TOKEN)
         val userId = SPUtils.readString(requireContext(), EXTRA_USER_ID)
+        // No local cache
         // 本地没缓存
         if (TextUtils.isEmpty(token) || TextUtils.isEmpty(userId)) {
             return initGuest()
         }
+        // Server-side token verification
         // 服务端验证 token
         val resp = result(GuessingService::class) {
             checkGuestToken(token)
@@ -479,6 +751,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Loads quiz.
+     * 加载竞猜。
+     * Notes:
+     * 说明：
+     * - Runs through coroutines/dispatchers to stay off the main thread.
+     * - 通过协程/调度器执行，避免占用主线程。
+     * - Branches into 3 conditional paths for the different states.
+     * - 根据状态分为 3 个条件分支。
+     * @param binding binding (FragmentHomeBinding)
+     * @param binding 绑定（FragmentHomeBinding）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun loadGuessing(binding: FragmentHomeBinding) {
         net {
             val data = result(AdService::class) { isGuessingOpened(PRODUCT_NAME) }?.data
@@ -511,6 +797,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Loads ads.
+     * 加载ads。
+     * Notes:
+     * 说明：
+     * - Runs through coroutines/dispatchers to stay off the main thread.
+     * - 通过协程/调度器执行，避免占用主线程。
+     * - Branches into 4 conditional paths for the different states.
+     * - 根据状态分为 4 个条件分支。
+     * @param binding binding (FragmentHomeBinding)
+     * @param binding 绑定（FragmentHomeBinding）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun loadAds(binding: FragmentHomeBinding) {
         net {
             val data =  result(AdService::class) { isShowBannerAds(PRODUCT_NAME) }?.data
@@ -518,6 +818,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
             val adEnable = data?.configValue
             if (visible == 1 && adEnable == "true") {
                 TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_AD_EXPOSURE)
+                // Ad impression
                 // 广告印象
                 spmAdImpression("official")
                 binding.clBanner.visibility = View.VISIBLE
@@ -530,11 +831,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                         }
                     }
                 }
+                // Shown only with at least 2 dots
                 // 至少2个圆点才显示
                 if (result.size > 1) {
                     binding.indicator.visibility = View.VISIBLE
                     binding.indicator.setIndicatorCount(result.size)
                 }
+                // Fixed 16:9 aspect ratio for displaying images
                 // 宽高比固定16:9，便于展示图片
                 binding.clBanner.layoutParams.height = (ScreenUtils.getScreenWidth() - DensityUtils.dp2px(48f)) * 9 / 16
                 binding.banner.addOnPageChangeListener(object : DoraBannerView.OnPageChangeListener {
@@ -562,6 +865,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                             mapOf("detail_url" to url))
                         url?.let {
                             val ext = getFileExtension(url)
+                            // Branches by state or type to handle each case
+                            // 按状态或类型分支处理不同场景
                             when (ext) {
                                 "mp3", "aac", "flac" -> {
                                     if (IntentUtils.hasOverlayPermission(requireContext())) {
@@ -596,12 +901,30 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Returns file extension.
+     * 返回文件 extension。
+     * @param url remote URL of the resource
+     * @param url 资源的远程链接地址
+     * @return the resulting string
+     * @return 返回string
+     */
     fun getFileExtension(url: String): String {
         return url.substringAfterLast('.', "")
             .substringBefore('?')
             .lowercase()
     }
 
+    /**
+     * Returns home items.
+     * 返回home items。
+     * Notes:
+     * 说明：
+     * - Reads or writes the local ORM/SQLite database.
+     * - 读写本地 ORM/SQLite 数据库。
+     * @return the resulting list home item
+     * @return 返回list<home item>
+     */
     private fun getHomeItems(): List<HomeItem> {
         val musicCount = musicDao.count()
         val artistCount = artistDao.count()
@@ -642,16 +965,38 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         return homeItems
     }
 
+    /**
+     * Callback for refresh local music.
+     * 刷新本地歌曲的回调。
+     */
     fun onRefreshLocalMusic() {
         val homeItems = getHomeItems()
         adapter.setList(homeItems)
     }
 
+    /**
+     * Callback for play music.
+     * 播放歌曲的回调。
+     * Notes:
+     * 说明：
+     * - Drives the audio player or playback service.
+     * - 驱动音频播放器或播放服务。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * @param playState play state (Int)
+     * @param playState 播放状态（Int）
+     * @param pendingProgress pending progress (Int)
+     * @param pendingProgress 待处理进度（Int）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun onPlayMusic(playState: Int, pendingProgress: Int) {
         val music = MediaManager.curMusic ?: run {
             LogUtils.d("当前无歌曲")
             return
         }
+        // Branches by state or type to handle each case
+        // 按状态或类型分支处理不同场景
         when (playState) {
             AppConfig.MPS_INVALID, AppConfig.MPS_NO_FILE -> {
                 musicTimer.stopTimer()
@@ -681,6 +1026,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Refreshes UI.
+     * 刷新界面。
+     * @param progress target progress value
+     * @param progress 目标进度值
+     * @param music the target Music entity
+     * @param music 目标歌曲实体
+     * @param showPlay show play (Boolean)
+     * @param showPlay 显示播放（Boolean）
+     * @param pendingProgress pending progress (Int)
+     * @param pendingProgress 待处理进度（Int）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun refreshUI(progress: Int, music: Music, showPlay: Boolean, pendingProgress: Int) {
         musicPlay.refreshUI(progress, music.duration, music)
         musicPlay.showPlay(showPlay)
@@ -689,6 +1048,22 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         bottomBar.showPlay(showPlay)
     }
 
+    /**
+     * Updates notification.
+     * 更新通知栏。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Drives the audio player or playback service.
+     * - 驱动音频播放器或播放服务。
+     * @param music the target Music entity
+     * @param music 目标歌曲实体
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun updateNotification(music: Music) {
         try {
             val bitmap =
@@ -701,6 +1076,22 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Loads artwork.
+     * 加载封面图。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * @param music the target Music entity
+     * @param music 目标歌曲实体
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun loadArtwork(music: Music) {
         try {
             val bitmap =
@@ -717,15 +1108,47 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * ImageAdapter — List adapter.
+     * ImageAdapter — 列表适配器。
+     * Home fragment: aggregates library counts, listening stats, system announcements, banner ads, the timed-pause entry and quiz/guest-session initialization, with debounced stat refreshes.
+     * 首页 Fragment：聚合曲库数量、听歌统计、系统公告、横幅广告、定时暂停入口与竞猜/游客会话初始化，统计刷新带防抖。
+     * Main members: banners, getItemCount, getItem, onCreateView, imageView, onBindView.
+     * 主要成员：banners、getItemCount、getItem、onCreateView、imageView、onBindView。
+     * Key behavior: Updates views or list rendering.
+     * 关键行为：更新视图或列表渲染。
+     */
     class ImageAdapter(val banners: List<String>) : BannerAdapter<String, ImageView>() {
+        /**
+         * Returns item count.
+         * 返回条目数量。
+         * @return the resulting int
+         * @return 返回int
+         */
         override fun getItemCount(): Int {
             return banners.size
         }
 
+        /**
+         * Returns item.
+         * 返回条目。
+         * @param position playback position in milliseconds
+         * @param position 以毫秒为单位的播放位置
+         * @return the resulting string
+         * @return 返回string
+         */
         override fun getItem(position: Int): String {
             return banners[position]
         }
 
+        /**
+         * Callback for create view.
+         * 创建视图的回调。
+         * @param context Android Context used to reach resources and services
+         * @param context Android 上下文，用于访问资源与系统服务
+         * @return the resulting image view
+         * @return 返回image 视图
+         */
         override fun onCreateView(context: Context): ImageView {
             val imageView = ImageView(context)
             imageView.layoutParams = ViewGroup.LayoutParams(
@@ -736,6 +1159,22 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
             return imageView
         }
 
+        /**
+         * Callback for bind view.
+         * 绑定视图的回调。
+         * Notes:
+         * 说明：
+         * - Updates views or list rendering.
+         * - 更新视图或列表渲染。
+         * @param view the target View
+         * @param view 目标视图
+         * @param model model (String)
+         * @param model 模型（String）
+         * @param position playback position in milliseconds
+         * @param position 以毫秒为单位的播放位置
+         * @return the resulting fun
+         * @return 返回函数
+         */
         override fun onBindView(view: ImageView, model: String, position: Int) {
             Glide.with(view)
                 .load(model)
@@ -746,7 +1185,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
     }
 
     /**
+     * Get the frequencies supported by the equalizer.
      * 获取均衡器支持的频率。
+     *
+     * @return the resulting int array
+     * @return 返回int array
      */
     private fun getEqualizerFreq(): IntArray {
         val equalizer = Equalizer(0, 0)
@@ -759,6 +1202,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         return freqs
     }
 
+    /**
+     * Applies equalizer.
+     * 应用均衡器。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Reads or writes persisted preferences.
+     * - 读写本地持久化偏好设置。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun applyEqualizer() {
         val prefsManager = PrefsManager(requireContext())
         val equalizerFreq = getEqualizerFreq()
@@ -777,15 +1234,43 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Callback for connect completion.
+     * 连接完成的回调。
+     * Notes:
+     * 说明：
+     * - Drives the audio player or playback service.
+     * - 驱动音频播放器或播放服务。
+     * @param service service (IMediaService)
+     * @param service 服务（IMediaService）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onConnectCompletion(service: IMediaService) {
         applyEqualizer()
         bottomBar.initData()
     }
 
+    /**
+     * Returns layout ID.
+     * 返回布局 ID。
+     * @return the resulting int
+     * @return 返回int
+     */
     override fun getLayoutId(): Int {
         return R.layout.fragment_home
     }
 
+    /**
+     * Shows drawer.
+     * 显示抽屉。
+     * Notes:
+     * 说明：
+     * - Runs through coroutines/dispatchers to stay off the main thread.
+     * - 通过协程/调度器执行，避免占用主线程。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun showDrawer() {
         if (!musicPlay.isOpened) {
             TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_PLAYER)
@@ -794,6 +1279,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         }
     }
 
+    /**
+     * Hides drawer.
+     * 隐藏抽屉。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun hideDrawer() {
         if (musicPlay.isOpened) {
             spmSelectContent("关闭播放控制器界面")

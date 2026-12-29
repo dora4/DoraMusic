@@ -1,3 +1,15 @@
+/**
+ * File: GuessingActivity.kt
+ * 文件：GuessingActivity.kt
+ * Package: site.doramusic.app.ui.activity
+ * 包名：site.doramusic.app.ui.activity
+ * Responsibility: Quiz home page: initializes the guest session, loads the topic list and user profile, shows the rules dialog, validates EVM addresses and edits the nickname.
+ * 职责：竞猜主页：初始化游客会话、加载题目列表与用户资料、展示规则弹窗、校验 EVM 地址与修改昵称。
+ * Role: UI screen (Activity)
+ * 角色：界面（Activity）
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.ui.activity
 
 import android.content.Intent
@@ -43,17 +55,53 @@ import androidx.core.graphics.drawable.toDrawable
 import site.doramusic.app.conf.AppConfig.Companion.EXTRA_TOKEN
 import site.doramusic.app.conf.AppConfig.Companion.EXTRA_USER_ID
 
+/**
+ * GuessingActivity — UI screen (Activity).
+ * GuessingActivity — 界面（Activity）。
+ * Quiz home page: initializes the guest session, loads the topic list and user profile, shows the rules dialog, validates EVM addresses and edits the nickname.
+ * 竞猜主页：初始化游客会话、加载题目列表与用户资料、展示规则弹窗、校验 EVM 地址与修改昵称。
+ * Annotations: @Route.
+ * 注解：@Route。
+ * Main members: adapter, token, userId, onSetStatusBar, showRulePopup, contentView, tvRuleContent, ivRuleClose.
+ * 主要成员：adapter、token、userId、onSetStatusBar、showRulePopup、contentView、tvRuleContent、ivRuleClose。
+ */
 @Route(path = ARoutePath.ACTIVITY_GUESSING)
 class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
 
+    /**
+     * adapter: type GuessingAdapter.
+     * 适配器：类型为 GuessingAdapter。
+     */
     private lateinit var adapter: GuessingAdapter
+    /**
+     * token: type String.
+     * 令牌：类型为 String。
+     */
     private lateinit var token: String
+    /**
+     * user ID: type String.
+     * 用户 ID：类型为 String。
+     */
     private lateinit var userId: String
 
+    /**
+     * Callback for set status bar.
+     * 设置状态栏的回调。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onSetStatusBar() {
         StatusBarUtils.setTransparencyStatusBar(this)
     }
 
+    /**
+     * Shows rule popup.
+     * 显示rule 弹窗。
+     * @param anchor anchor (View)
+     * @param anchor anchor 参数（类型 View）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun showRulePopup(anchor: View) {
         val contentView = LayoutInflater.from(this)
             .inflate(R.layout.view_popup_guessing_rule, null)
@@ -167,11 +215,33 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         }
     }
 
+    /**
+     * Callback for get extras.
+     * 获取 extras的回调。
+     * Notes:
+     * 说明：
+     * - Talks to the system or other components via Intent or broadcast.
+     * - 通过 Intent 或广播与系统及其他组件通信。
+     * @param action action (String?)
+     * @param action 操作（String?）
+     * @param bundle data bundle
+     * @param bundle 数据 Bundle
+     * @param intent intent (Intent)
+     * @param intent Intent 参数（类型 Intent）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onGetExtras(action: String?, bundle: Bundle?, intent: Intent) {
         token = IntentUtils.getStringExtra(intent, EXTRA_TOKEN)
         userId = IntentUtils.getStringExtra(intent, EXTRA_USER_ID)
     }
 
+    /**
+     * Callback for resume.
+     * 恢复的回调。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onResume() {
         super.onResume()
         mBinding.tvMyPoints.text =
@@ -180,6 +250,16 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         loadProfile()
     }
 
+    /**
+     * Initializes data.
+     * 初始化数据。
+     * @param savedInstanceState saved instance state (Bundle?)
+     * @param savedInstanceState 已保存实例状态（Bundle?）
+     * @param binding binding (ActivityGuessingBinding)
+     * @param binding 绑定（ActivityGuessingBinding）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun initData(savedInstanceState: Bundle?, binding: ActivityGuessingBinding) {
         binding.statusbarGuessing.layoutParams = LinearLayout
             .LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, StatusBarUtils.getStatusBarHeight())
@@ -188,6 +268,7 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         binding.tvMyPoints.text =
             getString(R.string.my_points_format, PointsManager.getTotalPoints())
         adapter = GuessingAdapter(token) {
+            // Refresh points after a successful bet
             // 投注成功后刷新积分
             binding.tvMyPoints.text =
                 getString(R.string.my_points_format, PointsManager.getTotalPoints())
@@ -239,6 +320,7 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
             override fun onRefresh(swipeLayout: SwipeLayout) {
                 loadProfile()
                 loadList()
+                // Also refresh points
                 // 也刷新积分
                 binding.tvMyPoints.text =
                     getString(R.string.my_points_format, PointsManager.getTotalPoints())
@@ -250,6 +332,14 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         })
     }
 
+    /**
+     * Formats user ID.
+     * 格式化用户 ID。
+     * @param userId user ID (String)
+     * @param userId 用户 ID（String）
+     * @return the resulting string
+     * @return 返回string
+     */
     private fun formatUserId(userId: String): String {
         return if (isEvmAddress(userId)) {
             "${userId.take(6)}****${userId.takeLast(4)}"
@@ -258,10 +348,24 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         }
     }
 
+    /**
+     * Checks whether EVM address.
+     * 判断是否evm address。
+     * @param address address (String)
+     * @param address address 参数（类型 String）
+     * @return true when EVM address holds
+     * @return 当evm address成立时为 true
+     */
     private fun isEvmAddress(address: String): Boolean {
         return address.matches(Regex("^0x[a-fA-F0-9]{40}$"))
     }
 
+    /**
+     * Shows nickname dialog.
+     * 显示昵称对话框。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun showNicknameDialog() {
         NicknameDialog(
             this,
@@ -271,6 +375,14 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         }.show()
     }
 
+    /**
+     * Updates nickname.
+     * 更新昵称。
+     * @param nickname nickname (String)
+     * @param nickname 昵称（String）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun updateNickname(nickname: String) {
         net {
             val req = ReqGuessingNicknameSet(token, nickname)
@@ -286,6 +398,12 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         }
     }
 
+    /**
+     * Loads profile.
+     * 加载profile。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun loadProfile() {
         net {
             val req = ReqGuessingToken(token)
@@ -299,6 +417,12 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         }
     }
 
+    /**
+     * Loads list.
+     * 加载列表。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun loadList() {
         net {
             val req = ReqGuessingToken(token)
@@ -307,6 +431,12 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         }
     }
 
+    /**
+     * Returns layout ID.
+     * 返回布局 ID。
+     * @return the resulting int
+     * @return 返回int
+     */
     override fun getLayoutId(): Int {
         return R.layout.activity_guessing
     }

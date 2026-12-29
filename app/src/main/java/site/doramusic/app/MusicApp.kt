@@ -1,3 +1,15 @@
+/**
+ * File: MusicApp.kt
+ * 文件：MusicApp.kt
+ * Package: site.doramusic.app
+ * 包名：site.doramusic.app
+ * Responsibility: Application entry point: initializes the Dora framework, ARouter, crash collection, the background player, login and payments, HTTP and the database, and exposes a global init-complete flag used by the splash page.
+ * 职责：Application 入口：初始化 Dora 框架、ARouter、崩溃收集、后台播放器、登录鉴权、支付、HTTP 与数据库，并提供全局初始化完成标记供启动页判断。
+ * Role: Application entry
+ * 角色：应用入口
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app
 
 import androidx.core.content.ContextCompat
@@ -61,33 +73,72 @@ import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
+ * DoraMusic, free forever! An open-source local music player for Android. Instant playback at launch, built for focused work.
  * 朵拉音乐，永久免费！它是一个开源的Android手机本地音乐播放器。极致体验，启动秒播，为专注工作而生。
+ * Take full control of the playback core and enjoy building your own music player.
  * 完全掌控音乐播放内核，体验DIY一个音乐播放器的乐趣。
+ *
+ * Application entry point: initializes the Dora framework, ARouter, crash collection, the background player, login and payments, HTTP and the database, and exposes a global init-complete flag used by the splash page.
+ * Application 入口：初始化 Dora 框架、ARouter、崩溃收集、后台播放器、登录鉴权、支付、HTTP 与数据库，并提供全局初始化完成标记供启动页判断。
+ * Main members: initScope, isAppInitialized, onCreate, startTime, endTime, init, initPlayerBg, initAuth.
+ * 主要成员：initScope、isAppInitialized、onCreate、startTime、endTime、init、initPlayerBg、initAuth。
+ * Key behavior: Runs through coroutines/dispatchers to stay off the main thread; Starts asynchronous coroutine work; Logs the outcome or shows a user-facing hint.
+ * 关键行为：通过协程/调度器执行，避免占用主线程；启动协程异步任务；记录日志或向用户展示提示。
  */
 class MusicApp : BaseApplication(), AppConfig {
 
+    /**
+     * Holds the current init scope.
+     * 保存当前的初始化作用域。
+     */
     private val initScope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO + CoroutineName("AppInit")
     )
 
+    /**
+     * Companion object — Application entry.
+     * 伴生对象 — 应用入口。
+     * Application entry point: initializes the Dora framework, ARouter, crash collection, the background player, login and payments, HTTP and the database, and exposes a global init-complete flag used by the splash page.
+     * Application 入口：初始化 Dora 框架、ARouter、崩溃收集、后台播放器、登录鉴权、支付、HTTP 与数据库，并提供全局初始化完成标记供启动页判断。
+     * Main members: isAppInitialized.
+     * 主要成员：isAppInitialized。
+     */
     companion object {
 
         /**
+         * Marks initialization as complete so the main screen can be entered from the splash page.
          * 标记是否初始化完成，可以从启动页进入主界面。
          */
         var isAppInitialized = false
     }
 
+    /**
+     * Callback for create.
+     * 创建的回调。
+     * Notes:
+     * 说明：
+     * - Starts asynchronous coroutine work.
+     * - 启动协程异步任务。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * - Clamps values to safe bounds.
+     * - 对数值做安全边界钳制。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onCreate() {
         super.onCreate()
         init()
+        // Lazy loading
         // 懒加载
         ThreadUtils.lazyLoad {
             val startTime = System.currentTimeMillis()
             LogUtils.d("initPay start time:$startTime")
             initScope.launch {
+                // Turns a throwing operation into a Result instead of crashing
+                // 将可能抛异常的操作转换为 Result，避免崩溃
                 runCatching {
-                    withTimeout(1_000.milliseconds) { initPay() } // 1秒超时
+                    withTimeout(1_000.milliseconds) { initPay() } // 1 second timeout
                 }
             }
             val endTime = System.currentTimeMillis()
@@ -96,17 +147,33 @@ class MusicApp : BaseApplication(), AppConfig {
         }
     }
 
+    /**
+     * Initializes the component.
+     * 初始化组件。
+     * Notes:
+     * 说明：
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun init() {
         val startTime = System.currentTimeMillis()
         LogUtils.d("init start time:$startTime")
-        initDb()    // 初始化SQLite数据库的表
-        initAuth()  // 初始化Dora Chat认证SDK
-        initHttp()   // 初始化网络框架
-        initPlayerBg()  // 初始化播放器背景包
+        initDb()    // initializes the SQLite database tables
+        initAuth()  // initializes the Dora Chat auth SDK
+        initHttp()   // initializes the network stack
+        initPlayerBg()  // initializes the player background packs
         val endTime = System.currentTimeMillis()
         LogUtils.d("init end time:$endTime,cost ${(endTime - startTime) / 1000.0}s")
     }
 
+    /**
+     * Initializes player background.
+     * 初始化播放器背景。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun initPlayerBg() {
         PlayerBgManager.allBgList = mutableListOf<PlayerBackground>().apply {
             addAll(PlayerBgFactory.createGalleryBackgrounds(applicationContext))
@@ -115,6 +182,12 @@ class MusicApp : BaseApplication(), AppConfig {
         }
     }
 
+    /**
+     * Initializes auth.
+     * 初始化鉴权。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun initAuth() {
         val config = DoraChatConfig.Builder(
             apiBaseUrl = AppConfig.URL_AUTH_SERVER,
@@ -130,6 +203,20 @@ class MusicApp : BaseApplication(), AppConfig {
         DoraChatSDK.init(this, config)
     }
 
+    /**
+     * Initializes pay.
+     * 初始化支付。
+     * Notes:
+     * 说明：
+     * - Reads or writes the local ORM/SQLite database.
+     * - 读写本地 ORM/SQLite 数据库。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * - Maintains the foreground notification.
+     * - 维护前台服务通知栏。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun initPay() {
         val skinThemeColor = ThemeSelector.getThemeColor(applicationContext)
         DoraFund.init(this, APP_NAME,
@@ -157,6 +244,12 @@ class MusicApp : BaseApplication(), AppConfig {
         DoraFund.createNotificationChannels(this)
     }
 
+    /**
+     * Initializes http.
+     * 初始化HTTP。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun initHttp() {
         RetrofitManager.initConfig {
             okhttp {
@@ -166,50 +259,72 @@ class MusicApp : BaseApplication(), AppConfig {
                 addInterceptor(FormatLogInterceptor())
                 build()
             }
+            // Supports Observable requests
             // 支持Observable请求
             rxJava(true)
+            // Supports Flow requests
             // 支持Flow请求
             flow(true)
+            // Authentication
             // 认证
             mappingBaseUrl(AuthService::class.java, AppConfig.URL_AUTH_SERVER)
+            // Chat room
             // 聊天室
             mappingBaseUrl(ChatService::class.java, AppConfig.URL_CHAT_SERVER)
+            // Feedback and suggestions
             // 建议反馈
             mappingBaseUrl(FeedbackService::class.java, AppConfig.URL_FEEDBACK_SERVER)
+            // Official product cluster
             // 官方产品簇
             mappingBaseUrl(AdService::class.java, AppConfig.URL_AD_SERVER)
+            // App update
             // 应用更新
             mappingBaseUrl(ApkService::class.java, AppConfig.URL_APK_SERVER)
+            // System message
             // 系统消息
             mappingBaseUrl(SysMsgService::class.java, AppConfig.URL_SYS_MSG_SERVER)
+            // Files
             // 文件
             mappingBaseUrl(FileService::class.java, AppConfig.URL_FILE_SERVER)
+            // Quiz
             // 竞猜
             mappingBaseUrl(GuessingService::class.java, GuessingService.SERVER_URL)
+            // Analytics stats
             // 埋点统计
             mappingBaseUrl(TrackService::class.java, TrackService.SERVER_URL)
         }
     }
 
+    /**
+     * Initializes database.
+     * 初始化数据库。
+     * Notes:
+     * 说明：
+     * - Reads or writes the local ORM/SQLite database.
+     * - 读写本地 ORM/SQLite 数据库。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun initDb() {
         Orm.init(this, OrmConfig.Builder()
-            .database(DB_NAME)      // 自定义数据库名称
-            .version(DB_VERSION)    // 从1开始递增
+            .database(DB_NAME)      // custom database name
+            .version(DB_VERSION)    // increments starting at 1
+            // The tables managed
             // 所管理的表
             .tables(
-                Music::class.java,  // 歌曲
-                Artist::class.java, // 艺术家
-                Album::class.java,  // 专辑
-                Folder::class.java, // 文件夹
-                Donation::class.java,  // 捐助记录
-                DownloadTask::class.java,   // 下载任务队列（暂未使用）
-                DoraUserInfo::class.java, // 用户资料
-                GalleryCard::class.java,   // 图鉴卡片
-                UserPoints::class.java, // 用户积分
-                PointsRecord::class.java,    // 积分变更记录
-                PlayRecord::class.java,  // 播放记录
-                CheckIn::class.java, // 每日签到
-                UserAchievement::class.java // 用户成就
+                Music::class.java,  // songs
+                Artist::class.java, // Artists
+                Album::class.java,  // albums
+                Folder::class.java, // folders
+                Donation::class.java,  // donation records
+                DownloadTask::class.java,   // download task queue (currently unused)
+                DoraUserInfo::class.java, // user profile
+                GalleryCard::class.java,   // gallery card
+                UserPoints::class.java, // user points
+                PointsRecord::class.java,    // points change records
+                PlayRecord::class.java,  // playback records
+                CheckIn::class.java, // daily check-in
+                UserAchievement::class.java // user achievements
             )
             .build())
     }

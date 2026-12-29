@@ -1,3 +1,15 @@
+/**
+ * File: SettingsActivity.kt
+ * 文件：SettingsActivity.kt
+ * Package: site.doramusic.app.ui.activity
+ * 包名：site.doramusic.app.ui.activity
+ * Responsibility: Settings page: configures dark mode, playback behavior, filter thresholds, equalizer, timer and the about entry, persisting changes to PrefsManager.
+ * 职责：设置页：集中配置深色模式、播放行为、过滤阈值、均衡器、定时与关于入口，并将变更持久化到 PrefsManager。
+ * Role: UI screen (Activity)
+ * 角色：界面（Activity）
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.ui.activity
 
 import android.content.ActivityNotFoundException
@@ -45,22 +57,61 @@ import site.doramusic.app.upgrade.ApkService
 import site.doramusic.app.util.ThemeSelector
 
 /**
+ * Settings screen.
  * 设置界面。
  */
 @Route(path = ARoutePath.ACTIVITY_SETTINGS)
 class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig, View.OnClickListener {
 
+    /**
+     * preferences manager: type PrefsManager.
+     * 偏好设置管理器：类型为 PrefsManager。
+     */
     private lateinit var prefsManager: PrefsManager
+    /**
+     * update dialog: initialized to null; type DoraLoadingDialog?.
+     * 更新对话框：初始值为 null；类型为 DoraLoadingDialog?。
+     */
     private var updateDialog: DoraLoadingDialog? = null
 
+    /**
+     * Returns layout ID.
+     * 返回布局 ID。
+     * @return the resulting int
+     * @return 返回int
+     */
     override fun getLayoutId(): Int {
         return R.layout.activity_settings
     }
 
+    /**
+     * Callback for set status bar.
+     * 设置状态栏的回调。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onSetStatusBar() {
         StatusBarUtils.setTransparencyStatusBar(this)
     }
 
+    /**
+     * Initializes data.
+     * 初始化数据。
+     * Notes:
+     * 说明：
+     * - Runs through coroutines/dispatchers to stay off the main thread.
+     * - 通过协程/调度器执行，避免占用主线程。
+     * - Reads or writes persisted preferences.
+     * - 读写本地持久化偏好设置。
+     * - Reads or writes the local ORM/SQLite database.
+     * - 读写本地 ORM/SQLite 数据库。
+     * @param savedInstanceState saved instance state (Bundle?)
+     * @param savedInstanceState 已保存实例状态（Bundle?）
+     * @param binding binding (ActivitySettingsBinding)
+     * @param binding 绑定（ActivitySettingsBinding）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun initData(savedInstanceState: Bundle?, binding: ActivitySettingsBinding) {
         binding.statusbarSettings.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -89,6 +140,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
         if (DaoFactory.getDao(Donation::class.java).count(
                 WhereBuilder.create().addWhereEqualTo(COLUMN_PENDING, true)
         ) > 0) {
+            // Show this section only when donation records exist
             // 有捐赠记录才显示此栏
             binding.rlSettingsDonation.visibility = View.VISIBLE
         }
@@ -150,6 +202,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                     spmSelectContent("打开深色模式开关")
                     AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
                     RxBus.getInstance().post(RefreshDarkModeEvent())
+                    // Dark mode achievement: turning it on once suffices
                     // 深色模式成就：打开过一次即达成
                     AchHelper.onDarkMode(this@SettingsActivity)
                 } else {
@@ -227,6 +280,8 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
     }
 
     override fun onClick(view: View) {
+        // Branches by state or type to handle each case
+        // 按状态或类型分支处理不同场景
         when (view.id) {
             R.id.rl_settings_auto_play -> {
                 val isChecked = mBinding.tbSettingsAutoPlay.isChecked
@@ -333,7 +388,8 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
 //                                    chain: Modal.Model.Chain,
 //                                    value: Double
 //                                ) {
-//                                    // 保存捐赠信息
+//                                    // save donation info
+// 保存捐赠信息
 //                                    val donation = Donation(
 //                                        orderId = orderId,
 //                                        tokenAmount = value,
@@ -355,6 +411,10 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
             R.id.rl_settings_check_update -> {
                 AchHelper.onCheckUpdate(this@SettingsActivity)
                 net {
+                    /**
+                     * app info: initialized to result(ApkService::class).
+                     * 应用信息：初始值为 result(ApkService::class)。
+                     */
                     val appInfo = result(ApkService::class) { checkUpdate(PRODUCT_NAME) }?.data
                     if (appInfo != null) {
                         val curVerCode = ApkUtils.getVersionCode(this)
@@ -363,6 +423,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                             mapOf("current_version" to curVerName)
                         )
                         if (appInfo.versionCode > curVerCode) {
+                            // Update available
                             // 有更新
                             val intent = Intent(Intent.ACTION_VIEW)
                             intent.data = appInfo.downloadUrl.toUri()

@@ -1,3 +1,15 @@
+/**
+ * File: SimpleAudioPlayer.kt
+ * 文件：SimpleAudioPlayer.kt
+ * Package: site.doramusic.app.media
+ * 包名：site.doramusic.app.media
+ * Responsibility: Lightweight player with audio focus management: plays sound effects or network audio without joining the playlist, keeping an idle/playing/paused/stopped state machine and focus callbacks.
+ * 职责：带音频焦点管理的轻量播放器：用于临时播放音效/网络音频而不加入播放列表，维护空闲/播放/暂停/停止状态机与焦点变化回调。
+ * Role: Media playback
+ * 角色：媒体播放
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.media
 
 import android.content.Context
@@ -9,56 +21,170 @@ import dora.util.LogUtils
 import java.io.IOException
 
 /**
+ * Simple audio player that handles AudioFocus, for temporary playback; never added to the playlist.
  * 考虑了AudioFocus的简单音频播放器，用于临时播放音频，不会加入播放列表。
+ *
+ * Lightweight player with audio focus management: plays sound effects or network audio without joining the playlist, keeping an idle/playing/paused/stopped state machine and focus callbacks.
+ * 带音频焦点管理的轻量播放器：用于临时播放音效/网络音频而不加入播放列表，维护空闲/播放/暂停/停止状态机与焦点变化回调。
+ * Main members: context, userPaused, mediaPlayer, audioManager, audioFocusListener, stateListener, completeListener, setOnStateChangeListener.
+ * 主要成员：context、userPaused、mediaPlayer、audioManager、audioFocusListener、stateListener、completeListener、setOnStateChangeListener。
+ * Key behavior: Drives the audio player or playback service; Manages audio focus and audio output routing.
+ * 关键行为：驱动音频播放器或播放服务；管理音频焦点与音频输出路由。
  */
 class SimpleAudioPlayer(private val context: Context) {
 
+    /**
+     * user paused: initialized to false.
+     * 用户 paused：初始值为 false。
+     */
     private var userPaused = false
 
+    /**
+     * media player: used by reset, setDataSource, prepareAsync; initialized to null; type MediaPlayer?.
+     * 媒体播放器：被 reset、setDataSource、prepareAsync 使用；初始值为 null；类型为 MediaPlayer?。
+     */
     private var mediaPlayer: MediaPlayer? = null
 
+    /**
+     * audio manager: used by requestAudioFocus.
+     * 音频管理器：被 requestAudioFocus 使用。
+     */
     private val audioManager =
         context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
+    /**
+     * audio focus listener: initialized to SimpleAudioFocusChangeListener().
+     * 音频音频焦点监听器：初始值为 SimpleAudioFocusChangeListener()。
+     */
     private var audioFocusListener = SimpleAudioFocusChangeListener()
 
+    /**
+     * state listener: used by onPlay; initialized to null; type OnStateChangeListener?.
+     * 状态监听器：被 onPlay 使用；初始值为 null；类型为 OnStateChangeListener?。
+     */
     private var stateListener: OnStateChangeListener? = null
+    /**
+     * complete listener: used by onComplete; initialized to null; type OnPlayCompleteListener?.
+     * complete 监听器：被 onComplete 使用；初始值为 null；类型为 OnPlayCompleteListener?。
+     */
     private var completeListener: OnPlayCompleteListener? = null
 
+    /**
+     * Sets on state change listener.
+     * 设置on 状态切换监听器。
+     * @param listener listener that receives the result or state change
+     * @param listener 接收结果或状态变化的监听器
+     */
     fun setOnStateChangeListener(listener: OnStateChangeListener) {
         this.stateListener = listener
     }
 
+    /**
+     * OnStateChangeListener — Media playback.
+     * OnStateChangeListener — 媒体播放。
+     * Lightweight player with audio focus management: plays sound effects or network audio without joining the playlist, keeping an idle/playing/paused/stopped state machine and focus callbacks.
+     * 带音频焦点管理的轻量播放器：用于临时播放音效/网络音频而不加入播放列表，维护空闲/播放/暂停/停止状态机与焦点变化回调。
+     * Main members: onPlay, onPause, onStop.
+     * 主要成员：onPlay、onPause、onStop。
+     */
     interface OnStateChangeListener {
+        /**
+         * Callback for play.
+         * 播放的回调。
+         */
         fun onPlay()
+        /**
+         * Callback for pause.
+         * 暂停的回调。
+         */
         fun onPause()
+        /**
+         * Callback for stop.
+         * 停止的回调。
+         */
         fun onStop()
     }
 
+    /**
+     * Sets on play complete listener.
+     * 设置on 播放 complete 监听器。
+     * @param listener listener that receives the result or state change
+     * @param listener 接收结果或状态变化的监听器
+     */
     fun setOnPlayCompleteListener(listener: OnPlayCompleteListener) {
         this.completeListener = listener
     }
 
+    /**
+     * OnPlayCompleteListener — Media playback.
+     * OnPlayCompleteListener — 媒体播放。
+     * Lightweight player with audio focus management: plays sound effects or network audio without joining the playlist, keeping an idle/playing/paused/stopped state machine and focus callbacks.
+     * 带音频焦点管理的轻量播放器：用于临时播放音效/网络音频而不加入播放列表，维护空闲/播放/暂停/停止状态机与焦点变化回调。
+     * Main members: onComplete.
+     * 主要成员：onComplete。
+     */
     interface OnPlayCompleteListener {
+        /**
+         * Callback for complete.
+         * complete的回调。
+         */
         fun onComplete()
     }
 
+    /**
+     * State — Data model.
+     * State — 数据模型。
+     * Lightweight player with audio focus management: plays sound effects or network audio without joining the playlist, keeping an idle/playing/paused/stopped state machine and focus callbacks.
+     * 带音频焦点管理的轻量播放器：用于临时播放音效/网络音频而不加入播放列表，维护空闲/播放/暂停/停止状态机与焦点变化回调。
+     */
+    // ===================== state machine =====================
     // ===================== 状态机 =====================
     private enum class State {
         IDLE,
         PREPARING,
         PLAYING,
         PAUSED,
+        /**
+         * enum_entry — Media playback.
+         * enum_entry — 媒体播放。
+         * Lightweight player with audio focus management: plays sound effects or network audio without joining the playlist, keeping an idle/playing/paused/stopped state machine and focus callbacks.
+         * 带音频焦点管理的轻量播放器：用于临时播放音效/网络音频而不加入播放列表，维护空闲/播放/暂停/停止状态机与焦点变化回调。
+         */
         STOPPED
     }
 
+    /**
+     * state: initialized to State.IDLE.
+     * 状态：初始值为 State.IDLE。
+     */
     private var state = State.IDLE
+    /**
+     * is playing: initialized to false.
+     * 判断播放中：初始值为 false。
+     */
     private var isPlaying = false
 
+    /**
+     * Checks whether playing.
+     * 判断是否播放中。
+     * @return true when playing holds
+     * @return 当播放中成立时为 true
+     */
     fun isPlaying(): Boolean {
         return state == State.PLAYING && mediaPlayer?.isPlaying == true
     }
 
+    /**
+     * Requests focus.
+     * 请求音频焦点。
+     * Notes:
+     * 说明：
+     * - Manages audio focus and audio output routing.
+     * - 管理音频焦点与音频输出路由。
+     * @return true when the condition holds, otherwise false
+     * @return 条件成立时为 true，否则为 false
+     */
+    // ===================== audio focus =====================
     // ===================== 音频焦点 =====================
     private fun requestFocus(): Boolean {
         val result = audioManager.requestAudioFocus(
@@ -69,6 +195,21 @@ class SimpleAudioPlayer(private val context: Context) {
         return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
     }
 
+    /**
+     * Plays by URL.
+     * 播放按 URL。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Drives the audio player or playback service.
+     * - 驱动音频播放器或播放服务。
+     * @param url remote URL of the resource
+     * @param url 资源的远程链接地址
+     */
+    // ===================== play URL =====================
     // ===================== 播放 URL =====================
     fun playByUrl(url: String) {
         if (!requestFocus()) return
@@ -100,6 +241,20 @@ class SimpleAudioPlayer(private val context: Context) {
         }
     }
 
+    /**
+     * Plays by URI.
+     * 播放按 URI。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Drives the audio player or playback service.
+     * - 驱动音频播放器或播放服务。
+     * @param uri URI (Uri)
+     * @param uri URI 参数（类型 Uri）
+     */
     fun playByUri(uri: Uri) {
         if (!requestFocus()) return
         try {
@@ -133,6 +288,21 @@ class SimpleAudioPlayer(private val context: Context) {
         }
     }
 
+    /**
+     * Plays by raw ID.
+     * 播放按 raw ID。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Drives the audio player or playback service.
+     * - 驱动音频播放器或播放服务。
+     * @param rawId raw ID (Int)
+     * @param rawId raw ID 参数（类型 Int）
+     */
+    // ===================== play built-in file =====================
     // ===================== 播放内置文件 =====================
     fun playByRawId(rawId: Int) {
         if (!requestFocus()) return
@@ -160,6 +330,12 @@ class SimpleAudioPlayer(private val context: Context) {
         }
     }
 
+    /**
+     * Plays the target.
+     * 播放目标。
+     * @param source origin of the event or data
+     * @param source 事件或数据的来源
+     */
     fun play(source: String) {
         if (source.startsWith("content://")) {
             playByUri(Uri.parse(source))
@@ -168,6 +344,19 @@ class SimpleAudioPlayer(private val context: Context) {
         }
     }
 
+    /**
+     * Pauses playback.
+     * 暂停播放。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     */
+    // ===================== pause =====================
     // ===================== 暂停 =====================
     fun pause() {
         try {
@@ -177,7 +366,7 @@ class SimpleAudioPlayer(private val context: Context) {
                     state = State.PAUSED
                     stateListener?.onPause()
                     isPlaying = false
-                    userPaused = true   // 用户主动暂停
+                    userPaused = true   // user paused
                 }
             }
         } catch (e: Exception) {
@@ -185,6 +374,19 @@ class SimpleAudioPlayer(private val context: Context) {
         }
     }
 
+    /**
+     * Resumes playback.
+     * 继续播放。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     */
+    // ===================== resume =====================
     // ===================== 恢复 =====================
     fun resume() {
         try {
@@ -194,7 +396,7 @@ class SimpleAudioPlayer(private val context: Context) {
                     it.start()
                     state = State.PLAYING
                     isPlaying = true
-                    userPaused = false // 用户恢复
+                    userPaused = false // user resumed
                 }
             }
         } catch (e: IllegalStateException) {
@@ -202,11 +404,28 @@ class SimpleAudioPlayer(private val context: Context) {
         }
     }
 
+    /**
+     * Closes the current target.
+     * 关闭当前目标。
+     */
+    // ===================== stop and release =====================
     // ===================== 停止并释放 =====================
     fun close() {
         releasePlayer()
     }
 
+    /**
+     * Releases player.
+     * 释放播放器。
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun releasePlayer() {
         try {
             mediaPlayer?.stop()
@@ -223,17 +442,43 @@ class SimpleAudioPlayer(private val context: Context) {
         isPlaying = false
     }
 
+    /**
+     * SimpleAudioFocusChangeListener — Media playback.
+     * SimpleAudioFocusChangeListener — 媒体播放。
+     * Lightweight player with audio focus management: plays sound effects or network audio without joining the playlist, keeping an idle/playing/paused/stopped state machine and focus callbacks.
+     * 带音频焦点管理的轻量播放器：用于临时播放音效/网络音频而不加入播放列表，维护空闲/播放/暂停/停止状态机与焦点变化回调。
+     * Main members: SimpleAudioFocusChangeListener, onAudioFocusChange.
+     * 主要成员：SimpleAudioFocusChangeListener、onAudioFocusChange。
+     * Key behavior: Manages audio focus and audio output routing.
+     * 关键行为：管理音频焦点与音频输出路由。
+     */
+    // ===================== audio focus listener =====================
     // ===================== 音频焦点监听 =====================
     private inner class SimpleAudioFocusChangeListener :
         AudioManager.OnAudioFocusChangeListener {
 
+        /**
+         * Callback for audio focus change.
+         * 音频音频焦点切换的回调。
+         * Notes:
+         * 说明：
+         * - Manages audio focus and audio output routing.
+         * - 管理音频焦点与音频输出路由。
+         * @param focusChange focus change (Int)
+         * @param focusChange 音频焦点切换（Int）
+         * @return the resulting fun
+         * @return 返回函数
+         */
         override fun onAudioFocusChange(focusChange: Int) {
+            // Branches by state or type to handle each case
+            // 按状态或类型分支处理不同场景
             when (focusChange) {
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                     pause()
-                    userPaused = false // 系统暂停，不算用户行为
+                    userPaused = false // system pause, not a user action
                 }
                 AudioManager.AUDIOFOCUS_GAIN -> {
+                    // Restores only the state of what was playing before the system interruption
                     // 只恢复“系统打断前正在播放”的状态
                     if (!userPaused && state == State.PAUSED) {
                         resume()

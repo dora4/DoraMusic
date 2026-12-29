@@ -1,3 +1,15 @@
+/**
+ * File: GuessingRewardActivity.kt
+ * 文件：GuessingRewardActivity.kt
+ * Package: site.doramusic.app.ui.activity
+ * 包名：site.doramusic.app.ui.activity
+ * Responsibility: My quiz rewards page: fetches the reward list, shows claimable entries and sends claim requests.
+ * 职责：我的竞猜奖励页：拉取奖励列表、展示可领取条目并发起领取请求。
+ * Role: UI screen (Activity)
+ * 角色：界面（Activity）
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.ui.activity
 
 import android.content.Intent
@@ -28,28 +40,86 @@ import site.doramusic.app.ui.adapter.GuessingRewardAdapter
 import site.doramusic.app.util.ThemeSelector
 
 /**
+ * My quizzes.
  * 我的竞猜。
+ *
+ * My quiz rewards page: fetches the reward list, shows claimable entries and sends claim requests.
+ * 我的竞猜奖励页：拉取奖励列表、展示可领取条目并发起领取请求。
+ * Annotations: @Route.
+ * 注解：@Route。
+ * Main members: data, adapter, token, userId, onSetStatusBar, onGetExtras, initData, loadData.
+ * 主要成员：data、adapter、token、userId、onSetStatusBar、onGetExtras、initData、loadData。
+ * Key behavior: Talks to the system or other components via Intent or broadcast.
+ * 关键行为：通过 Intent 或广播与系统及其他组件通信。
  */
 @Route(path = ARoutePath.ACTIVITY_GUESSING_REWARD)
 class GuessingRewardActivity :
     BaseSkinActivity<ActivityGuessingRewardBinding>() {
 
+    /**
+     * data: used by clear, addAll; initialized to mutableListOf<DoraGuessingReward>().
+     * 数据：被 clear、addAll 使用；初始值为 mutableListOf<DoraGuessingReward>()。
+     */
     private val data = mutableListOf<DoraGuessingReward>()
 
+    /**
+     * adapter: used by notifyDataSetChanged; type GuessingRewardAdapter.
+     * 适配器：被 notifyDataSetChanged 使用；类型为 GuessingRewardAdapter。
+     */
     private lateinit var adapter: GuessingRewardAdapter
 
+    /**
+     * token: used by getStringExtra; type String.
+     * 令牌：被 getStringExtra 使用；类型为 String。
+     */
     private lateinit var token: String
+    /**
+     * user ID: used by getStringExtra; type String.
+     * 用户 ID：被 getStringExtra 使用；类型为 String。
+     */
     private lateinit var userId: String
 
+    /**
+     * Callback for set status bar.
+     * 设置状态栏的回调。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onSetStatusBar() {
         StatusBarUtils.setTransparencyStatusBar(this)
     }
 
+    /**
+     * Callback for get extras.
+     * 获取 extras的回调。
+     * Notes:
+     * 说明：
+     * - Talks to the system or other components via Intent or broadcast.
+     * - 通过 Intent 或广播与系统及其他组件通信。
+     * @param action action (String?)
+     * @param action 操作（String?）
+     * @param bundle data bundle
+     * @param bundle 数据 Bundle
+     * @param intent intent (Intent)
+     * @param intent Intent 参数（类型 Intent）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onGetExtras(action: String?, bundle: Bundle?, intent: Intent) {
         token = IntentUtils.getStringExtra(intent, EXTRA_TOKEN)
         userId = IntentUtils.getStringExtra(intent, EXTRA_USER_ID)
     }
 
+    /**
+     * Initializes data.
+     * 初始化数据。
+     * @param savedInstanceState saved instance state (Bundle?)
+     * @param savedInstanceState 已保存实例状态（Bundle?）
+     * @param binding binding (ActivityGuessingRewardBinding)
+     * @param binding 绑定（ActivityGuessingRewardBinding）
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun initData(
         savedInstanceState: Bundle?,
         binding: ActivityGuessingRewardBinding
@@ -76,7 +146,19 @@ class GuessingRewardActivity :
     }
 
     /**
+     * Load the quiz reward list.
      * 加载竞猜奖励列表。
+     *
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * @return the resulting fun
+     * @return 返回函数
      */
     private fun loadData() {
         net {
@@ -106,7 +188,23 @@ class GuessingRewardActivity :
     }
 
     /**
+     * Claim the reward.
      * 领取奖励。
+     *
+     * Notes:
+     * 说明：
+     * - Wraps risky work in try/catch and degrades instead of throwing.
+     * - 用 try/catch 包裹有风险的操作，失败时降级而非抛出异常。
+     * - Catches failures so the caller flow keeps running.
+     * - 捕获失败，保证调用方流程继续执行。
+     * - Logs the outcome or shows a user-facing hint.
+     * - 记录日志或向用户展示提示。
+     * - Branches into 3 conditional paths for the different states.
+     * - 根据状态分为 3 个条件分支。
+     * @param item item (DoraGuessingReward)
+     * @param item 条目（DoraGuessingReward）
+     * @return the resulting fun
+     * @return 返回函数
      */
     private fun claim(item: DoraGuessingReward) {
         if (item.claimed || !item.win) return
@@ -144,6 +242,12 @@ class GuessingRewardActivity :
         }
     }
 
+    /**
+     * Returns layout ID.
+     * 返回布局 ID。
+     * @return the resulting int
+     * @return 返回int
+     */
     override fun getLayoutId(): Int {
         return R.layout.activity_guessing_reward
     }

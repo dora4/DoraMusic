@@ -1,3 +1,15 @@
+/**
+ * File: UIManager.kt
+ * 文件：UIManager.kt
+ * Package: site.doramusic.app.ui
+ * 包名：site.doramusic.app.ui
+ * Responsibility: Main content area manager: coordinates the primary/secondary ViewPager adapters, page switching, back handling and page disposal, including scroll-state and page-selection listeners.
+ * 职责：主界面内容区管理器：管理主/次级 ViewPager 适配器与页面切换、返回处理及页面销毁，包含滑动状态与选中页监听器。
+ * Role: Core logic / engine
+ * 角色：核心逻辑 / 引擎
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app.ui
 
 import android.view.LayoutInflater
@@ -18,16 +30,55 @@ import site.doramusic.app.ui.layout.UIViewArtist
 import site.doramusic.app.ui.layout.UIViewFolder
 import site.doramusic.app.ui.layout.UIViewMusic
 
+/**
+ * UIManager — Core logic / engine.
+ * UIManager — 核心逻辑 / 引擎。
+ * Main content area manager: coordinates the primary/secondary ViewPager adapters, page switching, back handling and page disposal, including scroll-state and page-selection listeners.
+ * 主界面内容区管理器：管理主/次级 ViewPager 适配器与页面切换、返回处理及页面销毁，包含滑动状态与选中页监听器。
+ * Main members: drawer, view, factory, mainViewPager, secondaryViewPager, mainViews, secondaryViews, inflater.
+ * 主要成员：drawer、view、factory、mainViewPager、secondaryViewPager、mainViews、secondaryViews、inflater。
+ * Key behavior: Reads or writes the local ORM/SQLite database; Publishes an event to subscribers.
+ * 关键行为：读写本地 ORM/SQLite 数据库；向订阅方发布事件。
+ */
 class UIManager(private var drawer: IPlayerLyricDrawer,
+                // Used externally, cannot be private
                 // 外部要用，不能private
                 val view: View) : AppConfig, OnBackListener {
 
+    /**
+     * factory: used by getView; type UIFactory.
+     * 工厂：被 getView 使用；类型为 UIFactory。
+     */
     private lateinit var factory: UIFactory
+    /**
+     * main view pager: used by setCurrentItem, removeAllViews; type ViewPager.
+     * main 视图分页：被 setCurrentItem、removeAllViews 使用；类型为 ViewPager。
+     */
     private lateinit var mainViewPager: ViewPager
+    /**
+     * secondary view pager: used by setCurrentItem; type ViewPager.
+     * secondary 视图分页：被 setCurrentItem 使用；类型为 ViewPager。
+     */
     private lateinit var secondaryViewPager: ViewPager
+    /**
+     * main views: used by clear, add; initialized to arrayListOf(); type ArrayList<View>.
+     * main views：被 clear、add 使用；初始值为 arrayListOf()；类型为 ArrayList<View>。
+     */
     private var mainViews: ArrayList<View> = arrayListOf()
+    /**
+     * secondary views: initialized to arrayListOf(); type ArrayList<View>.
+     * secondary views：初始值为 arrayListOf()；类型为 ArrayList<View>。
+     */
     private var secondaryViews: ArrayList<View> = arrayListOf()
+    /**
+     * inflater: used by from, inflate; initialized to LayoutInflater.from(view.context); type LayoutInflater.
+     * inflater：被 from、inflate 使用；初始值为 LayoutInflater.from(view.context)；类型为 LayoutInflater。
+     */
     val inflater: LayoutInflater = LayoutInflater.from(view.context)
+    /**
+     * is local: initialized to mainViewPager.currentItem == 0; type Boolean get().
+     * 判断本地：初始值为 mainViewPager.currentItem == 0；类型为 Boolean get()。
+     */
     val isLocal: Boolean
         get() = mainViewPager.currentItem == 0
 
@@ -35,33 +86,86 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
         init()
     }
 
+    /**
+     * Companion object — Core logic / engine.
+     * 伴生对象 — 核心逻辑 / 引擎。
+     * Main content area manager: coordinates the primary/secondary ViewPager adapters, page switching, back handling and page disposal, including scroll-state and page-selection listeners.
+     * 主界面内容区管理器：管理主/次级 ViewPager 适配器与页面切换、返回处理及页面销毁，包含滑动状态与选中页监听器。
+     * Main members: PAGE_MAIN, PAGE_SECONDARY.
+     * 主要成员：PAGE_MAIN、PAGE_SECONDARY。
+     */
     companion object {
+        /**
+         * page main: immutable constant; initialized to 0.
+         * page main：不可变常量；初始值为 0。
+         */
         const val PAGE_MAIN = 0
+        /**
+         * page secondary: immutable constant; initialized to 1.
+         * page secondary：不可变常量；初始值为 1。
+         */
         const val PAGE_SECONDARY = 1
     }
 
+    /**
+     * Sets current item.
+     * 设置当前条目。
+     * Notes:
+     * 说明：
+     * - Publishes an event to subscribers.
+     * - 向订阅方发布事件。
+     */
     fun setCurrentItem() {
         if (secondaryViewPager.childCount > 0) {
             secondaryViewPager.setCurrentItem(0, true)
         } else {
             mainViewPager.setCurrentItem(0, true)
+            // Refreshing the UI is required when returning to the home page
             // 返回首页要刷新界面
             RxBus.getInstance().post(RefreshHomeItemEvent())
         }
     }
 
+    /**
+     * Finds view by ID.
+     * 查找视图按 ID。
+     * @param id identifier of the target record
+     * @param id 目标记录的标识符
+     * @return the resulting view
+     * @return 返回视图
+     */
     private fun findViewById(id: Int): View {
         return view.findViewById(id)
     }
 
-    fun setContentType(type: Int) { // 此处可以根据传递过来的view和type分开来处理
+    /**
+     * Sets content type.
+     * 设置内容类型。
+     * @param type type discriminator
+     * @param type 类型标识
+     */
+    fun setContentType(type: Int) { // the passed view and type can be handled separately here
         setContentType(type, null)
     }
 
+    /**
+     * Sets content type.
+     * 设置内容类型。
+     * Notes:
+     * 说明：
+     * - Reads or writes the local ORM/SQLite database.
+     * - 读写本地 ORM/SQLite 数据库。
+     * @param type type discriminator
+     * @param type 类型标识
+     * @param table table (OrmTable?)
+     * @param table 表（OrmTable?）
+     */
     fun setContentType(type: Int, table: OrmTable?) {
         (view.context as IBackNavigator).registerBackListener(this)
         val transView = inflater.inflate(
                 R.layout.view_vp_trans, null) as LinearLayout
+        // Branches by state or type to handle each case
+        // 按状态或类型分支处理不同场景
         when (type) {
             AppConfig.ROUTE_START_FROM_LOCAL -> {
                 factory = UIViewMusic(drawer, this)
@@ -165,6 +269,12 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
         }
     }
 
+    /**
+     * Callback for back.
+     * back的回调。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     override fun onBack() {
         if (secondaryViewPager.isShown) {
             secondaryViewPager.setCurrentItem(PAGE_MAIN, true)
@@ -173,25 +283,77 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
         }
     }
 
+    /**
+     * ViewPagerAdapter — List adapter.
+     * ViewPagerAdapter — 列表适配器。
+     * Main content area manager: coordinates the primary/secondary ViewPager adapters, page switching, back handling and page disposal, including scroll-state and page-selection listeners.
+     * 主界面内容区管理器：管理主/次级 ViewPager 适配器与页面切换、返回处理及页面销毁，包含滑动状态与选中页监听器。
+     * Main members: ViewPagerAdapter, pageViews, destroyItem, instantiateItem, getCount, isViewFromObject.
+     * 主要成员：ViewPagerAdapter、pageViews、destroyItem、instantiateItem、getCount、isViewFromObject。
+     */
     private inner class ViewPagerAdapter(private val pageViews: List<View>) : PagerAdapter() {
+        /**
+         * Destroys item.
+         * 销毁条目。
+         * @param container container (ViewGroup)
+         * @param container container 参数（类型 ViewGroup）
+         * @param position playback position in milliseconds
+         * @param position 以毫秒为单位的播放位置
+         * @param object object (Any)
+         * @param object object 参数（类型 Any）
+         * @return the resulting fun
+         * @return 返回函数
+         */
         override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
             container.removeView(pageViews[position])
         }
 
+        /**
+         * Handles instantiate item.
+         * 处理instantiate 条目。
+         * @param container container (ViewGroup)
+         * @param container container 参数（类型 ViewGroup）
+         * @param position playback position in milliseconds
+         * @param position 以毫秒为单位的播放位置
+         * @return the resulting any
+         * @return 返回any
+         */
         override fun instantiateItem(container: ViewGroup, position: Int): Any {
             container.addView(pageViews[position])
             return pageViews[position]
         }
 
+        /**
+         * Returns count.
+         * 返回数量。
+         * @return the resulting int
+         * @return 返回int
+         */
         override fun getCount(): Int {
             return pageViews.size
         }
 
+        /**
+         * Checks whether view from object.
+         * 判断是否视图从 object。
+         * @param view the target View
+         * @param view 目标视图
+         * @param obj obj (Any)
+         * @param obj obj 参数（类型 Any）
+         * @return true when view from object holds
+         * @return 当视图从 object成立时为 true
+         */
         override fun isViewFromObject(view: View, obj: Any): Boolean {
             return view === obj
         }
     }
 
+    /**
+     * Initializes the component.
+     * 初始化组件。
+     * @return the resulting fun
+     * @return 返回函数
+     */
     private fun init() {
         mainViewPager = findViewById(R.id.vp_home_main) as ViewPager
         secondaryViewPager = findViewById(R.id.vp_home_secondary) as ViewPager
@@ -201,8 +363,29 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
         secondaryViewPager.addOnPageChangeListener(OnPageChangeListenerSecondary())
     }
 
+    /**
+     * OnPageChangeListenerMain — Core logic / engine.
+     * OnPageChangeListenerMain — 核心逻辑 / 引擎。
+     * Main content area manager: coordinates the primary/secondary ViewPager adapters, page switching, back handling and page disposal, including scroll-state and page-selection listeners.
+     * 主界面内容区管理器：管理主/次级 ViewPager 适配器与页面切换、返回处理及页面销毁，包含滑动状态与选中页监听器。
+     * Main members: OnPageChangeListenerMain, onPageScrolled, onPageScrollStateChanged, onPageSelected.
+     * 主要成员：OnPageChangeListenerMain、onPageScrolled、onPageScrollStateChanged、onPageSelected。
+     */
     private inner class OnPageChangeListenerMain : ViewPager.OnPageChangeListener {
+        /**
+         * on page scrolled: initialized to -1.
+         * on page scrolled：初始值为 -1。
+         */
         var onPageScrolled = -1
+        /**
+         * Callback for page scroll state changed.
+         * page 滚动状态变化的回调。
+         * @param state the state to apply
+         * @param state 要设置的状态
+         * @return the resulting fun
+         * @return 返回函数
+         */
+        // Called when the scroll state changes
         // 当滑动状态改变时调用
         override fun onPageScrollStateChanged(state: Int) {
             if (onPageScrolled == 0 && state == 0) {
@@ -212,18 +395,61 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
             }
         }
 
+        /**
+         * Callback for page scrolled.
+         * page scrolled的回调。
+         * @param position playback position in milliseconds
+         * @param position 以毫秒为单位的播放位置
+         * @param positionOffset position offset (Float)
+         * @param positionOffset 位置 offset（Float）
+         * @param positionOffsetPixels position offset pixels collection
+         * @param positionOffsetPixels 位置 offset pixels集合
+         * @return the resulting fun
+         * @return 返回函数
+         */
+        // Called when the current page is swiped
         // 当当前页面被滑动时调用
         override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
             onPageScrolled = position
         }
 
+        /**
+         * Callback for page selected.
+         * page 选中的的回调。
+         * @param position playback position in milliseconds
+         * @param position 以毫秒为单位的播放位置
+         * @return the resulting fun
+         * @return 返回函数
+         */
+        // Called when a new page is selected
         // 当新的页面被选中时调用
         override fun onPageSelected(position: Int) {
         }
     }
 
+    /**
+     * OnPageChangeListenerSecondary — Core logic / engine.
+     * OnPageChangeListenerSecondary — 核心逻辑 / 引擎。
+     * Main content area manager: coordinates the primary/secondary ViewPager adapters, page switching, back handling and page disposal, including scroll-state and page-selection listeners.
+     * 主界面内容区管理器：管理主/次级 ViewPager 适配器与页面切换、返回处理及页面销毁，包含滑动状态与选中页监听器。
+     * Main members: OnPageChangeListenerSecondary, onPageScrolled, onPageScrollStateChanged, onPageSelected.
+     * 主要成员：OnPageChangeListenerSecondary、onPageScrolled、onPageScrollStateChanged、onPageSelected。
+     */
     private inner class OnPageChangeListenerSecondary : ViewPager.OnPageChangeListener {
+        /**
+         * on page scrolled: initialized to -1.
+         * on page scrolled：初始值为 -1。
+         */
         var onPageScrolled = -1
+        /**
+         * Callback for page scroll state changed.
+         * page 滚动状态变化的回调。
+         * @param state the state to apply
+         * @param state 要设置的状态
+         * @return the resulting fun
+         * @return 返回函数
+         */
+        // Called when the scroll state changes
         // 当滑动状态改变时调用
         override fun onPageScrollStateChanged(state: Int) {
             if (onPageScrolled == 0 && state == 0) {
@@ -232,11 +458,33 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
             }
         }
 
+        /**
+         * Callback for page scrolled.
+         * page scrolled的回调。
+         * @param position playback position in milliseconds
+         * @param position 以毫秒为单位的播放位置
+         * @param positionOffset position offset (Float)
+         * @param positionOffset 位置 offset（Float）
+         * @param positionOffsetPixels position offset pixels collection
+         * @param positionOffsetPixels 位置 offset pixels集合
+         * @return the resulting fun
+         * @return 返回函数
+         */
+        // Called when the current page is swiped
         // 当当前页面被滑动时调用
         override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
             onPageScrolled = position
         }
 
+        /**
+         * Callback for page selected.
+         * page 选中的的回调。
+         * @param position playback position in milliseconds
+         * @param position 以毫秒为单位的播放位置
+         * @return the resulting fun
+         * @return 返回函数
+         */
+        // Called when a new page is selected
         // 当新的页面被选中时调用
         override fun onPageSelected(position: Int) {}
     }
