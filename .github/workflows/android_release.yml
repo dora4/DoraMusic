@@ -54,6 +54,11 @@ jobs:
           test -s app/doramusic.jks
 
       - name: Unit Tests
+        env:
+          ANDROID_STORE_FILE: doramusic.jks
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew testBetaDebugUnitTest --no-daemon --stacktrace
 
       - name: Build Beta Release APK
