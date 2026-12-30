@@ -138,7 +138,7 @@ class MusicApp : BaseApplication(), AppConfig {
                 // Turns a throwing operation into a Result instead of crashing
                 // 将可能抛异常的操作转换为 Result，避免崩溃
                 runCatching {
-                    withTimeout(1_000.milliseconds) { initPay() } // 1 second timeout
+                    withTimeout(1_000.milliseconds) { initializePayment() } // 1秒超时
                 }
             }
             val endTime = System.currentTimeMillis()
@@ -160,10 +160,10 @@ class MusicApp : BaseApplication(), AppConfig {
     private fun init() {
         val startTime = System.currentTimeMillis()
         LogUtils.d("init start time:$startTime")
-        initDb()    // initializes the SQLite database tables
+        initDatabase()    // initializes the SQLite database tables
         initAuth()  // initializes the Dora Chat auth SDK
-        initHttp()   // initializes the network stack
-        initPlayerBg()  // initializes the player background packs
+        initHttpClient()   // initializes the network stack
+        initPlayerBackground()  // initializes the player background packs
         val endTime = System.currentTimeMillis()
         LogUtils.d("init end time:$endTime,cost ${(endTime - startTime) / 1000.0}s")
     }
@@ -174,11 +174,11 @@ class MusicApp : BaseApplication(), AppConfig {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initPlayerBg() {
+    private fun initPlayerBackground() {
         PlayerBgManager.allBgList = mutableListOf<PlayerBackground>().apply {
-            addAll(PlayerBgFactory.createGalleryBackgrounds(applicationContext))
-            addAll(PlayerBgFactory.createSystemBackgrounds(applicationContext))
-            addAll(PlayerBgFactory.createMallBackgrounds(applicationContext))
+            addAll(PlayerBgFactory.createGalleryBackgroundItems(applicationContext))
+            addAll(PlayerBgFactory.createSystemBackgroundItems(applicationContext))
+            addAll(PlayerBgFactory.createMallBackgroundItems(applicationContext))
         }
     }
 
@@ -217,7 +217,7 @@ class MusicApp : BaseApplication(), AppConfig {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initPay() {
+    private fun initializePayment() {
         val skinThemeColor = ThemeSelector.getThemeColor(applicationContext)
         DoraFund.init(this, APP_NAME,
             getString(R.string.app_desc), URL_DOMAIN,
@@ -250,7 +250,7 @@ class MusicApp : BaseApplication(), AppConfig {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initHttp() {
+    private fun initHttpClient() {
         RetrofitManager.initConfig {
             okhttp {
                 connectTimeout(CONNECT_TIMEOUT, TimeUnit.SECONDS)
@@ -305,7 +305,7 @@ class MusicApp : BaseApplication(), AppConfig {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initDb() {
+    private fun initDatabase() {
         Orm.init(this, OrmConfig.Builder()
             .database(DB_NAME)      // custom database name
             .version(DB_VERSION)    // increments starting at 1

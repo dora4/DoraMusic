@@ -116,7 +116,7 @@ class LyricScroller {
      * @param listener listener that receives the result or state change
      * @param listener 接收结果或状态变化的监听器
      */
-    fun setLyricListener(listener: LyricListener) {
+    fun setLyricPlaybackListener(listener: LyricListener) {
         lyricListener = listener
     }
 
@@ -140,7 +140,7 @@ class LyricScroller {
      * - Branches into 6 conditional paths for the different states.
      * - 根据状态分为 6 个条件分支。
      */
-    fun loadLyric(lyricPath: String?): Boolean {
+    fun loadSongLyric(lyricPath: String?): Boolean {
         hasLocalLyric = false
         lines.clear()
         if (lyricPath != null) {

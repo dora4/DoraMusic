@@ -146,10 +146,10 @@ object PlayStatManager {
      * @return the resulting play stats
      * @return 返回播放统计
      */
-    fun getDailyStat(): PlayStat {
-        val start = TimeUtils.getDailyStartMs()
-        val end = TimeUtils.getDailyEndMs()
-        return queryStatByTimeRange(start, end)
+    fun getDailyStatistics(): PlayStat {
+        val start = TimeUtils.getDailyStartMillis()
+        val end = TimeUtils.getDailyEndMillis()
+        return queryStatisticsByTimeRange(start, end)
     }
 
     /**
@@ -158,10 +158,10 @@ object PlayStatManager {
      * @return the resulting play stats
      * @return 返回播放统计
      */
-    fun getMonthlyStat(): PlayStat {
-        val start = TimeUtils.getMonthlyStartMs()
-        val end = TimeUtils.getMonthlyEndMs()
-        return queryStatByTimeRange(start, end)
+    fun getMonthlyStatistics(): PlayStat {
+        val start = TimeUtils.getMonthlyStartMillis()
+        val end = TimeUtils.getMonthlyEndMillis()
+        return queryStatisticsByTimeRange(start, end)
     }
 
     /**
@@ -170,10 +170,10 @@ object PlayStatManager {
      * @return the resulting play stats
      * @return 返回播放统计
      */
-    fun getAnnualStat(): PlayStat {
-        val start = TimeUtils.getAnnualStartMs()
-        val end = TimeUtils.getAnnualEndMs()
-        return queryStatByTimeRange(start, end)
+    fun getAnnualStatistics(): PlayStat {
+        val start = TimeUtils.getAnnualStartMillis()
+        val end = TimeUtils.getAnnualEndMillis()
+        return queryStatisticsByTimeRange(start, end)
     }
 
     /**
@@ -190,7 +190,7 @@ object PlayStatManager {
      * @return the resulting play stats
      * @return 返回播放统计
      */
-    private fun queryStatByTimeRange(startMs: Long, endMs: Long): PlayStat {
+    private fun queryStatisticsByTimeRange(startMs: Long, endMs: Long): PlayStat {
         var totalDur = 0L
         recordDao.getDB().rawQuery(Sql.QUERY_TOTAL_DURATION, arrayOf(startMs.toString(), endMs.toString())).use { cursor ->
             if (cursor.moveToFirst()) {
@@ -222,7 +222,7 @@ object PlayStatManager {
          * @return the resulting long
          * @return 返回长按
          */
-        fun getDailyStartMs(): Long {
+        fun getDailyStartMillis(): Long {
             val calendar = Calendar.getInstance()
             calendar.set(Calendar.HOUR_OF_DAY, 0)
             calendar.set(Calendar.MINUTE, 0)
@@ -237,7 +237,7 @@ object PlayStatManager {
          * @return the resulting long
          * @return 返回长按
          */
-        fun getDailyEndMs(): Long {
+        fun getDailyEndMillis(): Long {
             val calendar = Calendar.getInstance()
             calendar.set(Calendar.HOUR_OF_DAY, 23)
             calendar.set(Calendar.MINUTE, 59)
@@ -252,7 +252,7 @@ object PlayStatManager {
          * @return the resulting long
          * @return 返回长按
          */
-        fun getMonthlyStartMs(): Long {
+        fun getMonthlyStartMillis(): Long {
             val calendar = Calendar.getInstance()
             calendar.set(Calendar.DAY_OF_MONTH, 1)
             calendar.set(Calendar.HOUR_OF_DAY, 0)
@@ -268,7 +268,7 @@ object PlayStatManager {
          * @return the resulting long
          * @return 返回长按
          */
-        fun getMonthlyEndMs(): Long {
+        fun getMonthlyEndMillis(): Long {
             val calendar = Calendar.getInstance()
             calendar.set(Calendar.DAY_OF_MONTH, calendar.getActualMaximum(Calendar.DAY_OF_MONTH))
             calendar.set(Calendar.HOUR_OF_DAY, 23)
@@ -284,7 +284,7 @@ object PlayStatManager {
          * @return the resulting long
          * @return 返回长按
          */
-        fun getAnnualStartMs(): Long {
+        fun getAnnualStartMillis(): Long {
             val calendar = Calendar.getInstance()
             calendar.set(Calendar.DAY_OF_YEAR, 1)
             calendar.set(Calendar.HOUR_OF_DAY, 0)
@@ -300,7 +300,7 @@ object PlayStatManager {
          * @return the resulting long
          * @return 返回长按
          */
-        fun getAnnualEndMs(): Long {
+        fun getAnnualEndMillis(): Long {
             val calendar = Calendar.getInstance()
             calendar.set(Calendar.DAY_OF_YEAR, calendar.getActualMaximum(Calendar.DAY_OF_YEAR))
             calendar.set(Calendar.HOUR_OF_DAY, 23)

@@ -24,7 +24,7 @@ import androidx.core.view.isVisible
 import com.google.android.material.card.MaterialCardView
 import site.doramusic.app.R
 import site.doramusic.app.achievement.vm.AchieveItemVM
-import site.doramusic.app.achievement.vm.AchieveStatus
+import site.doramusic.app.achievement.vm.AchStatus
 import site.doramusic.app.util.ThemeSelector
 
 /**
@@ -113,13 +113,13 @@ class AchievementCardView @JvmOverloads constructor(
         badge.bind(
             rarity = vm.rarity,
             iconRes = iconOf(vm.category),
-            dimmed = vm.status == AchieveStatus.CLAIMED
+            dimmed = vm.status == AchStatus.CLAIMED
         )
         tvName.text = vm.name
         tvDesc.text = vm.desc
         tvGain.text = "+${vm.reward}"
         tvGain.setTextColor(theme)
-        val ongoing = vm.status == AchieveStatus.ONGOING
+        val ongoing = vm.status == AchStatus.ONGOING
         bar.isVisible = ongoing
         tvProgress.isVisible = ongoing
         if (ongoing) {
@@ -133,36 +133,36 @@ class AchievementCardView @JvmOverloads constructor(
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (vm.status) {
-            AchieveStatus.CLAIMABLE -> {
+            AchStatus.CLAIMABLE -> {
                 btnClaim.isVisible = true
                 btnClaim.text = context.getString(R.string.ach_card_claim)
                 btnClaim.setTextColor(theme)
                 btnClaim.setBackgroundResource(R.drawable.bg_achv_claim_btn)
             }
-            AchieveStatus.CLAIMED -> {
+            AchStatus.CLAIMED -> {
                 btnClaim.isVisible = true
                 btnClaim.text = context.getString(R.string.ach_card_claimed)
                 val secondary = ContextCompat.getColor(context, R.color.achv_text_secondary)
                 btnClaim.setTextColor(secondary)
                 btnClaim.setBackgroundResource(R.drawable.bg_achv_claimed_btn)
             }
-            AchieveStatus.ONGOING -> {
+            AchStatus.ONGOING -> {
                 btnClaim.isVisible = false
             }
         }
-        val strokePx = if (vm.status == AchieveStatus.CLAIMABLE) {
+        val strokePx = if (vm.status == AchStatus.CLAIMABLE) {
             resources.getDimensionPixelSize(R.dimen.achv_stroke)
         } else {
             0
         }
         strokeWidth = strokePx
-        strokeColor = if (vm.status == AchieveStatus.CLAIMABLE) {
+        strokeColor = if (vm.status == AchStatus.CLAIMABLE) {
             ColorStateList.valueOf(theme).defaultColor
         } else {
             ColorStateList.valueOf(ContextCompat.getColor(context, R.color.transparent)).defaultColor
         }
 
-        val bgColorRes = if (vm.status == AchieveStatus.CLAIMED) {
+        val bgColorRes = if (vm.status == AchStatus.CLAIMED) {
             R.color.achv_card_bg_dim
         } else {
             R.color.achv_card_bg

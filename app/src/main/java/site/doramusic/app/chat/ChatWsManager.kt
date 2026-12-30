@@ -130,7 +130,7 @@ object ChatWsManager {
                 LogUtils.d("chat ws 已连接")
                 // Backfill missing messages after a successful reconnect
                 // 重连成功后补缺失消息
-                appendMsg()
+                appendMessage()
             }
 
             override fun onMessage(ws: WebSocket, text: String) {
@@ -141,14 +141,14 @@ object ChatWsManager {
                     // Branches by state or type to handle each case
                     // 按状态或类型分支处理不同场景
                     when (packet.type) {
-                        "channel_msg" -> handleChatMsg(packet)
+                        "channel_msg" -> handleChatMessage(packet)
                     }
                 } catch (e: Exception) {
                     LogUtils.e("chat ws parse error: $text\n${e}")
                 }
             }
 
-            private fun handleChatMsg(packet: WsPacket<JsonObject>) {
+            private fun handleChatMessage(packet: WsPacket<JsonObject>) {
                 val msg = gson.fromJson(packet.data,
                     DoraChannelMsg::class.java)
                 if (msg == null || msg.msgContent.isBlank()) {
@@ -185,7 +185,7 @@ object ChatWsManager {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun appendMsg() {
+    private fun appendMessage() {
         var fromSeq = ChannelMsgDispatcher.getMaxSeq()
         if (fromSeq <= 0) return
         net {
@@ -201,7 +201,7 @@ object ChatWsManager {
                     SecureRequestBuilder.SecureMode.ENC
                 ) ?: break
                 val data = rxResult(ChatService::class) {
-                    getChannelMsgList(body.toRequestBody())
+                    getChannelMessageList(body.toRequestBody())
                 }?.data ?: break
                 val list = data.list
                 if (list.isEmpty()) break

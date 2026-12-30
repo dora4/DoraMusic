@@ -50,7 +50,7 @@ object ChannelMsgDispatcher {
      * @param seq seq (Long)
      * @param seq seq 参数（类型 Long）
      */
-    fun initMaxSeq(seq: Long) {
+    fun initializeMaxSequence(seq: Long) {
         localMaxMsgSeq.set(seq)
     }
 

@@ -61,7 +61,7 @@ class BatteryReceiver : BroadcastReceiver() {
             }
             // Play the low-battery sound effect
             // 播放电量低的音效
-            player!!.playByRawId(R.raw.battery)
+            player!!.playFromRawResource(R.raw.battery)
         }
     }
 }

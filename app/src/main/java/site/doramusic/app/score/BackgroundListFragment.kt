@@ -76,6 +76,6 @@ class BackgroundListFragment(
      * @param newId new ID 参数（类型 String）
      */
     fun updateSelectId(newId: String) {
-        adapter?.setSelectedBackground(newId)
+        adapter?.setSelectedBackgroundItem(newId)
     }
 }

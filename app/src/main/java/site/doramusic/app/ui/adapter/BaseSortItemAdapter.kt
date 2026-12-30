@@ -57,7 +57,7 @@ abstract class BaseSortItemAdapter<T : Sort> : BaseQuickAdapter<T, BaseViewHolde
      * @param needSort need sort (Boolean)
      * @param needSort need 排序（Boolean）
      */
-    fun setNeedSort(needSort: Boolean) {
+    fun setSortingRequired(needSort: Boolean) {
         this.needSort = needSort
     }
 

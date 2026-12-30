@@ -54,7 +54,7 @@ object AchDialogs {
      * @param vm parameter of type AchieveItemVM
      * @param vm 类型为 AchieveItemVM 的参数
      */
-    fun showClaim(activity: Activity, vm: AchieveItemVM) {
+    fun showClaimAchievementDialog(activity: Activity, vm: AchieveItemVM) {
         val dialog = Dialog(activity, R.style.AchDialogTheme)
         val view = LayoutInflater.from(activity).inflate(R.layout.dialog_achievement_claim, null)
         val accent = ThemeSelector.getThemeColor(activity)
@@ -91,7 +91,7 @@ object AchDialogs {
      * @param vm parameter of type AchieveItemVM
      * @param vm 类型为 AchieveItemVM 的参数
      */
-    fun showDetail(activity: Activity, vm: AchieveItemVM) {
+    fun showDetailView(activity: Activity, vm: AchieveItemVM) {
         val dialog = Dialog(activity, R.style.AchDialogTheme)
         val view = LayoutInflater.from(activity).inflate(R.layout.dialog_achievement_detail, null)
         val accent = ThemeSelector.getThemeColor(activity)
@@ -104,8 +104,8 @@ object AchDialogs {
         view.findViewById<TextView>(R.id.achDetailName).text = vm.name
         view.findViewById<TextView>(R.id.achDetailRarity).text =
             activity.getString(R.string.ach_detail_rarity_format, AchCat.title(vm.category), vm.rarity.label)
-        // * Added: description row (achDetailDesc is already in the layout)
-        // ★ 补：描述行（布局里已加 achDetailDesc）
+        // Added: description row (achDetailDesc is already in the layout)
+        // 补：描述行（布局里已加 achDetailDesc）
         view.findViewById<TextView>(R.id.achDetailDesc)?.text = vm.desc
         view.findViewById<TextView>(R.id.achDetailCondition).text =
             activity.getString(R.string.ach_condition_format, vm.target, vm.unitLabel)

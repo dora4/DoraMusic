@@ -35,6 +35,6 @@ interface ApkService : ApiService {
      */
     @POST("checkUpdateApk")
     @FormUrlEncoded
-    fun checkUpdate(@Field("productName") productName: String,
+    fun checkForAppUpdate(@Field("productName") productName: String,
                     @Field("channel") channel: String = ""): Call<ApiResult<DoraAppInfo>>
 }

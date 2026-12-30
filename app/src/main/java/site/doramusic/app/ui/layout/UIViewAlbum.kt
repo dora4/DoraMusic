@@ -118,9 +118,9 @@ class UIViewAlbum(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         statusBarAlbum = view.findViewById(R.id.statusbar_album)
         statusBarAlbum.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 getStatusBarHeight())
-        ThemeSelector.applyViewTheme(statusBarAlbum)
+        ThemeSelector.applyViewThemeStyle(statusBarAlbum)
         titleBar = view.findViewById(R.id.titlebar_album)
-        ThemeSelector.applyViewTheme(titleBar)
+        ThemeSelector.applyViewThemeStyle(titleBar)
         titleBar.setOnIconClickListener(object : DoraTitleBar.OnIconClickListener {
 
             override fun onIconBackClick(icon: AppCompatImageView) {

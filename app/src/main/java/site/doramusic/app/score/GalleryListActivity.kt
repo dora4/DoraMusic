@@ -94,8 +94,8 @@ class GalleryListActivity : BaseActivity<ActivityGalleryListBinding>() {
     override fun initData(savedInstanceState: Bundle?, binding: ActivityGalleryListBinding) {
         binding.statusbarGalleryList.layoutParams = LinearLayout
             .LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, StatusBarUtils.getStatusBarHeight())
-        ThemeSelector.applyViewTheme(binding.statusbarGalleryList)
-        ThemeSelector.applyViewTheme(binding.titlebarGalleryList)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarGalleryList)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarGalleryList)
         binding.recyclerView.layoutManager = GridLayoutManager(this, 2)
         adapter = CardPackAdapter(getCardPacks()) { pack ->
             TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_WANNA_DRAW_CARD,

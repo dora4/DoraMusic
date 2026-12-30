@@ -1,15 +1,3 @@
-/**
- * File: build.gradle.kts
- * 文件：build.gradle.kts
- * Package: Gradle build script
- * 包名：Gradle 构建脚本
- * Responsibility: App module build script: declares Android SDK 36 / minSdk 24 / Java 17, the beta/alpha/dev product flavors, CI signing from environment variables, the Dora suite plus ARouter/ExoPlayer/Coroutines dependencies, and a libFileTree() helper that loads jars/aars from libs.
- * 职责：app 模块构建脚本：声明 Android SDK 36 / minSdk 24 / Java 17、beta/alpha/dev 三套产品风味、基于环境变量的 CI 签名配置、Dora 全家桶与 ARouter/ExoPlayer/Coroutines 依赖，以及 libFileTree() 加载 libs 目录下 jar/aar 的辅助函数。
- * Role: Build script
- * 角色：构建脚本
- * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
- * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
- */
 plugins {
     id("com.android.application")
     id("kotlin-android")

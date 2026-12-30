@@ -142,7 +142,7 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
      * @return 返回函数
      */
     override fun onGetExtras(action: String?, bundle: Bundle?, intent: Intent) {
-        intent.getStringExtra(EXTRA_FOCUS_KEY)?.let { vm.setHighlight(it) }
+        intent.getStringExtra(EXTRA_FOCUS_KEY)?.let { vm.setHighlightedText(it) }
     }
 
     /**
@@ -165,8 +165,8 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 StatusBarUtils.getStatusBarHeight()
             )
-        ThemeSelector.applyViewTheme(binding.statusbarAchievement)
-        ThemeSelector.applyViewTheme(binding.titlebarAchievement)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarAchievement)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarAchievement)
         accent = ThemeSelector.getThemeColor(this)
         adapter = AchievementAdapter(accent, this)
         list = binding.achList
@@ -177,7 +177,7 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
         binding.achLevelCard.background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR, intArrayOf(accent, accent),
         ).apply { cornerRadius = dp(6f) }
-        setupTabs(binding)
+        setupTabLayout(binding)
         observe()
     }
 
@@ -189,7 +189,7 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun setupTabs(binding: ActivityAchievementCenterBinding) {
+    private fun setupTabLayout(binding: ActivityAchievementCenterBinding) {
         val tabBar = binding.achTabBar
         tabBar.setTabTextSelectedColor(accent)
         tabBar.setIndicatorColor(accent)
@@ -331,7 +331,7 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
      */
     override fun onClaim(vm: AchieveItemVM) {
         this@AchievementCenterActivity.vm.claim(vm.key)
-        AchDialogs.showClaim(this, vm)
+        AchDialogs.showClaimAchievementDialog(this, vm)
     }
 
     /**
@@ -343,7 +343,7 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
      * @return 返回函数
      */
     override fun onDetail(vm: AchieveItemVM) {
-        AchDialogs.showDetail(this, vm)
+        AchDialogs.showDetailView(this, vm)
     }
 
     /**
@@ -379,7 +379,7 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
         lifecycleScope.launch {
             // Switches to the IO dispatcher for disk, database or network work
             // 切换到 IO 调度器执行磁盘、数据库或网络操作
-            withContext(Dispatchers.IO) { AchievementBackfill.backfillIfNeeded(this@AchievementCenterActivity) }
+            withContext(Dispatchers.IO) { AchievementBackfill.backfillGalleryDataIfNeeded(this@AchievementCenterActivity) }
             engine.resync()
         }
     }

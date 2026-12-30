@@ -71,10 +71,10 @@ class HelpCenterActivity : BaseSkinActivity<ActivityHelpCenterBinding>() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 StatusBarUtils.getStatusBarHeight()
             )
-        ThemeSelector.applyViewTheme(
+        ThemeSelector.applyViewThemeStyle(
             binding.statusbarHelpCenter
         )
-        ThemeSelector.applyViewTheme(
+        ThemeSelector.applyViewThemeStyle(
             binding.titlebarHelpCenter
         )
         val inflater = LayoutInflater.from(this)

@@ -94,8 +94,8 @@ class DonationActivity : BaseSkinActivity<ActivityDonationBinding>() {
             ViewGroup.LayoutParams.MATCH_PARENT,
             StatusBarUtils.getStatusBarHeight()
         )
-        ThemeSelector.applyViewTheme(binding.statusbarDonation)
-        ThemeSelector.applyViewTheme(binding.titlebarDonation)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarDonation)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarDonation)
         adapter.setList(DaoFactory.getDao(Donation::class.java).select(
             QueryBuilder.create().where(
                 WhereBuilder.create().addWhereEqualTo(COLUMN_PENDING, true)

@@ -76,12 +76,12 @@ class EarphoneReceiver : BroadcastReceiver() {
             player = SimpleAudioPlayer(context)
         }
         if (action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
-            changeSpeakerphoneOn(context, true)
+            toggleSpeakerphone(context, true)
             // Only this intent is listened to for headset unplug
             // 只监听拔出耳机使用这个意图
             // Pause playback when the headset is unplugged
             // 耳机拔出时，暂停音乐播放
-            player.playByRawId(R.raw.earphone)
+            player.playFromRawResource(R.raw.earphone)
             pauseMusic()
         } else if (Intent.ACTION_HEADSET_PLUG == action) {
             //            if (intent.hasExtra("state")) {
@@ -109,11 +109,11 @@ class EarphoneReceiver : BroadcastReceiver() {
                     BluetoothAdapter.STATE_DISCONNECTED == adapter.getProfileConnectionState(BluetoothProfile.HEADSET) ||
                     BluetoothAdapter.STATE_DISCONNECTED == adapter.getProfileConnectionState(BluetoothProfile.HEALTH) ||
                     BluetoothAdapter.STATE_DISCONNECTED == adapter.getProfileConnectionState(BluetoothProfile.GATT)) {
-                changeSpeakerphoneOn(context, true)
+                toggleSpeakerphone(context, true)
                 // Bluetooth headset disconnected
                 // 蓝牙耳机失去连接
                 Handler(Looper.getMainLooper()).postDelayed({
-                    player.playByRawId(R.raw.bluetooth)
+                    player.playFromRawResource(R.raw.bluetooth)
                 }, 1000)
                 pauseMusic()
             } else if (BluetoothAdapter.STATE_CONNECTED == adapter.getProfileConnectionState(BluetoothProfile.HEADSET) ||
@@ -156,7 +156,7 @@ class EarphoneReceiver : BroadcastReceiver() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun changeSpeakerphoneOn(context: Context, connected: Boolean) {
+    private fun toggleSpeakerphone(context: Context, connected: Boolean) {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         am.setSpeakerphoneOn(connected)
     }

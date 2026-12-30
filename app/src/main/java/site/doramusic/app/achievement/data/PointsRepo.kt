@@ -91,7 +91,7 @@ object PointsRepo {
      * @param provider provider (() -> Int)
      * @param provider 提供者（() -> Int）
      */
-    fun refreshNotes(provider: () -> Int) {
+    fun refreshAchievementNotes(provider: () -> Int) {
         // Turns a throwing operation into a Result instead of crashing
         // 将可能抛异常的操作转换为 Result，避免崩溃
         runCatching { _notes.value = provider() }
@@ -105,7 +105,7 @@ object PointsRepo {
      * - Clamps values to safe bounds.
      * - 对数值做安全边界钳制。
      */
-    fun refreshFromManager() {
+    fun refreshDataFromManager() {
         // Turns a throwing operation into a Result instead of crashing
         // 将可能抛异常的操作转换为 Result，避免崩溃
         runCatching {

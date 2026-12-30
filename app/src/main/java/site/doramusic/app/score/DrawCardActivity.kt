@@ -112,7 +112,7 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showProbabilityDialog() {
+    private fun showProbabilityExplanationDialog() {
         val content = getString(R.string.probability_content)
         val tipDialog = DoraSingleButtonDialog(
             this@DrawCardActivity,
@@ -145,8 +145,8 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
     override fun initData(savedInstanceState: Bundle?, binding: ActivityDrawCardBinding) {
         binding.statusbarDrawCard.layoutParams = LinearLayout
             .LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, StatusBarUtils.getStatusBarHeight())
-        ThemeSelector.applyViewTheme(binding.statusbarDrawCard)
-        ThemeSelector.applyViewTheme(binding.titlebarDrawCard)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarDrawCard)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarDrawCard)
         binding.titlebarDrawCard.addMenuButton(
             R.drawable.ic_help_outline,
             resources.getDimension(R.dimen.title_bar_icon_size).toInt()
@@ -160,13 +160,13 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
                     EventType.EVENT_TYPE_SHOW_PROBABILITY,
                     mapOf("gallery_id" to galleryId)
                 )
-                showProbabilityDialog()
+                showProbabilityExplanationDialog()
             }
         })
         binding.tvGalleryName.text = getString(R.string.gallery_name_format, galleryName)
         binding.tvMyPoints.text =
             getString(R.string.my_points_format, PointsManager.getTotalPoints())
-        ThemeSelector.applyViewTheme(binding.btnDrawCard)
+        ThemeSelector.applyViewThemeStyle(binding.btnDrawCard)
         val gallery = Gallery(
             galleryId,
             listOf(
@@ -277,7 +277,7 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
 
         val adapter = GalleryCardAdapter(
             cards = galleryCards,
-            getCardImage = { number -> getBackImage(galleryId, number) },  // here getBackImage returns the front resource
+            getCardImage = { number -> getBackgroundImage(galleryId, number) },  // 这里 getBackImage 返回正面资源
             onCardDraw = { card, pokerView ->
             }
         )
@@ -322,12 +322,11 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
                             // If already revealed, flip back before flipping out again
                             // 如果已经翻出过，先翻回去再翻出
                             pokerView.reset()                 // reset to the back
-                            pokerView.setBackImage(getBackImage(galleryId, card.number)) // sets the front image
+                            pokerView.setBackImage(getBackgroundImage(galleryId, card.number)) // sets the front image
                             pokerView.flipCard()              // flip to the front
                         } else {
-                            // Flip out directly
                             // 直接翻出
-                            pokerView.setBackImage(getBackImage(galleryId, card.number))
+                            pokerView.setBackImage(getBackgroundImage(galleryId, card.number))
                             pokerView.reset()
                             pokerView.flipCard()
                         }
@@ -354,7 +353,7 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
                         )
                         // ===== achievement: completed cards per book (monotonic in DS, historical maximum) =====
                         // ===== 成就：单本已集齐张数（DS 内部只增不减，取历史最大值） =====
-                        ds.setSingleGalleryCount(galleryId, num.toInt())
+                        ds.setSingleGalleryCountThreshold(galleryId, num.toInt())
                         AchievementEngine.get(this@DrawCardActivity)
                             .onEvent(AchieveEvent.GALLERY_SINGLE_MAX, num)
 
@@ -395,7 +394,7 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
      * @return the resulting int
      * @return 返回int
      */
-    private fun getBackImage(galleryId: String, number: Int): Int {
+    private fun getBackgroundImage(galleryId: String, number: Int): Int {
         fun prefixFor(galleryId: String): String = when (galleryId) {
             AppConfig.GALLERY_RAIN_FOREST -> "rain_forest"
             AppConfig.GALLERY_DESERT -> "desert"

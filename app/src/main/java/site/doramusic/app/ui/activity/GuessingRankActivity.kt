@@ -74,7 +74,7 @@ class GuessingRankActivity : BaseSkinActivity<ActivityGuessingRankBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initFragments() {
+    private fun initializeFragments() {
         if (winFragment == null) {
             winFragment = GuessingRankWinFragment()
             FragmentUtils.add(supportFragmentManager, winFragment!!, R.id.fl_container)
@@ -87,7 +87,7 @@ class GuessingRankActivity : BaseSkinActivity<ActivityGuessingRankBinding>() {
             betFragment = GuessingRankBetFragment()
             FragmentUtils.add(supportFragmentManager, betFragment!!, R.id.fl_container)
         }
-        showWinFragment()
+        showWinFragmentView()
     }
 
     /**
@@ -96,8 +96,8 @@ class GuessingRankActivity : BaseSkinActivity<ActivityGuessingRankBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showWinFragment() {
-        hideFragments()
+    private fun showWinFragmentView() {
+        hideAllFragments()
         if (winFragment == null) {
             winFragment = GuessingRankWinFragment()
             FragmentUtils.add(supportFragmentManager, winFragment!!, R.id.fl_container)
@@ -111,8 +111,8 @@ class GuessingRankActivity : BaseSkinActivity<ActivityGuessingRankBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showProfitFragment() {
-        hideFragments()
+    private fun showProfitFragmentView() {
+        hideAllFragments()
         if (profitFragment == null) {
             profitFragment = GuessingRankProfitFragment()
             FragmentUtils.add(supportFragmentManager, profitFragment!!, R.id.fl_container)
@@ -126,8 +126,8 @@ class GuessingRankActivity : BaseSkinActivity<ActivityGuessingRankBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showBetFragment() {
-        hideFragments()
+    private fun showBetFragmentView() {
+        hideAllFragments()
         if (betFragment == null) {
             betFragment = GuessingRankBetFragment()
             FragmentUtils.add(supportFragmentManager, betFragment!!, R.id.fl_container)
@@ -143,7 +143,7 @@ class GuessingRankActivity : BaseSkinActivity<ActivityGuessingRankBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun hideFragments() {
+    private fun hideAllFragments() {
         if (winFragment != null) {
             FragmentUtils.hide(winFragment!!)
         }
@@ -168,9 +168,9 @@ class GuessingRankActivity : BaseSkinActivity<ActivityGuessingRankBinding>() {
     override fun initData(savedInstanceState: Bundle?, binding: ActivityGuessingRankBinding) {
         binding.statusbarGuessingRank.layoutParams = LinearLayout
             .LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, StatusBarUtils.getStatusBarHeight())
-        ThemeSelector.applyViewTheme(binding.statusbarGuessingRank)
-        ThemeSelector.applyViewTheme(binding.titlebarGuessingRank)
-        initFragments()
+        ThemeSelector.applyViewThemeStyle(binding.statusbarGuessingRank)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarGuessingRank)
+        initializeFragments()
         binding.tabLayout.apply {
             addTab(newTab().setText(R.string.win_rate_ranking))
             addTab(newTab().setText(R.string.profit_loss_ranking))
@@ -181,9 +181,9 @@ class GuessingRankActivity : BaseSkinActivity<ActivityGuessingRankBinding>() {
                     // Branches by state or type to handle each case
                     // 按状态或类型分支处理不同场景
                     when (tab.position) {
-                        0 -> showWinFragment()
-                        1 -> showProfitFragment()
-                        2 -> showBetFragment()
+                        0 -> showWinFragmentView()
+                        1 -> showProfitFragmentView()
+                        2 -> showBetFragmentView()
                     }
                 }
 

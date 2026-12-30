@@ -71,8 +71,8 @@ abstract class LyricLoader(protected var lyricScroller: LyricScroller, protected
      * Clears local lyric.
      * 清空本地歌词。
      */
-    fun clearLocalLrc() {
-        loadLocalLrc(null)
+    fun clearLocalLyric() {
+        loadLocalLyric(null)
     }
 
     /**
@@ -81,9 +81,9 @@ abstract class LyricLoader(protected var lyricScroller: LyricScroller, protected
      * @param path absolute file path
      * @param path 本地文件的绝对路径
      */
-    fun loadLocalLrc(path: String?) {
-        lyricScroller.loadLyric(path)
-        lyricScroller.setLyricListener(lyricListener)
+    fun loadLocalLyric(path: String?) {
+        lyricScroller.loadSongLyric(path)
+        lyricScroller.setLyricPlaybackListener(lyricListener)
     }
 
     /**
@@ -98,8 +98,8 @@ abstract class LyricLoader(protected var lyricScroller: LyricScroller, protected
      * @param music the target Music entity
      * @param music 目标歌曲实体
      */
-    fun getLrcFilePath(music: Music): String {
-        var lrcFilePath = LRC_SAVE_FOLDER + getLrcFileName(music.artist, music.musicName)
+    fun getLyricFilePath(music: Music): String {
+        var lrcFilePath = LRC_SAVE_FOLDER + getLyricFileName(music.artist, music.musicName)
         if (!exists(lrcFilePath)) {
             lrcFilePath = music.data.replace(FLAC, LRC).replace(MP3, LRC)
             if (!exists(lrcFilePath)) {
@@ -176,7 +176,7 @@ abstract class LyricLoader(protected var lyricScroller: LyricScroller, protected
      * @return the resulting string
      * @return 返回string
      */
-    fun getLrcFileName(artist: String?, title: String?): String {
+    fun getLyricFileName(artist: String?, title: String?): String {
         return getFileName(artist, title) + LRC
     }
 
@@ -257,7 +257,7 @@ abstract class LyricLoader(protected var lyricScroller: LyricScroller, protected
      * @return the resulting fun
      * @return 返回函数
      */
-    protected fun saveLrc(lyric: String, lrcFileName: String) {
+    protected fun saveLyric(lyric: String, lrcFileName: String) {
         val lyricFile = File("$LRC_SAVE_FOLDER/$lrcFileName")
         if (!lyricFile.parentFile?.exists()!!) {
             lyricFile.parentFile?.mkdirs()

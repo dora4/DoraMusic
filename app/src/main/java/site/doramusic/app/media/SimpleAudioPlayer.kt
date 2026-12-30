@@ -75,7 +75,7 @@ class SimpleAudioPlayer(private val context: Context) {
      * @param listener listener that receives the result or state change
      * @param listener 接收结果或状态变化的监听器
      */
-    fun setOnStateChangeListener(listener: OnStateChangeListener) {
+    fun setPlaybackStateChangeListener(listener: OnStateChangeListener) {
         this.stateListener = listener
     }
 
@@ -111,7 +111,7 @@ class SimpleAudioPlayer(private val context: Context) {
      * @param listener listener that receives the result or state change
      * @param listener 接收结果或状态变化的监听器
      */
-    fun setOnPlayCompleteListener(listener: OnPlayCompleteListener) {
+    fun setPlaybackCompleteListener(listener: OnPlayCompleteListener) {
         this.completeListener = listener
     }
 
@@ -233,10 +233,10 @@ class SimpleAudioPlayer(private val context: Context) {
                 isPlaying = false
             }
         } catch (e: IllegalArgumentException) {
-            releasePlayer()
+            releaseMediaPlayer()
             LogUtils.e("playByUrl error: ${e.message}")
         } catch (e: IOException) {
-            releasePlayer()
+            releaseMediaPlayer()
             LogUtils.e("playByUrl error: ${e.message}")
         }
     }
@@ -255,7 +255,7 @@ class SimpleAudioPlayer(private val context: Context) {
      * @param uri URI (Uri)
      * @param uri URI 参数（类型 Uri）
      */
-    fun playByUri(uri: Uri) {
+    fun playFromUri(uri: Uri) {
         if (!requestFocus()) return
         try {
             if (mediaPlayer == null) {
@@ -278,13 +278,13 @@ class SimpleAudioPlayer(private val context: Context) {
             }
         } catch (e: SecurityException) {
             LogUtils.e("playByUri permission denied: ${e.message}")
-            releasePlayer()
+            releaseMediaPlayer()
         } catch (e: IOException) {
             LogUtils.e("playByUri IO error: ${e.message}")
-            releasePlayer()
+            releaseMediaPlayer()
         } catch (e: Exception) {
             LogUtils.e("playByUri error: ${e.message}")
-            releasePlayer()
+            releaseMediaPlayer()
         }
     }
 
@@ -304,7 +304,7 @@ class SimpleAudioPlayer(private val context: Context) {
      */
     // ===================== play built-in file =====================
     // ===================== 播放内置文件 =====================
-    fun playByRawId(rawId: Int) {
+    fun playFromRawResource(rawId: Int) {
         if (!requestFocus()) return
         try {
             if (mediaPlayer == null) {
@@ -326,7 +326,7 @@ class SimpleAudioPlayer(private val context: Context) {
             }
         } catch (e: Exception) {
             LogUtils.e("playByRawId error: ${e.message}")
-            releasePlayer()
+            releaseMediaPlayer()
         }
     }
 
@@ -338,7 +338,7 @@ class SimpleAudioPlayer(private val context: Context) {
      */
     fun play(source: String) {
         if (source.startsWith("content://")) {
-            playByUri(Uri.parse(source))
+            playFromUri(Uri.parse(source))
         } else {
             playByUrl(source)
         }
@@ -411,7 +411,7 @@ class SimpleAudioPlayer(private val context: Context) {
     // ===================== stop and release =====================
     // ===================== 停止并释放 =====================
     fun close() {
-        releasePlayer()
+        releaseMediaPlayer()
     }
 
     /**
@@ -426,7 +426,7 @@ class SimpleAudioPlayer(private val context: Context) {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun releasePlayer() {
+    private fun releaseMediaPlayer() {
         try {
             mediaPlayer?.stop()
         } catch (_: Exception) {

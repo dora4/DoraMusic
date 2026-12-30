@@ -109,7 +109,7 @@ class AchievementViewModel(app: Application) : AndroidViewModel(app) {
      * @param key lookup key
      * @param key 查找键
      */
-    fun setHighlight(key: String?) {
+    fun setHighlightedText(key: String?) {
         _state.value = _state.value.copy(highlightKey = key)
     }
 
@@ -132,7 +132,7 @@ class AchievementViewModel(app: Application) : AndroidViewModel(app) {
             if (!engine.claim(key)) return@launch
             val st = _state.value
             val old = st.rows[key] ?: UserAchievement(key = key)
-            val row = old.copy(status = AchieveStatus.CLAIMED, claimedAt = System.currentTimeMillis())
+            val row = old.copy(status = AchStatus.CLAIMED, claimedAt = System.currentTimeMillis())
             _state.value = AchievementMerger.merge(st.rows + (key to row)).copy(
                 currentCategory = st.currentCategory,
                 highlightKey = st.highlightKey,

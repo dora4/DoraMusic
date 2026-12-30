@@ -338,7 +338,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                 helper.permissions(PermissionHelper.Permission.POST_NOTIFICATIONS).request()
             }
         }
-        if (prefsManager.isKeepOn()) {
+        if (prefsManager.isKeepScreenOnEnabled()) {
             // Keep the main screen awake
             // 保持主界面不息屏
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -350,12 +350,12 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                 } else {
                     helper.permissions(PermissionHelper.Permission.WRITE_EXTERNAL_STORAGE).request {
                         if (it) {
-                            requestVPNPermission()
+                            requestVpnPermission()
                         }
                     }
                 }
             } else {
-                requestVPNPermission()
+                requestVpnPermission()
             }
         }
     }
@@ -375,10 +375,10 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun checkUpdate() {
+    private fun checkForAppUpdate() {
         net {
             val appInfo = result(ApkService::class) {
-                checkUpdate(PRODUCT_NAME)
+                checkForAppUpdate(PRODUCT_NAME)
             }?.data ?: return@net
             val curVerCode = ApkUtils.getVersionCode(this@MainActivity)
             // The forced update here keeps showing the update prompt at launch rather than blocking continued use
@@ -425,7 +425,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun requestVPNPermission() {
+    private fun requestVpnPermission() {
         val intent = VpnService.prepare(this)
         if (intent != null) {
             startActivityForResult(intent, REQUEST_VPN_PERMISSION)
@@ -446,7 +446,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return 返回函数
      */
     override fun openDrawer() {
-        refreshPoints()
+        refreshUserPoints()
         mBinding.dlMain.openDrawer(GravityCompat.START)
     }
 
@@ -474,7 +474,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun applySkin() {
+    private fun applySkinTheme() {
         val manager = PrefsManager(this)
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
@@ -529,8 +529,8 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun autoCheckInIfNeeded() {
-        val sync = CheckInManager.checkInOnResume(object : CheckInManager.CheckInCallback {
+    private fun performAutoCheckInIfNeeded() {
+        val sync = CheckInManager.checkInOnActivityResume(object : CheckInManager.CheckInCallback {
 
             override fun onCheckIn(record: CheckIn, isNew: Boolean) { handleCheckIn(record, isNew) }
 
@@ -583,7 +583,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                 showLongToast(getString(R.string.daily_check_in_reward, record.totalPoints))
             }
         }
-        if (!isFinishing && !isDestroyed) refreshPoints()
+        if (!isFinishing && !isDestroyed) refreshUserPoints()
     }
 
     /**
@@ -595,7 +595,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
     override fun onResume() {
         super.onResume()
         closeDrawer()
-        autoCheckInIfNeeded()
+        performAutoCheckInIfNeeded()
     }
 
     /**
@@ -604,7 +604,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun refreshPoints() {
+    private fun refreshUserPoints() {
         pointsView?.text = getString(
             R.string.my_points_format,
             PointsManager.getTotalPoints()
@@ -623,7 +623,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initMenu() {
+    private fun initializeMenu() {
         // Disable opening by swipe gesture
         // 禁用手势滑动打开
         mBinding.dlMain.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
@@ -709,7 +709,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                 // 扫描歌曲
                 R.id.menu_scan_music -> {
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_WANNA_SCAN_MUSIC)
-                    performScanMusic()
+                    runScanMusic()
                 }
                 // Chat room
                 // 聊天室
@@ -815,11 +815,11 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
             val part = DoraHttp.createFilePart(file, "file", "audio/*")
             // Simulate uploading songs to decentralized storage
             // 模拟上传歌曲到去中心化存储
-            val cid = result(FileService::class) { ipfsEmu(part) }?.data
+            val cid = result(FileService::class) { emulateIpfsRequest(part) }?.data
             if (cid != null) {
                 try {
                     val ok = api(MusicService::class) {
-                        saveMusicInfo(erc20Address, cid)
+                        saveMusicMetadata(erc20Address, cid)
                     }?.data as Boolean
                     if (ok) {
                         showShortToast(getString(R.string.uploaded_successfully))
@@ -851,7 +851,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
         IPFSUtils.uploadToWeb3Storage(file, {
             net {
                 val ok = result {
-                    RetrofitManager.getService(MusicService::class.java).saveMusicInfo(erc20Address, it)
+                    RetrofitManager.getService(MusicService::class.java).saveMusicMetadata(erc20Address, it)
                 }?.data as Boolean
                 if (ok) {
                     showShortToast(getString(R.string.uploaded_successfully))
@@ -869,7 +869,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun performScanMusic() {
+    private fun runScanMusic() {
         mBinding.dlMain.closeDrawer(
             GravityCompat.START
         )
@@ -1012,10 +1012,10 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
         supportFragmentManager.beginTransaction().replace(R.id.fl_main, homeFragment).commit()
         // Initialize the sidebar menu
         // 初始化侧边栏菜单
-        initMenu()
+        initializeMenu()
         // Apply the correct skin
         // 应用正确皮肤
-        applySkin()
+        applySkinTheme()
         // Disable battery optimization to keep alive
         // 关闭电池优化，保活
         IntentUtils.ensureIgnoreBatteryOptimization(this)
@@ -1075,7 +1075,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
         })
         // Fetch the latest version info
         // 拉取最新版本信息
-        checkUpdate()
+        checkForAppUpdate()
     }
 
     /**

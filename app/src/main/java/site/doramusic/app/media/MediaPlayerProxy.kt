@@ -125,7 +125,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      * @param path absolute file path
      * @param path 本地文件的绝对路径
      */
-    fun setAudioCachePath(path: String) {
+    fun setAudioCacheDirectoryPath(path: String) {
         audioCachePath = path
     }
 
@@ -135,7 +135,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      * @param isNeedCacheAudio is need cache audio (Boolean)
      * @param isNeedCacheAudio 判断 need 缓存音频（Boolean）
      */
-    fun setNeedCacheAudio(isNeedCacheAudio: Boolean) {
+    fun setAudioCacheEnabled(isNeedCacheAudio: Boolean) {
         needCacheAudio = isNeedCacheAudio
     }
 
@@ -357,7 +357,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
                     // Handle after the audio file finishes caching
                     // 音频文件缓存完后处理
                     if (file != null && file.exists()) {
-                        convert2RightAudioFile(file)
+                        convertToRightAudioFile(file)
                         if (musicControlInterface != null) {
                             musicControlInterface!!.updateBufferFinishMusicPath(musicKey, file.path)
                             bufferingMusicUrlList.remove(remoteUrl)
@@ -419,7 +419,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      * @param listener listener that receives the result or state change
      * @param listener 接收结果或状态变化的监听器
      */
-    fun setOnCachedProgressUpdateListener(listener: OnCachedProgressUpdateListener?) {
+    fun setCachedProgressUpdateListener(listener: OnCachedProgressUpdateListener?) {
         onCachedProgressUpdateListener = listener
     }
 
@@ -484,7 +484,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun convert2RightAudioFile(file: File?) {
+    private fun convertToRightAudioFile(file: File?) {
         var inputStream: InputStream? = null
         var fos: FileOutputStream? = null
         try {

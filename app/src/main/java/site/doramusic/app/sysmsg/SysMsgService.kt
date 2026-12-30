@@ -34,5 +34,5 @@ interface SysMsgService : ApiService {
      * 获取系统公告。
      */
     @GET("sysmsg/list")
-    fun getSysMsgList(@Query("productName") productName: String): Call<ApiResult<MutableList<DoraSysMsg>>>
+    fun getSystemMessageList(@Query("productName") productName: String): Call<ApiResult<MutableList<DoraSysMsg>>>
 }

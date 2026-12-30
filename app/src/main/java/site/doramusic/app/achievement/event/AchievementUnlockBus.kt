@@ -43,18 +43,18 @@ object AchievementUnlockBus {
      * events: used by asSharedFlow, tryEmit.
      * events：被 asSharedFlow、tryEmit 使用。
      */
-    private val _events = MutableSharedFlow<AchieveToast>(
+    private val _events = MutableSharedFlow<AchToast>(
         extraBufferCapacity = 64,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
     /** Event flow, collected by the Presenter / debug panel */
     /** 事件流，Presenter / 调试面板 collect */
-    val events: SharedFlow<AchieveToast> = _events.asSharedFlow()
+    val events: SharedFlow<AchToast> = _events.asSharedFlow()
 
     /** Legacy naming compatibility */
     /** 兼容旧命名 */
-    val flow: SharedFlow<AchieveToast> get() = events
+    val flow: SharedFlow<AchToast> get() = events
 
     /**
      * Handles emit.
@@ -66,7 +66,7 @@ object AchievementUnlockBus {
      * @param t parameter of type AchieveToast
      * @param t 类型为 AchieveToast 的参数
      */
-    fun emit(t: AchieveToast) {
+    fun emit(t: AchToast) {
         _events.tryEmit(t)
     }
 }

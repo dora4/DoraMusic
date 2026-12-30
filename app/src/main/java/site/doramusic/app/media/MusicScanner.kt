@@ -294,7 +294,7 @@ object MusicScanner : AppConfig {
              * 3. 扫描并插入 Music。
              */
             Transaction.execute(Music::class.java) {
-                musics = queryMusic(context, AppConfig.ROUTE_START_FROM_LOCAL)
+                musics = queryMusicLibrary(context, AppConfig.ROUTE_START_FROM_LOCAL)
                 /**
                  * 4. Restore the favorite state.
                  * 4. 恢复收藏状态。
@@ -321,7 +321,7 @@ object MusicScanner : AppConfig {
              */
             if (musics.isNotEmpty()) {
                 Transaction.execute {
-                    val artists = queryArtist(context)
+                    val artists = queryArtists(context)
                     if (artists.isNotEmpty()) {
                         artistDao.insert(artists)
                     }
@@ -329,7 +329,7 @@ object MusicScanner : AppConfig {
                     if (albums.isNotEmpty()) {
                         albumDao.insert(albums)
                     }
-                    val folders = queryFolder(context)
+                    val folders = queryMusicFolder(context)
                     if (folders.isNotEmpty()) {
                         folderDao.insert(folders)
                     }
@@ -391,11 +391,11 @@ object MusicScanner : AppConfig {
      * @return 返回list<music>
      */
     @JvmStatic
-    fun queryMusic(
+    fun queryMusicLibrary(
         context: Context,
         from: Int
     ): List<Music> {
-        return queryMusic(
+        return queryMusicLibrary(
             context,
             null,
             null,
@@ -429,7 +429,7 @@ object MusicScanner : AppConfig {
      * @return 返回list<music>
      */
     @JvmStatic
-    fun queryMusic(
+    fun queryMusicLibrary(
         context: Context,
         selections: String?,
         selection: String?,
@@ -494,7 +494,7 @@ object MusicScanner : AppConfig {
              */
             AppConfig.ROUTE_START_FROM_ARTIST -> {
                 if (musicDao.count() > 0) {
-                    queryMusic(
+                    queryMusicLibrary(
                         selection,
                         AppConfig.ROUTE_START_FROM_ARTIST
                     )
@@ -518,7 +518,7 @@ object MusicScanner : AppConfig {
              */
             AppConfig.ROUTE_START_FROM_ALBUM -> {
                 if (musicDao.count() > 0) {
-                    queryMusic(
+                    queryMusicLibrary(
                         selection,
                         AppConfig.ROUTE_START_FROM_ALBUM
                     )
@@ -542,7 +542,7 @@ object MusicScanner : AppConfig {
              */
             AppConfig.ROUTE_START_FROM_FOLDER -> {
                 if (musicDao.count() > 0) {
-                    queryMusic(
+                    queryMusicLibrary(
                         selection,
                         AppConfig.ROUTE_START_FROM_FOLDER
                     )
@@ -566,7 +566,7 @@ object MusicScanner : AppConfig {
              */
             AppConfig.ROUTE_START_FROM_FAVORITE -> {
                 if (musicDao.count() > 0) {
-                    queryMusic(
+                    queryMusicLibrary(
                         selection,
                         AppConfig.ROUTE_START_FROM_FAVORITE
                     )
@@ -580,7 +580,7 @@ object MusicScanner : AppConfig {
              */
             AppConfig.ROUTE_START_FROM_LATEST -> {
                 if (musicDao.count() > 0) {
-                    queryMusic(
+                    queryMusicLibrary(
                         selection,
                         AppConfig.ROUTE_START_FROM_LATEST
                     )
@@ -609,7 +609,7 @@ object MusicScanner : AppConfig {
      * @return 返回list<music>
      */
     @JvmStatic
-    fun rawQueryMusic(
+    fun rawQueryMusicDatabase(
         selection: String?,
         type: Int
     ): List<Music> {
@@ -759,7 +759,7 @@ object MusicScanner : AppConfig {
      * @return 返回list<music>
      */
     @JvmStatic
-    fun queryMusic(
+    fun queryMusicLibrary(
         value: String?,
         type: Int
     ): List<Music> {
@@ -850,7 +850,7 @@ object MusicScanner : AppConfig {
      * @return 返回list<folder>
      */
     @JvmStatic
-    fun queryFolder(
+    fun queryMusicFolder(
         context: Context
     ): List<Folder> {
         val sp = PrefsManager(context)
@@ -920,7 +920,7 @@ object MusicScanner : AppConfig {
      * @return 返回list<artist>
      */
     @JvmStatic
-    fun queryArtist(
+    fun queryArtists(
         context: Context
     ): List<Artist> {
         val uri = MediaStore.Audio.Artists.EXTERNAL_CONTENT_URI
@@ -964,7 +964,7 @@ object MusicScanner : AppConfig {
      * @return 返回list<album>
      */
     @JvmStatic
-    fun queryAlbum(
+    fun queryAlbums(
         context: Context
     ): List<Album> {
         return if (albumDao.count() > 0) {
@@ -1119,6 +1119,7 @@ object MusicScanner : AppConfig {
                         }
                     }
                     // Folder
+                    // 文件夹
                     val separatorIndex = filePath.lastIndexOf(File.separator)
                     music.folder =
                         if (separatorIndex > 0) {
@@ -1596,7 +1597,7 @@ object MusicScanner : AppConfig {
      * @param context Android 上下文，用于访问资源与系统服务
      */
     @JvmStatic
-    fun deleteMusic(context: Context, music: Music): Boolean {
+    fun deleteMusicFile(context: Context, music: Music): Boolean {
         if (music.data.isNullOrBlank()) return false
         var ok = false
         Transaction.execute {

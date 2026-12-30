@@ -48,7 +48,7 @@ class AchievementRepo private constructor(private val ds: UserAchievementDaoSour
      * @return the resulting user achievement, or null when unavailable
      * @return 返回用户成就，不可用时为 null
      */
-    fun memGet(key: String): UserAchievement? = mem[key]
+    fun readFromMemory(key: String): UserAchievement? = mem[key]
     /**
      * Handles mem put.
      * 处理mem put。
@@ -57,14 +57,14 @@ class AchievementRepo private constructor(private val ds: UserAchievementDaoSour
      * @param ua parameter of type UserAchievement
      * @param ua 类型为 UserAchievement 的参数
      */
-    fun memPut(key: String, ua: UserAchievement) { mem[key] = ua }
+    fun writeToMemory(key: String, ua: UserAchievement) { mem[key] = ua }
     /**
      * Handles mem values.
      * 处理mem values。
      * @return the resulting collection user achievement
      * @return 返回collection<user achievement>
      */
-    fun memValues(): Collection<UserAchievement> = mem.values
+    fun getMemoryValues(): Collection<UserAchievement> = mem.values
 
     /**
      * Finds or create.
@@ -97,7 +97,7 @@ class AchievementRepo private constructor(private val ds: UserAchievementDaoSour
      * @return the resulting fun
      * @return 返回函数
      */
-    suspend fun loadAllProgress() = withContext(Dispatchers.IO) {
+    suspend fun loadAllSongPlaybackProgress() = withContext(Dispatchers.IO) {
         AchievementRegistry.all().forEach { def ->
             val row = ds.readByKey(def.key) ?: UserAchievement(key = def.key)
             val old = mem[def.key]
@@ -109,7 +109,7 @@ class AchievementRepo private constructor(private val ds: UserAchievementDaoSour
      * Loads all progress blocking.
      * 加载全部进度 blocking。
      */
-    fun loadAllProgressBlocking() {
+    fun loadAllSongPlaybackProgressBlocking() {
         AchievementRegistry.all().forEach { def ->
             val row = ds.readByKey(def.key) ?: UserAchievement(key = def.key)
             val old = mem[def.key]

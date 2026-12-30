@@ -148,8 +148,8 @@ class ProtocolActivity : BaseSkinActivity<ActivityProtocolBinding>() {
     override fun initData(savedInstanceState: Bundle?, binding: ActivityProtocolBinding) {
         binding.statusbarPrivacyPolicy.layoutParams = LinearLayout
             .LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, StatusBarUtils.getStatusBarHeight())
-        ThemeSelector.applyViewTheme(binding.statusbarPrivacyPolicy)
-        ThemeSelector.applyViewTheme(binding.titlebarPrivacyPolicy)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarPrivacyPolicy)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarPrivacyPolicy)
         prefsManager = PrefsManager(this)
         webView = WebView(applicationContext)
         val params = ViewGroup.LayoutParams(

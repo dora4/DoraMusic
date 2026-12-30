@@ -154,7 +154,7 @@ object GalleryBackgroundManager {
      * @return the resulting background, or null when unavailable
      * @return 返回背景，不可用时为 null
      */
-    fun getSelectedBackground(context: Context): Background? {
+    fun getSelectedBackgroundItem(context: Context): Background? {
         val galleryId = SPUtils.readString(
             context,
             KEY_SELECTED_GALLERY_BACKGROUND,

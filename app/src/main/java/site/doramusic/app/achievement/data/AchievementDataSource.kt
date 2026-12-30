@@ -232,7 +232,7 @@ class AchievementDataSource private constructor(
      * @param count number of items
      * @param count 条目数量
      */
-    fun setSingleGalleryCount(id: Any?, count: Int) {
+    fun setSingleGalleryCountThreshold(id: Any?, count: Int) {
         val book = normalizeBookId(id) ?: return
         val key = AppConfig.KEY_GALLERY_BOOK_MAX + book
         if (count > store.getInt(key, 0)) store.putInt(key, count)
@@ -250,7 +250,7 @@ class AchievementDataSource private constructor(
      * @param count number of items
      * @param count 条目数量
      */
-    fun backfillGalleryDone(count: Int) {
+    fun backfillGalleryDataWhenDone(count: Int) {
         if (count <= 0) return
         if (count > completedGalleryCount()) store.putInt(AppConfig.KEY_GALLERY_DONE, count)
     }
@@ -263,7 +263,7 @@ class AchievementDataSource private constructor(
      * @param count number of items
      * @param count 条目数量
      */
-    fun backfillSingleGallery(id: Any?, count: Int) = setSingleGalleryCount(id, count)
+    fun backfillSingleGalleryData(id: Any?, count: Int) = setSingleGalleryCountThreshold(id, count)
 
     /**
      * Backfills "total gacha draws" using the historical maximum, monotonic
@@ -271,7 +271,7 @@ class AchievementDataSource private constructor(
      * @param count number of items
      * @param count 条目数量
      */
-    fun backfillDrawCount(count: Int) {
+    fun backfillDrawCountValue(count: Int) {
         if (count <= 0) return
         if (count > totalDrawCount()) store.putInt(AppConfig.KEY_DRAW_COUNT, count)
     }

@@ -54,7 +54,7 @@ interface ChatService : ApiService {
      * @see ReqSendChannelMsg
      */
     @POST("chat/channel/send")
-    fun sendMsg(@Body body: RequestBody): Observable<ApiResult<SendMsgResult>>
+    fun sendMessage(@Body body: RequestBody): Observable<ApiResult<SendMsgResult>>
 
     /**
      * Recall a message you sent.
@@ -63,7 +63,7 @@ interface ChatService : ApiService {
      * @see ReqRecallChannelMsg
      */
     @POST("chat/channel/recall")
-    fun recallMsg(@Body body: RequestBody): Observable<ApiResult<Boolean>>
+    fun recallMessage(@Body body: RequestBody): Observable<ApiResult<Boolean>>
 
     /**
      * Delete a message (hidden only for yourself); you can delete your own messages or harassing messages from others.
@@ -72,7 +72,7 @@ interface ChatService : ApiService {
      * @see ReqDeleteChannelMsg
      */
     @POST("chat/channel/msg/delete")
-    fun deleteMsg(@Body body: RequestBody): Observable<ApiResult<Boolean>>
+    fun deleteMessage(@Body body: RequestBody): Observable<ApiResult<Boolean>>
 
     /**
      * Fetch the channel message list.
@@ -83,5 +83,5 @@ interface ChatService : ApiService {
      * @see ReqChannelMsgList
      */
     @POST("chat/channel/msg/list")
-    fun getChannelMsgList(@Body body: RequestBody): Observable<ApiResult<DoraChannelMsgList>>
+    fun getChannelMessageList(@Body body: RequestBody): Observable<ApiResult<DoraChannelMsgList>>
 }

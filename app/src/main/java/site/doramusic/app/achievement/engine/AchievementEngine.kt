@@ -36,9 +36,9 @@ import site.doramusic.app.achievement.data.UserAchievement
 import site.doramusic.app.achievement.event.AchievementEventStream
 import site.doramusic.app.achievement.event.AchieveEvent
 import site.doramusic.app.achievement.event.AchieveEventPayload
-import site.doramusic.app.achievement.event.AchieveToast
+import site.doramusic.app.achievement.event.AchToast
 import site.doramusic.app.achievement.event.AchievementUnlockBus
-import site.doramusic.app.achievement.vm.AchieveStatus
+import site.doramusic.app.achievement.vm.AchStatus
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -141,7 +141,7 @@ class AchievementEngine private constructor(app: Context) {
         AchievementUnlockPresenter.bindClaimableProvider { claimableCount() }
         // Warm up the in-memory rows on cold start so findOrCreate returns real state instead of the default 0
         // 冷启动预热内存行，让 findOrCreate 拿到的是真实状态而不是默认 0
-        scope.launch { runCatching { repo.loadAllProgress() } }
+        scope.launch { runCatching { repo.loadAllSongPlaybackProgress() } }
         // Input event stream: business code emits to AchievementEventStream and the engine consumes it in one place
         // 输入事件流：业务侧 emit 到 AchievementEventStream，引擎在这里统一消费
         scope.launch { AchievementEventStream.events.collect { enqueue(it) } }
@@ -215,7 +215,7 @@ class AchievementEngine private constructor(app: Context) {
                         .firstOrNull { it.supports(def.source) } ?: return@forEach
                     val raw = evaluator.eval(EvalContext(def, packed.payload))
                     val cap = def.target.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                    applyProgress(def, raw.coerceIn(0, cap), out)
+                    applyProgressUpdates(def, raw.coerceIn(0, cap), out)
                 }
                 if (out.isNotEmpty()) {
                     flush.schedule()
@@ -239,19 +239,19 @@ class AchievementEngine private constructor(app: Context) {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun applyProgress(def: AchievementDef, prog: Int, out: MutableList<ProgressPatch>) {
+    private fun applyProgressUpdates(def: AchievementDef, prog: Int, out: MutableList<ProgressPatch>) {
         val ua = repo.findOrCreate(def.key)
         // Claimable / claimed: progress is frozen, avoiding progress bar jumps or duplicate unlocks after claiming
         // 已可领取 / 已领取：进度冻结，避免领取后进度条跳动、重复解锁
-        if (ua.status != AchieveStatus.ONGOING) return
+        if (ua.status != AchStatus.ONGOING) return
         if (prog.toLong() >= def.target) {
-            if (prog != ua.progress) commitProgress(def, ua, prog)
-            unlock(def, repo.memGet(def.key) ?: ua.copy(progress = prog))
-            out += ProgressPatch(def.key, prog, AchieveStatus.CLAIMABLE)
+            if (prog != ua.progress) persistProgressUpdates(def, ua, prog)
+            unlock(def, repo.readFromMemory(def.key) ?: ua.copy(progress = prog))
+            out += ProgressPatch(def.key, prog, AchStatus.CLAIMABLE)
             return
         }
         if (prog == ua.progress) return
-        commitProgress(def, ua, prog)
+        persistProgressUpdates(def, ua, prog)
         out += ProgressPatch(def.key, prog, ua.status)
     }
 
@@ -267,9 +267,9 @@ class AchievementEngine private constructor(app: Context) {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun commitProgress(def: AchievementDef, ua: UserAchievement, prog: Int) {
+    private fun persistProgressUpdates(def: AchievementDef, ua: UserAchievement, prog: Int) {
         val updated = ua.copy(progress = prog)
-        repo.memPut(def.key, updated)
+        repo.writeToMemory(def.key, updated)
         pending[def.key] = updated
     }
 
@@ -289,10 +289,10 @@ class AchievementEngine private constructor(app: Context) {
      */
     private fun unlock(def: AchievementDef, ua: UserAchievement) {
         val now = System.currentTimeMillis()
-        val unlocked = ua.copy(status = AchieveStatus.CLAIMABLE, unlockedAt = now)
-        repo.memPut(def.key, unlocked)
+        val unlocked = ua.copy(status = AchStatus.CLAIMABLE, unlockedAt = now)
+        repo.writeToMemory(def.key, unlocked)
         pending[def.key] = unlocked
-        val toast = AchieveToast(
+        val toast = AchToast(
             key = def.key,
             name = def.name,
             desc = def.desc,
@@ -327,12 +327,12 @@ class AchievementEngine private constructor(app: Context) {
     suspend fun claim(key: String): Boolean = claimLock.withLock {
         val def = registry[key] ?: return@withLock false
         val ua = repo.find(key)
-        if (ua.status != AchieveStatus.CLAIMABLE) return@withLock false
+        if (ua.status != AchStatus.CLAIMABLE) return@withLock false
         // Key: pop the dirty rows first, otherwise a later batch flush overwrites Claimed back to Claimable
         // 关键：先摘掉脏行，否则稍后的批量落库会把「已领取」覆盖回「可领取」
         pending.remove(key)
-        val claimed = ua.copy(status = AchieveStatus.CLAIMED, claimedAt = System.currentTimeMillis())
-        repo.memPut(key, claimed)
+        val claimed = ua.copy(status = AchStatus.CLAIMED, claimedAt = System.currentTimeMillis())
+        repo.writeToMemory(key, claimed)
         // Switches to the IO dispatcher for disk, database or network work
         // 切换到 IO 调度器执行磁盘、数据库或网络操作
         withContext(Dispatchers.IO) { repo.update(claimed) }
@@ -340,7 +340,7 @@ class AchievementEngine private constructor(app: Context) {
         // 先落库再发奖：库写失败宁可这次不发，也不出现「发过奖但状态没转」
         PointsRepo.grant(def.reward)
         AchievementTracker.claim(key, def.reward)
-        _patches.emit(listOf(ProgressPatch(key, claimed.progress, AchieveStatus.CLAIMED)))
+        _patches.emit(listOf(ProgressPatch(key, claimed.progress, AchStatus.CLAIMED)))
         AchievementUnlockPresenter.notifyClaimableChanged(claimableCount())
         true
     }
@@ -352,7 +352,7 @@ class AchievementEngine private constructor(app: Context) {
      * @return 返回list<user achievement>
      */
     suspend fun loadStates(): List<UserAchievement> {
-        repo.loadAllProgress()
+        repo.loadAllSongPlaybackProgress()
         return registry.all().map { repo.findOrCreate(it.key) }
     }
 
@@ -364,7 +364,7 @@ class AchievementEngine private constructor(app: Context) {
      * @return the resulting user achievement, or null when unavailable
      * @return 返回用户成就，不可用时为 null
      */
-    fun stateOf(key: String): UserAchievement? = repo.memGet(key)
+    fun stateOf(key: String): UserAchievement? = repo.readFromMemory(key)
 
     /**
      * For badges: number of claimable items (memory only)
@@ -372,7 +372,7 @@ class AchievementEngine private constructor(app: Context) {
      * @return the resulting int
      * @return 返回int
      */
-    fun claimableCount(): Int = repo.memValues().count { it.status == AchieveStatus.CLAIMABLE }
+    fun claimableCount(): Int = repo.getMemoryValues().count { it.status == AchStatus.CLAIMABLE }
 
     /**
      * Full recompute after launch / backup import (legacy RESYNC)
@@ -402,7 +402,7 @@ class AchievementEngine private constructor(app: Context) {
                         val ev = evaluators.sortedByDescending { it.priority }
                             .firstOrNull { it.supports(def.source) } ?: return@forEach
                         val cap = def.target.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                        applyProgress(def, ev.eval(EvalContext(def, null)).coerceIn(0, cap), out)
+                        applyProgressUpdates(def, ev.eval(EvalContext(def, null)).coerceIn(0, cap), out)
                     }
                     if (out.isNotEmpty()) _patches.emit(out)
                 }

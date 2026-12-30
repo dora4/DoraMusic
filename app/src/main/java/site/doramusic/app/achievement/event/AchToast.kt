@@ -25,7 +25,7 @@ package site.doramusic.app.achievement.event
  * Main members: key, name, desc, category, rarity, reward, points, icon.
  * 主要成员：key、name、desc、category、rarity、reward、points、icon。
  */
-data class AchieveToast(
+data class AchToast(
     val key: String,
     val name: String,
     val desc: String,

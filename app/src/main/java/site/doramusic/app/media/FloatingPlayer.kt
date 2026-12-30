@@ -107,12 +107,12 @@ class FloatingPlayer : BaseFloatingWindowService() {
     override fun onCreate() {
         super.onCreate()
         audioPlayer = SimpleAudioPlayer(this)
-        audioPlayer.setOnPlayCompleteListener(object : SimpleAudioPlayer.OnPlayCompleteListener {
+        audioPlayer.setPlaybackCompleteListener(object : SimpleAudioPlayer.OnPlayCompleteListener {
             override fun onComplete() {
                 stopSelf()
             }
         })
-        audioPlayer.setOnStateChangeListener(object : SimpleAudioPlayer.OnStateChangeListener {
+        audioPlayer.setPlaybackStateChangeListener(object : SimpleAudioPlayer.OnStateChangeListener {
 
             override fun onPlay() {
                 updatePlayerIcon(true)
@@ -151,7 +151,7 @@ class FloatingPlayer : BaseFloatingWindowService() {
         // 优先URI
         val uri: Uri? = intent?.getParcelableExtra(EXTRA_URI)
         if (uri != null) {
-            playByUri(uri)
+            playFromUri(uri)
             return START_STICKY
         }
         val url = intent?.getStringExtra(EXTRA_URL)
@@ -214,7 +214,7 @@ class FloatingPlayer : BaseFloatingWindowService() {
      * @param uri URI (Uri)
      * @param uri URI 参数（类型 Uri）
      */
-    fun playByUri(uri: Uri) {
+    fun playFromUri(uri: Uri) {
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (uri.scheme) {
@@ -234,7 +234,7 @@ class FloatingPlayer : BaseFloatingWindowService() {
             else -> {
                 // file/content local file
                 // file/content本地文件
-                audioPlayer.playByUri(uri)
+                audioPlayer.playFromUri(uri)
             }
         }
     }
@@ -281,7 +281,7 @@ class FloatingPlayer : BaseFloatingWindowService() {
         }
         // Initial dark mode styling
         // 初始深色模式样式
-        refreshDarkMode()
+        applyDarkModeStyle()
         // Listen for dark mode changes
         // 监听深色模式变化
         addDisposable(
@@ -289,7 +289,7 @@ class FloatingPlayer : BaseFloatingWindowService() {
                 .toObservable(RefreshDarkModeEvent::class.java)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe {
-                    refreshDarkMode()
+                    applyDarkModeStyle()
                 }
         )
     }
@@ -318,7 +318,7 @@ class FloatingPlayer : BaseFloatingWindowService() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun refreshDarkMode() {
+    private fun applyDarkModeStyle() {
         if (ivPauseResume == null || ivStop == null) return
         val darkMode = PrefsManager(this).getDarkMode()
         val llContainer = findViewById<LinearLayout>(R.id.ll_floating_player)

@@ -119,11 +119,11 @@ class UIViewFolder(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(d
         statusBarFolder = view.findViewById(R.id.statusbar_folder)
         statusBarFolder.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 getStatusBarHeight())
-        ThemeSelector.applyViewTheme(statusBarFolder)
+        ThemeSelector.applyViewThemeStyle(statusBarFolder)
         lvFolder = view.findViewById(R.id.lv_folder)
         tvFolderDialog = view.findViewById(R.id.tv_folder_dialog)
         titleBar = view.findViewById(R.id.titlebar_folder)
-        ThemeSelector.applyViewTheme(titleBar)
+        ThemeSelector.applyViewThemeStyle(titleBar)
         titleBar.setOnIconClickListener(object : DoraTitleBar.OnIconClickListener {
 
             override fun onIconBackClick(icon: AppCompatImageView) {

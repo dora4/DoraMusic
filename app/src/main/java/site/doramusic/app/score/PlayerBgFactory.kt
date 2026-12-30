@@ -38,9 +38,9 @@ object PlayerBgFactory {
     // 全部背景汇总
     fun getAllBackgroundList(context: Context): MutableList<PlayerBackground> {
         return mutableListOf<PlayerBackground>().apply {
-            addAll(createGalleryBackgrounds(context))
-            addAll(createSystemBackgrounds(context))
-            addAll(createMallBackgrounds(context))
+            addAll(createGalleryBackgroundItems(context))
+            addAll(createSystemBackgroundItems(context))
+            addAll(createMallBackgroundItems(context))
         }
     }
 
@@ -54,7 +54,7 @@ object PlayerBgFactory {
      */
     // Gallery background
     // 图鉴背景
-    fun createGalleryBackgrounds(context: Context): List<PlayerBackground> {
+    fun createGalleryBackgroundItems(context: Context): List<PlayerBackground> {
         return listOf(
             PlayerBackground(
                 id = AppConfig.GALLERY_RAIN_FOREST,
@@ -81,7 +81,7 @@ object PlayerBgFactory {
      */
     // System unlocked background
     // 系统解锁背景
-    fun createSystemBackgrounds(context: Context): List<PlayerBackground> {
+    fun createSystemBackgroundItems(context: Context): List<PlayerBackground> {
         return listOf(
             PlayerBackground(
                 id = PlayerBgId.SYSTEM_BACKGROUND_1,
@@ -120,7 +120,7 @@ object PlayerBgFactory {
      */
     // Paid store background
     // 商城付费背景
-    fun createMallBackgrounds(context: Context): List<PlayerBackground> {
+    fun createMallBackgroundItems(context: Context): List<PlayerBackground> {
         return listOf(
             PlayerBackground(
                 id = PlayerBgId.MALL_BACKGROUND_1,

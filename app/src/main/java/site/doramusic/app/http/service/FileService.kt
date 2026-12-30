@@ -38,12 +38,12 @@ interface FileService : ApiService {
      */
     @Multipart
     @POST("ipfsEmu")
-    fun ipfsEmu(@Part part: MultipartBody.Part): Call<ApiResult<String>>
+    fun emulateIpfsRequest(@Part part: MultipartBody.Part): Call<ApiResult<String>>
 
     /**
      * Get the real path of a file.
      * 获取文件的真实路径。
      */
     @GET("ipfsGet")
-    fun ipfsGet(@Query("cid") cid: String): Call<ApiResult<String>>
+    fun getFromIpfs(@Query("cid") cid: String): Call<ApiResult<String>>
 }

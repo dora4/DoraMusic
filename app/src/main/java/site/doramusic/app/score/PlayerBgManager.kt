@@ -39,7 +39,7 @@ object PlayerBgManager {
      * 键 old 图鉴背景：被 readString、remove 使用；不可变常量。
      */
     @Deprecated("后期移除")
-    const val KEY_OLD_GALLERY_BACKGROUND = GalleryBackgroundManager.KEY_SELECTED_GALLERY_BACKGROUND // legacy key
+    const val KEY_OLD_GALLERY_BACKGROUND = GalleryBackgroundManager.KEY_SELECTED_GALLERY_BACKGROUND // 老key
     /**
      * default background: used by readString; immutable constant; initialized to "default".
      * 默认背景：被 readString 使用；不可变常量；初始值为 "default"。
@@ -69,7 +69,7 @@ object PlayerBgManager {
      * @return the resulting string
      * @return 返回string
      */
-    fun getSelectedBgId(context: Context): String {
+    fun getSelectedBackgroundId(context: Context): String {
         val newSelected = SPUtils.readString(context, KEY_SELECTED_BACKGROUND, DEFAULT_BACKGROUND)
         // Migrate old data only when the new key was never set by the user (idempotent: skipped once migrated)
         // 新key还没有被用户设置过，才尝试迁移老数据（幂等：已经迁移过就不再走）
@@ -103,11 +103,11 @@ object PlayerBgManager {
      * @param bgId background ID (String)
      * @param bgId 背景 ID（String）
      */
-    fun selectBg(context: Context, bgId: String) {
+    fun selectBackground(context: Context, bgId: String) {
         // Reads or writes user preferences for persistence
         // 读写用户偏好设置以持久化配置
         SPUtils.writeString(context, KEY_SELECTED_BACKGROUND, bgId)
-        val targetBg = findBgById(bgId)
+        val targetBg = findBackgroundById(bgId)
         RxBus.getInstance().post(PlayerBackgroundChangedEvent(targetBg?.imageRes))
     }
 
@@ -120,7 +120,7 @@ object PlayerBgManager {
      * @return the resulting player background, or null when unavailable
      * @return 返回播放器背景，不可用时为 null
      */
-    fun findBgById(bgId: String): PlayerBackground? {
+    fun findBackgroundById(bgId: String): PlayerBackground? {
         if (bgId == DEFAULT_BACKGROUND) return null
         return allBgList.firstOrNull { it.id == bgId }
     }

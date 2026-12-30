@@ -89,7 +89,7 @@ class LyricAdapter(private var context: Context) : BaseAdapter() {
      * @param lyric lyric (MutableList<LyricLine>?)
      * @param lyric 歌词（MutableList<LyricLine>?）
      */
-    fun setLyric(lyric: MutableList<LyricLine>?) {
+    fun setLyricContent(lyric: MutableList<LyricLine>?) {
         lyricLines.clear()
         if (lyric != null) {
             lyricLines.addAll(lyric)
@@ -217,7 +217,7 @@ class LyricAdapter(private var context: Context) : BaseAdapter() {
      * @param index index of the item
      * @param index 条目在列表中的索引
      */
-    fun setCurrentSentenceIndex(index: Int) {
+    fun setCurrentLyricSentenceIndex(index: Int) {
         indexOfCurrentSentence = index
     }
 

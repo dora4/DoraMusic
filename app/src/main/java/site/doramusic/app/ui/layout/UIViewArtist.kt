@@ -116,14 +116,14 @@ class UIViewArtist(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(d
         statusBarArtist = view.findViewById(R.id.statusbar_artist)
         statusBarArtist.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 getStatusBarHeight())
-        ThemeSelector.applyViewTheme(statusBarArtist)
+        ThemeSelector.applyViewThemeStyle(statusBarArtist)
         rvArtist = view.findViewById(R.id.rv_artist)
         lvArtist = view.findViewById(R.id.lv_artist)
         tvArtistDialog = view.findViewById(R.id.tv_artist_dialog)
         rvArtist.layoutManager = LinearLayoutManager(view.context)
         rvArtist.addItemDecoration(DividerItemDecoration(view.context, LinearLayoutManager.VERTICAL))
         titleBar = view.findViewById(R.id.titlebar_artist)
-        ThemeSelector.applyViewTheme(titleBar)
+        ThemeSelector.applyViewThemeStyle(titleBar)
         titleBar.setOnIconClickListener(object : DoraTitleBar.OnIconClickListener {
 
             override fun onIconBackClick(icon: AppCompatImageView) {

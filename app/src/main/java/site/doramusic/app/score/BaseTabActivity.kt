@@ -98,8 +98,8 @@ abstract class BaseTabActivity : BaseActivity<ActivityPlayerBgSelectBinding>() {
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (tabShowMode) {
-            MODE_VIEWPAGER2 -> initViewPager2Mode(binding)
-            MODE_DVIEW_TAB -> initDviewTabMode(binding)
+            MODE_VIEWPAGER2 -> initializeViewPager2Mode(binding)
+            MODE_DVIEW_TAB -> initViewPagerTabMode(binding)
         }
     }
 
@@ -112,7 +112,7 @@ abstract class BaseTabActivity : BaseActivity<ActivityPlayerBgSelectBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initViewPager2Mode(binding: ActivityPlayerBgSelectBinding) {
+    private fun initializeViewPager2Mode(binding: ActivityPlayerBgSelectBinding) {
         val fragments = getTabFragments()
         val titles = getTabTitles()
 
@@ -152,7 +152,7 @@ abstract class BaseTabActivity : BaseActivity<ActivityPlayerBgSelectBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initDviewTabMode(binding: ActivityPlayerBgSelectBinding) {
+    private fun initViewPagerTabMode(binding: ActivityPlayerBgSelectBinding) {
         // Standard dview TabLayoutActivity usage:
         // dview TabLayoutActivity 标准用法：
         // It bundles TabLayout + FragmentManager internally and needs no ViewPager2

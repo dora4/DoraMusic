@@ -113,7 +113,7 @@ class ShakeDetector(val context: Context) : SensorEventListener {
      * @return 返回函数
      */
     override fun onSensorChanged(event: SensorEvent) {
-        if (!isShaking.get() && prefsManager.getShakeChangeMusic()
+        if (!isShaking.get() && prefsManager.getShakeToChangeMusic()
             && event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
             shakeHandler.removeCallbacks(resetShakeRunnable)
             val x = event.values[SensorManager.DATA_X]
@@ -182,7 +182,6 @@ class ShakeDetector(val context: Context) : SensorEventListener {
      */
     interface OnShakeListener {
         /**
-         * Called when the phone shakes.
          * 当手机晃动时被调用。
          */
         fun onShake()
@@ -194,7 +193,7 @@ class ShakeDetector(val context: Context) : SensorEventListener {
      * @param l parameter of type OnShakeListener
      * @param l 类型为 OnShakeListener 的参数
      */
-    fun setOnShakeListener(l: OnShakeListener) {
+    fun setDeviceShakeListener(l: OnShakeListener) {
         this.onShakeListener = l
     }
 }

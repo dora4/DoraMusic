@@ -36,7 +36,6 @@ import com.alibaba.android.arouter.facade.annotation.Route
 import dora.arouter.open
 import dora.http.DoraHttp.net
 import dora.http.DoraHttp.result
-import dora.util.DensityUtils
 import dora.util.IntentUtils
 import dora.util.StatusBarUtils
 import dora.widget.DoraTitleBar
@@ -102,7 +101,7 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showRulePopup(anchor: View) {
+    private fun showRuleExplanationPopup(anchor: View) {
         val contentView = LayoutInflater.from(this)
             .inflate(R.layout.view_popup_guessing_rule, null)
 
@@ -247,7 +246,7 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         mBinding.tvMyPoints.text =
             getString(R.string.my_points_format, PointsManager.getTotalPoints())
         loadList()
-        loadProfile()
+        loadUserProfile()
     }
 
     /**
@@ -263,8 +262,8 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
     override fun initData(savedInstanceState: Bundle?, binding: ActivityGuessingBinding) {
         binding.statusbarGuessing.layoutParams = LinearLayout
             .LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, StatusBarUtils.getStatusBarHeight())
-        ThemeSelector.applyViewTheme(binding.statusbarGuessing)
-        ThemeSelector.applyViewTheme(binding.titlebarGuessing)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarGuessing)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarGuessing)
         binding.tvMyPoints.text =
             getString(R.string.my_points_format, PointsManager.getTotalPoints())
         adapter = GuessingAdapter(token) {
@@ -274,7 +273,7 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
                 getString(R.string.my_points_format, PointsManager.getTotalPoints())
         }
         binding.layoutRule.setOnClickListener { v ->
-            showRulePopup(v)
+            showRuleExplanationPopup(v)
         }
         binding.titlebarGuessing.addMenuButton(
             iconResId = R.drawable.ic_crown,
@@ -310,7 +309,7 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
             }
         })
         binding.ivEditNickname.setOnClickListener {
-            showNicknameDialog()
+            showNicknameInputDialog()
         }
         binding.recyclerView.apply {
             layoutManager = LinearLayoutManager(this@GuessingActivity)
@@ -318,7 +317,7 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
         }
         binding.swipeLayout.setOnSwipeListener(object : SwipeLayout.OnSwipeListener {
             override fun onRefresh(swipeLayout: SwipeLayout) {
-                loadProfile()
+                loadUserProfile()
                 loadList()
                 // Also refresh points
                 // 也刷新积分
@@ -366,7 +365,7 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showNicknameDialog() {
+    private fun showNicknameInputDialog() {
         NicknameDialog(
             this,
             mBinding.tvGuessingUserId.text.toString()
@@ -404,7 +403,7 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun loadProfile() {
+    private fun loadUserProfile() {
         net {
             val req = ReqGuessingToken(token)
             val user = result(GuessingService::class) {

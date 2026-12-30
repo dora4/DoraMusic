@@ -217,19 +217,19 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun loadLatest() {
+    private fun loadLatestData() {
         loadingHistory = true
         net {
             val req = ReqChannelMsgList(roomId = PRODUCT_NAME, cursor = null, limit = 20)
             val body = SecureRequestBuilder.build(req, SecureRequestBuilder.SecureMode.ENC)
                 ?: return@net
             val data = rxResult(ChatService::class) {
-                getChannelMsgList(body.toRequestBody())
+                getChannelMessageList(body.toRequestBody())
             }?.data
             val list = data?.list ?: emptyList()
             if (list.isNotEmpty()) {
                 val uiList = list.reversed()
-                ChannelMsgDispatcher.initMaxSeq(
+                ChannelMsgDispatcher.initializeMaxSequence(
                     uiList.maxOf { it.msgSeq }
                 )
                 lastMsgSeq = uiList.first().msgSeq // records the earliest entry
@@ -249,7 +249,7 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun loadHistory() {
+    private fun loadPlaybackHistory() {
         if (lastMsgSeq == null) return
         loadingHistory = true
         net {
@@ -257,7 +257,7 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
             val body = SecureRequestBuilder.build(req, SecureRequestBuilder.SecureMode.ENC)
                 ?: return@net
             val data = rxResult(ChatService::class) {
-                getChannelMsgList(body.toRequestBody())
+                getChannelMessageList(body.toRequestBody())
             }?.data
             val list = data?.list ?: emptyList()
             if (list.isEmpty()) {
@@ -299,7 +299,7 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
         // First thing on entering a room: reset seq
         // 进房间第一件事，重置seq
         ChannelMsgDispatcher.reset()
-        ThemeSelector.applyViewTheme(binding.titlebar)
+        ThemeSelector.applyViewThemeStyle(binding.titlebar)
         adapter = ChannelMsgAdapter(erc20)
         binding.recyclerView.layoutManager = LinearLayoutManager(this).apply {
             stackFromEnd = true   // starts from the bottom like a chat
@@ -313,11 +313,11 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
                     !loadingHistory &&
                     !noMoreHistory
                 ) {
-                    loadHistory()
+                    loadPlaybackHistory()
                 }
             }
         })
-        loadLatest()
+        loadLatestData()
         adapter.addChildLongClickViewIds(R.id.rl_left_content, R.id.rl_right_content)
         adapter.setOnItemChildLongClickListener(object : OnItemChildLongClickListener {
             override fun onItemChildLongClick(
@@ -341,7 +341,7 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
                             val req = ReqRecallChannelMsg(roomId = PRODUCT_NAME, msgId = msg.msgId)
                             val body = SecureRequestBuilder.build(req, SecureRequestBuilder.SecureMode.ENC)
                                 ?: return@net
-                            val resp = rxResult(ChatService::class) { recallMsg(body.toRequestBody()) }
+                            val resp = rxResult(ChatService::class) { recallMessage(body.toRequestBody()) }
                             if (resp != null) {
                                 if (resp.code != ApiCode.SUCCESS) {
                                     showLongToast(resp.msg)
@@ -358,7 +358,7 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
                             val req = ReqDeleteChannelMsg(roomId = PRODUCT_NAME, msgId = msg.msgId)
                             val body = SecureRequestBuilder.build(req, SecureRequestBuilder.SecureMode.ENC)
                                 ?: return@net
-                            val resp = rxResult(ChatService::class) { deleteMsg(body.toRequestBody()) }
+                            val resp = rxResult(ChatService::class) { deleteMessage(body.toRequestBody()) }
                             if (resp != null) {
                                 if (resp.code != ApiCode.SUCCESS) {
                                     showLongToast(resp.msg)
@@ -423,7 +423,7 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
             val body = SecureRequestBuilder.build(req, SecureRequestBuilder.SecureMode.ENC)
                 ?: return@setOnClickListener
             net {
-                val result = rxResult(ChatService::class) { sendMsg(body.toRequestBody()) }?.data
+                val result = rxResult(ChatService::class) { sendMessage(body.toRequestBody()) }?.data
                 if (result != null) {
                     val localMsg = DoraChannelMsg(
                         msgId = result.msgId,

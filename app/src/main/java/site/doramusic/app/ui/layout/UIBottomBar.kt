@@ -203,7 +203,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             when (msg.what) {
                 0x100 -> {
                     try {
-                        refreshSeekProgress(
+                        updateSeekProgress(
                             MediaManager.position(),
                             MediaManager.duration(), MediaManager.pendingProgress())
                     } catch (ignore: IllegalStateException) {
@@ -219,7 +219,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 .toObservable(PlaylistChangedEvent::class.java)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe {
-                    refreshBottomSheetPlaylist()
+                    refreshBottomSheetPlaylistContent()
                     if (MediaManager.playlist.isEmpty() || MediaManager.curMusic == null) {
                         resetToDefault()
                     }
@@ -241,7 +241,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @param progress target progress value
      * @param progress 目标进度值
      */
-    fun setSecondaryProgress(progress: Int) {
+    fun setSecondaryProgressValue(progress: Int) {
         playbackProgress.secondaryProgress = progress
     }
 
@@ -299,7 +299,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 LogUtils.e(e.toString())
                 // java.lang.UnsupportedOperationException: Unknown or unsupported URL: content://media/external/audio/albumart/-840129354
             }
-            refreshUI(0, music.duration, music)
+            refreshNowPlayingInfo(0, music.duration, music)
             if (autoPlay) {
                 MediaManager.playById(music.songId)
             }
@@ -375,7 +375,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun refreshSeekProgress(curTime: Int, totalTime: Int, pendingProgress: Int) {
+    private fun updateSeekProgress(curTime: Int, totalTime: Int, pendingProgress: Int) {
         var curTime = curTime
         var totalTime = totalTime
 
@@ -415,7 +415,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @param music the target Music entity
      * @param music 目标歌曲实体
      */
-    fun refreshUI(curTime: Int, totalTime: Int, music: Music?) {
+    fun refreshNowPlayingInfo(curTime: Int, totalTime: Int, music: Music?) {
         if (music == null) return
         var tempTotalTime = totalTime
         tempTotalTime /= 1000
@@ -453,7 +453,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 MediaManager.updateNotification(it, music.musicName, music.artist)
             }
         }
-        refreshSeekProgress(curTime, tempTotalTime, MediaManager.pendingProgress())
+        updateSeekProgress(curTime, tempTotalTime, MediaManager.pendingProgress())
     }
 
     /**
@@ -481,7 +481,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         ivHomeBottomAlbum.background = defaultAlbumIcon.toDrawable(
             contentView.context.resources
         )
-        showPlay(true)
+        updatePlayPauseButton(true)
         try {
             MediaManager.cancelNotification()
         } catch (ignored: Exception) {
@@ -498,7 +498,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @param flag boolean flag
      * @param flag 布尔标志
      */
-    fun showPlay(flag: Boolean) {
+    fun updatePlayPauseButton(flag: Boolean) {
 //        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         if (flag) {
             // Very high frequency features are no longer counted
@@ -538,7 +538,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             R.id.btn_home_bottom_play -> MediaManager.resume()
             R.id.btn_home_bottom_pause -> MediaManager.pause()
             R.id.btn_home_bottom_next -> MediaManager.next()
-            R.id.btn_home_bottom_menu -> showBottomSheetDialog(manager.view.context)
+            R.id.btn_home_bottom_menu -> showBottomSheetDialogView(manager.view.context)
         }
     }
 
@@ -592,7 +592,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun refreshBottomSheetPlaylist() {
+    private fun refreshBottomSheetPlaylistContent() {
         sheetAdapter?.setList(ArrayList(MediaManager.playlist))
         sheetAdapter?.notifyDataSetChanged()
         sheetCountTv?.let { updatePlaylistCount(it) }
@@ -672,9 +672,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showBottomSheetDialog(context: Context) {
-        // Critical section: shared state is read and written here to avoid races
-        // 临界区：此处读写共享状态，避免多线程竞争
+    private fun showBottomSheetDialogView(context: Context) {
         synchronized(this) {
             if (bottomSheetDialog?.isShowing == true) {
                 return
@@ -728,7 +726,7 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             }
             // Important! The given list is already sorted and must not be sorted again; sorting again would scramble recently played order
             // 重要！给到的列表就是排序好的，不需要排序。再次排序会把最近播放按时间顺序排序打乱
-            adapter.setNeedSort(false)
+            adapter.setSortingRequired(false)
             adapter.setList(MediaManager.playlist)
             adapter.setOnItemClickListener { _, _, position ->
                 TrackAnalysis.report(scope, EventType.EVENT_TYPE_CLICK_MUSIC_ITEM,
@@ -743,10 +741,10 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             recyclerView.itemAnimator = DefaultItemAnimator()
             recyclerView.adapter = adapter
             tvPlaylistPlayMode.setOnClickListener {
-                playModeControl.changePlayMode(tvPlaylistPlayMode, ivPlaylistPlayMode)
+                playModeControl.cyclePlayMode(tvPlaylistPlayMode, ivPlaylistPlayMode)
             }
             ivPlaylistPlayMode.setOnClickListener {
-                playModeControl.changePlayMode(tvPlaylistPlayMode, ivPlaylistPlayMode)
+                playModeControl.cyclePlayMode(tvPlaylistPlayMode, ivPlaylistPlayMode)
             }
             bottomSheetDialog?.behavior?.peekHeight = height
             bottomSheetDialog?.setContentView(contentView)
