@@ -11,8 +11,8 @@ android {
     namespace = "site.doramusic.app"
     compileSdk = 36
 
-    val code = 195
-    val version = "2.7.5"
+    val code = 196
+    val version = "2.8.0"
     defaultConfig {
         applicationId = "site.doramusic.app"
         minSdk = 24
