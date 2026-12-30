@@ -23,7 +23,6 @@ import androidx.lifecycle.lifecycleScope
 import com.alibaba.android.arouter.facade.annotation.Route
 import dora.util.StatusBarUtils
 import dora.widget.DoraEqualizerView
-import org.checkerframework.common.returnsreceiver.qual.This
 import site.doramusic.app.R
 import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.ARoutePath
@@ -33,8 +32,6 @@ import site.doramusic.app.track.EventType
 import site.doramusic.app.track.TrackAnalysis
 import site.doramusic.app.util.PrefsManager
 import site.doramusic.app.util.ThemeSelector
-import site.doramusic.app.achievement.data.AchievementDataSource
-import site.doramusic.app.achievement.engine.AchievementEngine
 
 /**
  * Equalizer screen. EQ presets: 5 bands, ordered [low, low-mid, mid, high-mid, high]
@@ -115,7 +112,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun markEqUsed(checkedId: Int) {
+    private fun markEqualizerUsed(checkedId: Int) {
         if (checkedId == R.id.rb_equalizer_off) return
         AchHelper.onEqualizer(this)
     }
@@ -169,7 +166,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun updateEqualizerDesc(checkedId: Int) {
+    private fun updateEqualizerDescription(checkedId: Int) {
         mBinding.tvEqualizerDesc.setText(eqDescMap[checkedId] ?: R.string.eq_desc_off)
     }
 
@@ -223,8 +220,8 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
     override fun initData(savedInstanceState: Bundle?, binding: ActivityEqualizerBinding) {
         binding.statusbarEqualizer.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             StatusBarUtils.getStatusBarHeight())
-        ThemeSelector.applyViewTheme(binding.statusbarEqualizer)
-        ThemeSelector.applyViewTheme(binding.titlebarEqualizer)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarEqualizer)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarEqualizer)
         prefsManager = PrefsManager(this)
         val equalizerFreq = getEqualizerFreq()
         val size = equalizerFreq.size
@@ -234,7 +231,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
             // Select the first by default
             // 默认选中第一个
             binding.rgEqualizer.check(R.id.rb_equalizer_off)
-            updateEqualizerDesc(R.id.rb_equalizer_off)
+            updateEqualizerDescription(R.id.rb_equalizer_off)
             binding.evEqualizer.setDecibels(intArrayOf(0, 0, 0, 0, 0))
             onUpdateDecibel(intArrayOf(0, 0, 0, 0, 0))
             binding.evEqualizer.setTouchable(false)
@@ -246,7 +243,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
             val checkedId = eqNameMap.entries.firstOrNull { it.value == savedPreset }?.key
                 ?: R.id.rb_equalizer_custom
             binding.rgEqualizer.check(checkedId)
-            updateEqualizerDesc(checkedId)
+            updateEqualizerDescription(checkedId)
             binding.evEqualizer.setDecibels(decibels)
             onUpdateDecibel(decibels)
             binding.evEqualizer.setTouchable(checkedId == R.id.rb_equalizer_custom)
@@ -290,7 +287,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
             prefsManager.saveEqualizerPreset(eqNameMap[checkedId] ?: "custom")
             // ===== achievement: tapping any non-Off tab counts once =====
             // ===== 成就：点任意非“关闭” tab 记一次 =====
-            markEqUsed(checkedId)
+            markEqualizerUsed(checkedId)
             // Branches by state or type to handle each case
             // 按状态或类型分支处理不同场景
             when (checkedId) {
@@ -298,7 +295,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_CLOSE_EQUALIZER)
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_OFF)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
@@ -310,7 +307,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "custom")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     val result = parseSavedDecibels(getEqualizerFreq().size)
                     binding.evEqualizer.setDecibels(result)
                     binding.evEqualizer.setTouchable(true)
@@ -323,7 +320,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "pop")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_POP)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
@@ -336,7 +333,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "dance")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_DANCE)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
@@ -349,7 +346,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "blues")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_BLUES)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
@@ -362,7 +359,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "classical")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_CLASSICAL)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
@@ -375,7 +372,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "jazz")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_JAZZ)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
@@ -388,7 +385,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "slow rock")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_SLOW_ROCK)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
@@ -401,7 +398,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "electronic")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_ELECTRONIC)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
@@ -414,7 +411,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "rock")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_ROCK)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()
@@ -427,7 +424,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "country")
                     )
-                    updateEqualizerDesc(checkedId)
+                    updateEqualizerDescription(checkedId)
                     binding.evEqualizer.setDecibels(EQ_PRESET_COUNTRY)
                     binding.evEqualizer.setTouchable(false)
                     binding.evEqualizer.resetState()

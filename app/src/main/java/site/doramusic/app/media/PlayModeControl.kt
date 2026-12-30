@@ -58,20 +58,20 @@ class PlayModeControl(private val context: Context) : AppConfig {
      * - Drives the audio player or playback service.
      * - 驱动音频播放器或播放服务。
      */
-    fun refreshButtonStatus(playModeBtn: ImageButton) {
+    fun refreshButtonEnabledStatus(playModeBtn: ImageButton) {
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (MediaManager.playMode) {
-            AppConfig.MPM_PLAYLIST_LOOP -> {   // list loop
+            AppConfig.MPM_PLAYLIST_LOOP -> {   // 列表循环
                 playModeBtn.setImageResource(R.drawable.ic_playmode_list_loop)
             }
-            AppConfig.MPM_SINGLE_TRACK_LOOP -> {  // single repeat
+            AppConfig.MPM_SINGLE_TRACK_LOOP -> {  // 单曲循环
                 playModeBtn.setImageResource(R.drawable.ic_playmode_single_loop)
             }
-            AppConfig.MPM_SHUFFLE_PLAYBACK -> {   // shuffle
+            AppConfig.MPM_SHUFFLE_PLAYBACK -> {   // 随机播放
                 playModeBtn.setImageResource(R.drawable.ic_playmode_random)
             }
-            AppConfig.MPM_SEQUENTIAL_PLAYBACK -> {    // sequential
+            AppConfig.MPM_SEQUENTIAL_PLAYBACK -> {    // 顺序播放
                 playModeBtn.setImageResource(R.drawable.ic_playmode_order)
             }
         }
@@ -91,7 +91,7 @@ class PlayModeControl(private val context: Context) : AppConfig {
      * - Logs the outcome or shows a user-facing hint.
      * - 记录日志或向用户展示提示。
      */
-    fun changePlayMode(playModeBtn: ImageButton) {
+    fun cyclePlayMode(playModeBtn: ImageButton) {
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (MediaManager.playMode) {
@@ -200,7 +200,7 @@ class PlayModeControl(private val context: Context) : AppConfig {
      * @param imageView image view (ImageView)
      * @param imageView image 视图（ImageView）
      */
-    fun changePlayMode(textView: TextView, imageView: ImageView) {
+    fun cyclePlayMode(textView: TextView, imageView: ImageView) {
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (MediaManager.playMode) {

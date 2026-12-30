@@ -1,6 +1,6 @@
 /**
- * File: AchieveEvent.kt
- * 文件：AchieveEvent.kt
+ * File: AchEvent.kt
+ * 文件：AchEvent.kt
  * Package: site.doramusic.app.achievement.event
  * 包名：site.doramusic.app.achievement.event
  * Responsibility: The only achievement event factory for business code: builds events from a source string or enum, builds a bare event for unknown sources so registry dispatch still matches, and normalizes EXPLORE_* prefixes.

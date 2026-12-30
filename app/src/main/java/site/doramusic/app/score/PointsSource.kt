@@ -67,11 +67,6 @@ enum class PointsSource(@JvmField val desc: String) {
      */
     GACHA(GlobalContext.get().getString(R.string.gacha_cost)),
 
-    /**
-     * Redeem an item (usually negative points)
-     * 兑换物品（通常为负音符）
-     * Note source enum defining reward origins such as listening timer, daily login, check-in and achievements.
-     * 音符来源枚举：定义听歌计时、每日登录、签到、成就等奖励来源。
-     */
+    /** 兑换道具（一般是负分） */
     EXCHANGE(GlobalContext.get().getString(R.string.exchange_cost));
 }

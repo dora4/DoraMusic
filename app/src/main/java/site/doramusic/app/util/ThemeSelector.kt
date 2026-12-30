@@ -35,7 +35,7 @@ object ThemeSelector {
      * @param view the target View
      * @param view 目标视图
      */
-    fun applyViewTheme(view: View) {
+    fun applyViewThemeStyle(view: View) {
         view.setBackgroundColor(getThemeColor(view.context))
     }
 

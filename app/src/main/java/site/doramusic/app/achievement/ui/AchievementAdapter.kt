@@ -29,7 +29,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.viewholder.BaseViewHolder
 import site.doramusic.app.R
 import site.doramusic.app.achievement.vm.AchieveItemVM
-import site.doramusic.app.achievement.vm.AchieveStatus
+import site.doramusic.app.achievement.vm.AchStatus
 
 /**
  * AchievementAdapterCallback — List adapter.
@@ -240,7 +240,7 @@ class AchievementAdapter(
                     setStroke(ctx.dpInt(1f), accent)
                 }
             }
-            if (item.isClaimed) applyClaimedStyle(ctx, item, accent) else applyNormalStyle(ctx, item, accent)
+            if (item.isClaimed) applyClaimedAchievementStyle(ctx, item, accent) else applyNormalAchievementStyle(ctx, item, accent)
             if (item.isOngoing) {
                 root.isClickable = true
                 root.setOnClickListener { callback.onDetail(item) }
@@ -267,8 +267,7 @@ class AchievementAdapter(
          * @return the resulting fun
          * @return 返回函数
          */
-        private fun applyNormalStyle(ctx: Context, item: AchieveItemVM, accent: Int) {
-            // Restore the default click ripple
+        private fun applyNormalAchievementStyle(ctx: Context, item: AchieveItemVM, accent: Int) {
             // 恢复默认点击水波纹
             root.foreground = rippleDrawable(ctx)
             val (light, base) = AchTheme.rarityPair(ctx, item.rarity)
@@ -301,7 +300,7 @@ class AchievementAdapter(
          * @return the resulting fun
          * @return 返回函数
          */
-        private fun applyClaimedStyle(ctx: Context, item: AchieveItemVM, accent: Int) {
+        private fun applyClaimedAchievementStyle(ctx: Context, item: AchieveItemVM, accent: Int) {
             val (light, base) = AchTheme.rarityPair(ctx, item.rarity)
             badge.background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR, intArrayOf(light, base),
@@ -367,7 +366,7 @@ class AchievementAdapter(
             // Branches by state or type to handle each case
             // 按状态或类型分支处理不同场景
             when (vm.status) {
-                AchieveStatus.CLAIMED -> {
+                AchStatus.CLAIMED -> {
                     claimBtn.text = ctx.getString(R.string.ach_btn_showoff)
                     claimBtn.setTextColor(accent)
                     claimBtn.background = GradientDrawable().apply {
@@ -378,7 +377,7 @@ class AchievementAdapter(
                     claimBtn.isClickable = true
                     claimBtn.setOnClickListener { callback.onShare(vm) }
                 }
-                AchieveStatus.CLAIMABLE -> {
+                AchStatus.CLAIMABLE -> {
                     claimBtn.text = ctx.getString(R.string.ach_btn_claim)
                     claimBtn.background = GradientDrawable().apply {
                         cornerRadius = ctx.dp(5f); setColor(accent)

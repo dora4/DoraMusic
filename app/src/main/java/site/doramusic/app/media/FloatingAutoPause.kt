@@ -24,7 +24,6 @@ import site.doramusic.app.R
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.util.PrefsManager
 import androidx.core.graphics.toColorInt
-import androidx.lifecycle.lifecycleScope
 import dora.util.RxBus
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -254,7 +253,7 @@ class FloatingAutoPause : BaseFloatingWindowService() {
         updateTime()
         // Initial dark mode styling
         // 初始深色模式样式
-        refreshDarkMode()
+        applyDarkModeStyle()
         // Listen for dark mode changes
         // 监听深色模式变化
         addDisposable(
@@ -262,7 +261,7 @@ class FloatingAutoPause : BaseFloatingWindowService() {
                 .toObservable(RefreshDarkModeEvent::class.java)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe {
-                    refreshDarkMode()
+                    applyDarkModeStyle()
                 }
         )
     }
@@ -279,7 +278,7 @@ class FloatingAutoPause : BaseFloatingWindowService() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun refreshDarkMode() {
+    private fun applyDarkModeStyle() {
         val darkMode = PrefsManager(this).getDarkMode()
         val llContainer = findViewById<LinearLayout>(R.id.ll_floating_auto_pause)
         val drawable = ContextCompat.getDrawable(this, R.drawable.shape_floating_border)

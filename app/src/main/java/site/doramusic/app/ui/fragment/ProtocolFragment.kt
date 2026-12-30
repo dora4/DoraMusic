@@ -169,15 +169,6 @@ class ProtocolFragment : DialogFragment(), View.OnClickListener {
     }
 
     /**
-     * To work around mainActivity calling show after onSaveInstanceState,
-     * 为了解决:mainActivity调用onSaveInstanceState以后又调用了show方法,
-     * the "Can not perform this action after onSaveInstanceState" error
-     * 出现的Can not perform this action after onSaveInstanceState
-     * this exception (use commitAllowingStateLoss instead of commit)
-     * 这个异常(不应该用commit ,而是用commitAllowingStateLoss)
-     */
-    
-    /**
      * Shows the target.
      * 显示目标。
      * Notes:
@@ -275,7 +266,7 @@ class ProtocolFragment : DialogFragment(), View.OnClickListener {
      * @param protocolCallback protocol callback, receiving result or state-change notifications
      * @param protocolCallback 协议回调，用于接收结果或状态变化通知
      */
-    fun setProtocolCallback(protocolCallback: ProtocolCallback?) {
+    fun setProtocolAgreementCallback(protocolCallback: ProtocolCallback?) {
         this.protocolCallback = protocolCallback
     }
 

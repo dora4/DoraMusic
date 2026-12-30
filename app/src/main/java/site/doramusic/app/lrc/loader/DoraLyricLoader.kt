@@ -45,9 +45,9 @@ class DoraLyricLoader(scroller: LyricScroller, listener: LyricListener) : LyricL
             val lrcSaveFileName = "$artist - $musicName.lrc"
             val file = File("$LRC_SAVE_FOLDER/$lrcSaveFileName")
             if (file.exists()) {
-                loadLocalLrc(file.absolutePath)
+                loadLocalLyric(file.absolutePath)
             } else {
-                clearLocalLrc()
+                clearLocalLyric()
 //                val service = RetrofitManager.getService(MusicService::class.java)
 //                val call = service.searchLrc(musicName, artist)
 //                call.enqueue(object: DoraCallback<DoraLyric>(){
@@ -59,15 +59,15 @@ class DoraLyricLoader(scroller: LyricScroller, listener: LyricListener) : LyricL
 //                            TextUtils.isEqualTo(artist, body.musicArtist) ) {
 //                            Handler(Looper.getMainLooper()).post {
 //                                val lyricSavePath = "$LRC_SAVE_FOLDER/$lrcSaveFileName"
-//                                lyricScroller.loadLyric(lyricSavePath)
-//                                lyricScroller.setLyricListener(lyricListener)
+//                                lyricScroller.loadSongLyric(lyricSavePath)
+//                                lyricScroller.setLyricPlaybackListener(lyricListener)
 //                            }
-//                            saveLrc(lrc!!, lrcSaveFileName)
+//                            saveLyric(lrc!!, lrcSaveFileName)
 //                        }
 //                    }
 //
 //                    override fun onFailure(code: Int, msg: String) {
-//                        clearLocalLrc()
+//                        clearLocalLyric()
 //                    }
 //                })
             }
@@ -94,15 +94,15 @@ class DoraLyricLoader(scroller: LyricScroller, listener: LyricListener) : LyricL
 //                if (TextUtils.isNotEmpty(lrc)) {
 //                    Handler(Looper.getMainLooper()).post {
 //                        val lyricSavePath = "$LRC_SAVE_FOLDER/$lrcSaveFileName"
-//                        lyricScroller.loadLyric(lyricSavePath)
-//                        lyricScroller.setLyricListener(lyricListener)
+//                        lyricScroller.loadSongLyric(lyricSavePath)
+//                        lyricScroller.setLyricPlaybackListener(lyricListener)
 //                    }
-//                    saveLrc(lrc!!, lrcSaveFileName)
+//                    saveLyric(lrc!!, lrcSaveFileName)
 //                }
 //            }
 //
 //            override fun onFailure(code: Int, msg: String) {
-//                clearLocalLrc()
+//                clearLocalLyric()
 //            }
 //        })
     }

@@ -239,7 +239,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         allMusics = musics
         listNeedSort = sort
         adapter = MusicItemAdapter().apply {
-            setNeedSort(sort)
+            setSortingRequired(sort)
             setOnItemClickListener { _, _, position ->
                 if (position >= adapter.data.size) {
                     return@setOnItemClickListener
@@ -301,7 +301,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                     tvDelete.setOnClickListener {
                         TrackAnalysis.report(scope, EventType.EVENT_TYPE_REMOVE_MUSIC)
                         dismiss()
-                        deleteMusicAt(position)
+                        deleteMusicFileAt(position)
                     }
                 }
                 false
@@ -309,7 +309,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         }
         rvMusic.adapter = adapter
         if (!sort) lvMusic.visibility = View.GONE
-        applyFilter()
+        applySongFilter()
     }
 
     /**
@@ -320,7 +320,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun applyFilter() {
+    private fun applySongFilter() {
         if (!::adapter.isInitialized || !::etMusicFilter.isInitialized) return
         val keyword = etMusicFilter.text.toString().trim()
         tvMusicFilterClear.visibility = if (keyword.isEmpty()) View.GONE else View.VISIBLE
@@ -334,7 +334,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                     || it.albumName.orEmpty().contains(q, ignoreCase = true)
             }.toMutableList()
         }
-        adapter.setNeedSort(listNeedSort)
+        adapter.setSortingRequired(listNeedSort)
         adapter.setList(filtered)
     }
 
@@ -361,7 +361,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun deleteMusicAt(position: Int) {
+    private fun deleteMusicFileAt(position: Int) {
         if (position < 0 || position >= adapter.data.size) return
         val activity = manager.view.context as? Activity ?: return
         val music = adapter.getItem(position)
@@ -375,7 +375,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 RxBus.getInstance().post(PlaylistChangedEvent())
                 // Delete from the database
                 // 删数据库
-                MusicScanner.deleteMusic(activity, music)
+                MusicScanner.deleteMusicFile(activity, music)
             } catch (e: Exception) {
                 false
             }
@@ -430,7 +430,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting orm task listener music
      * @return 返回orm 任务 listener<music>
      */
-    private fun createMusicTaskListener(activity: Activity, updateUI: (MutableList<Music>) -> Unit): OrmTaskListener<Music> {
+    private fun createMusicDownloadTaskListener(activity: Activity, updateUI: (MutableList<Music>) -> Unit): OrmTaskListener<Music> {
         return object : OrmTaskListener<Music> {
             override fun onCompleted(task: OrmTask<Music>) {
                 activity.runOnUiThread {
@@ -464,33 +464,33 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         val activity = view.context as Activity
         statusBarMusic = view.findViewById<View>(R.id.statusbar_music).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, getStatusBarHeight())
-            ThemeSelector.applyViewTheme(this)
+            ThemeSelector.applyViewThemeStyle(this)
         }
 
         lvMusic = view.findViewById(R.id.lv_music)
         tvMusicDialog = view.findViewById(R.id.tv_music_dialog)
         titleBar = view.findViewById(R.id.titlebar_music)
-        ThemeSelector.applyViewTheme(titleBar)
+        ThemeSelector.applyViewThemeStyle(titleBar)
         rvMusic = view.findViewById(R.id.rv_music)
         etMusicFilter = view.findViewById(R.id.et_music_filter)
         tvMusicFilterClear = view.findViewById(R.id.tv_music_filter_clear)
 
-        setupTitleBar()
-        setupRecyclerView(activity)
-        setupLetterView()
-        setupFilterBar()
+        setupTitleBarView()
+        setupRecyclerViewWidget(activity)
+        setupAlphabeticalIndexView()
+        setupFilterBarView()
 
         // Hide the soft keyboard when leaving the screen (back key / swipe back / title bar back) so it does not linger on the home page
         // 关闭界面（返回键 / 滑动返回 / 标题栏返回）时收起软键盘，避免键盘残留在首页
         view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {}
             override fun onViewDetachedFromWindow(v: View) {
-                hideKeyboard()
+                hideSoftKeyboard()
             }
         })
 
         loadingDialog.show()
-        loadMusicData(activity)
+        loadMusicMetadata(activity)
     }
 
     /**
@@ -499,7 +499,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun hideKeyboard() {
+    private fun hideSoftKeyboard() {
         if (!::etMusicFilter.isInitialized) return
         val imm = etMusicFilter.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
         val token = etMusicFilter.windowToken ?: manager.view.windowToken
@@ -512,10 +512,10 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun setupTitleBar() {
+    private fun setupTitleBarView() {
         titleBar.setOnIconClickListener(object : DoraTitleBar.OnIconClickListener {
             override fun onIconBackClick(icon: AppCompatImageView) {
-                hideKeyboard()
+                hideSoftKeyboard()
                 manager.setCurrentItem()
             }
 
@@ -540,7 +540,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun setupRecyclerView(activity: Activity) {
+    private fun setupRecyclerViewWidget(activity: Activity) {
         rvMusic.layoutManager = LinearLayoutManager(activity)
         rvMusic.addItemDecoration(DividerItemDecoration(activity, DividerItemDecoration.VERTICAL))
         activity.volumeControlStream = AudioManager.STREAM_MUSIC
@@ -553,7 +553,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * - 根据状态分为 4 个条件分支。
      */
     @SuppressLint("ClickableViewAccessibility")
-    private fun setupLetterView() {
+    private fun setupAlphabeticalIndexView() {
         val skinThemeColor = ThemeSelector.getThemeColor(manager.view.context)
         lvMusic.hoverTextColor = skinThemeColor
         lvMusic.setOnLetterChangeListener(object : DoraLetterView.OnLetterChangeListener {
@@ -594,17 +594,17 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun setupFilterBar() {
+    private fun setupFilterBarView() {
         etMusicFilter.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                applyFilter()
+                applySongFilter()
             }
         })
         etMusicFilter.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                hideKeyboard()
+                hideSoftKeyboard()
                 true
             } else {
                 false
@@ -628,8 +628,8 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun loadMusicData(activity: Activity) {
-        val listener = createMusicTaskListener(activity) { musics ->
+    private fun loadMusicMetadata(activity: Activity) {
+        val listener = createMusicDownloadTaskListener(activity) { musics ->
             updateMusicListUI(musics)
         }
         // Branches by state or type to handle each case
@@ -679,7 +679,7 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                         // 按最后播放时间降序
                         .orderBy("-${Music.COLUMN_LAST_PLAY_TIME}")
                         .limit(AppConfig.MAX_RECENT_MUSIC_NUM),
-                    createMusicTaskListener(activity) { musics ->
+                    createMusicDownloadTaskListener(activity) { musics ->
                         updateMusicListUI(musics, false)
                     }
                 )

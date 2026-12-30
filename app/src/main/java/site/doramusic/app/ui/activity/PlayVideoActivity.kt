@@ -128,8 +128,8 @@ class PlayVideoActivity : BaseActivity<ActivityPlayVideoBinding>() {
         binding.titleBar.title = videoTitle ?: getString(R.string.app_name)
         binding.statusbarPlayVideo.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             StatusBarUtils.getStatusBarHeight())
-        ThemeSelector.applyViewTheme(binding.statusbarPlayVideo)
-        ThemeSelector.applyViewTheme(binding.titleBar)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarPlayVideo)
+        ThemeSelector.applyViewThemeStyle(binding.titleBar)
         if (!videoUrl.isNullOrEmpty()) {
             player = ExoPlayer.Builder(this).build()
             binding.videoView.player = player

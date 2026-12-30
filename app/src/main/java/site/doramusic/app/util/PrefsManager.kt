@@ -72,7 +72,7 @@ class PrefsManager(val context: Context) {
      * @return true when the condition holds, otherwise false
      * @return 条件成立时为 true，否则为 false
      */
-    fun getShakeChangeMusic(): Boolean {
+    fun getShakeToChangeMusic(): Boolean {
         return SPUtils.readBoolean(context, PREFS_SHAKE_CHANGE_MUSIC, true)
     }
 
@@ -200,7 +200,7 @@ class PrefsManager(val context: Context) {
      * @return true when keep on holds
      * @return 当keep on成立时为 true
      */
-    fun isKeepOn(): Boolean {
+    fun isKeepScreenOnEnabled(): Boolean {
         return SPUtils.readBoolean(context, PREFS_KEEP_ON, false)
     }
 
@@ -242,7 +242,7 @@ class PrefsManager(val context: Context) {
      * @param flag boolean flag
      * @param flag 布尔标志
      */
-    fun saveColdLaunchAutoPlay(flag: Boolean) {
+    fun saveColdLaunchAutoPlayPreference(flag: Boolean) {
         // Reads or writes user preferences for persistence
         // 读写用户偏好设置以持久化配置
         SPUtils.writeBoolean(context, PREFS_COLD_LAUNCH_AUTO_PLAY, flag)
@@ -258,7 +258,7 @@ class PrefsManager(val context: Context) {
      * @param flag boolean flag
      * @param flag 布尔标志
      */
-    fun saveColdLaunchAutoConnectVPN(flag: Boolean) {
+    fun saveColdLaunchAutoConnectVpnPreference(flag: Boolean) {
         // Reads or writes user preferences for persistence
         // 读写用户偏好设置以持久化配置
         SPUtils.writeBoolean(context, PREFS_COLD_LAUNCH_AUTO_CONNECT_VPN, flag)
@@ -274,7 +274,7 @@ class PrefsManager(val context: Context) {
      * @param flag boolean flag
      * @param flag 布尔标志
      */
-    fun saveShakeChangeMusic(flag: Boolean) {
+    fun saveShakeToChangeMusic(flag: Boolean) {
         // Reads or writes user preferences for persistence
         // 读写用户偏好设置以持久化配置
         SPUtils.writeBoolean(context, PREFS_SHAKE_CHANGE_MUSIC, flag)
@@ -290,7 +290,7 @@ class PrefsManager(val context: Context) {
      * @param flag boolean flag
      * @param flag 布尔标志
      */
-    fun saveDarkMode(flag: Boolean) {
+    fun saveDarkModePreference(flag: Boolean) {
         // Reads or writes user preferences for persistence
         // 读写用户偏好设置以持久化配置
         SPUtils.writeBoolean(context, PREFS_DAY_NIGHT_MODE, flag)
@@ -323,7 +323,7 @@ class PrefsManager(val context: Context) {
      * @param size number of elements
      * @param size 元素数量
      */
-    fun saveFilterSize(size: Boolean) {
+    fun saveFilterSizePreference(size: Boolean) {
         // Reads or writes user preferences for persistence
         // 读写用户偏好设置以持久化配置
         SPUtils.writeBoolean(context, PREFS_FILTER_SIZE, size)
@@ -339,7 +339,7 @@ class PrefsManager(val context: Context) {
      * @param time time value in milliseconds
      * @param time 以毫秒为单位的时间值
      */
-    fun saveFilterTime(time: Boolean) {
+    fun saveFilterTimePreference(time: Boolean) {
         // Reads or writes user preferences for persistence
         // 读写用户偏好设置以持久化配置
         SPUtils.writeBoolean(context, PREFS_FILTER_TIME, time)
@@ -378,7 +378,7 @@ class PrefsManager(val context: Context) {
      * @param closed closed (Boolean)
      * @param closed closed 参数（类型 Boolean）
      */
-    fun saveBannerClose(closed: Boolean) {
+    fun saveBannerDismissState(closed: Boolean) {
         // Reads or writes user preferences for persistence
         // 读写用户偏好设置以持久化配置
         SPUtils.writeBoolean(context, PREFS_CLOSE_BANNER, closed)
@@ -394,7 +394,7 @@ class PrefsManager(val context: Context) {
      * @param keepOn keep on (Boolean)
      * @param keepOn keep on 参数（类型 Boolean）
      */
-    fun saveKeepOn(keepOn: Boolean) {
+    fun saveKeepOnPreference(keepOn: Boolean) {
         // Reads or writes user preferences for persistence
         // 读写用户偏好设置以持久化配置
         SPUtils.writeBoolean(context, PREFS_KEEP_ON, keepOn)

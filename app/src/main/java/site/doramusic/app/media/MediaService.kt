@@ -155,7 +155,7 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
         handler.removeCallbacks(shakingRunnable)
         // 1. Play the shake-to-skip sound effect first
         // 1.先播放摇一摇切歌的音效
-        simplePlayer?.playByRawId(R.raw.shaking)
+        simplePlayer?.playFromRawResource(R.raw.shaking)
         handler.postDelayed(shakingRunnable, 2000)
     }
 
@@ -177,7 +177,7 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
         simplePlayer = SimpleAudioPlayer(this)
         mc = MusicControl(this)
         detector = ShakeDetector(this)
-        detector.setOnShakeListener(this)
+        detector.setDeviceShakeListener(this)
         detector.start()
         sysMsgWsManager = SysMsgWsManager()
         sysMsgWsManager.connect(AppConfig.URL_WS_SYS_MSG)
@@ -186,7 +186,7 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
                 val msg = event.sysMsg
                 val title = msg.title.ifBlank { "System Notification" }
                 val content = msg.content.orEmpty()
-                showSysMsgNotification(title, content)
+                showSystemMessageNotification(title, content)
             }
     }
 
@@ -846,25 +846,25 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
             putExtra(NOTIFICATION_NAME, name)
             putExtra(EXTRA_IS_PLAYING, mc.isPlaying)
         }
-        val pauseResumePIntent = createPendingIntent(this, 1, pauseResumeIntent)
+        val pauseResumePIntent = createPendingIntentForPlayback(this, 1, pauseResumeIntent)
         remoteViews?.setOnClickPendingIntent(R.id.fl_nc_pause_resume, pauseResumePIntent)
 
         val prevIntent = Intent(ACTION_PREV).apply {
             component = ComponentName(packageName, MusicPlayReceiver::class.java.name)
         }
-        val prevPIntent = createPendingIntent(this, 2, prevIntent)
+        val prevPIntent = createPendingIntentForPlayback(this, 2, prevIntent)
         remoteViews?.setOnClickPendingIntent(R.id.fl_nc_previous, prevPIntent)
 
         val nextIntent = Intent(ACTION_NEXT).apply {
             component = ComponentName(packageName, MusicPlayReceiver::class.java.name)
         }
-        val nextPIntent = createPendingIntent(this, 3, nextIntent)
+        val nextPIntent = createPendingIntentForPlayback(this, 3, nextIntent)
         remoteViews?.setOnClickPendingIntent(R.id.fl_nc_next, nextPIntent)
 
         val favoriteIntent = Intent(ACTION_FAVORITE).apply {
             component = ComponentName(packageName, MusicPlayReceiver::class.java.name)
         }
-        val favoritePIntent = createPendingIntent(this, 4, favoriteIntent)
+        val favoritePIntent = createPendingIntentForPlayback(this, 4, favoriteIntent)
         remoteViews?.setOnClickPendingIntent(R.id.fl_nc_favorite, favoritePIntent)
 
         val notification = NotificationCompat.Builder(this, channelId)
@@ -904,8 +904,7 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
      * @return the resulting pending intent
      * @return 返回待处理 Intent
      */
-    private fun createPendingIntent(context: Context, requestCode: Int, intent: Intent) : PendingIntent {
-        // Android 12+ needs FLAG_MUTABLE to pass Extras, otherwise the Intent may be empty.
+    private fun createPendingIntentForPlayback(context: Context, requestCode: Int, intent: Intent) : PendingIntent {
         // Android 12+ 需要 FLAG_MUTABLE 才能传递 Extras，否则 Intent 可能为空。
         val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
@@ -942,7 +941,7 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showSysMsgNotification(title: String, content: String) {
+    private fun showSystemMessageNotification(title: String, content: String) {
         val channelId = "$APP_PACKAGE_NAME-sysmsg"
         val channelName = "$APP_NAME System Notification"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

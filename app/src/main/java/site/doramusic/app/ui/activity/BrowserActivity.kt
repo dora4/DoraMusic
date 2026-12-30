@@ -134,7 +134,7 @@ class BrowserActivity : BaseSkinActivity<ActivityBrowserBinding>() {
      */
     override fun initData(savedInstanceState: Bundle?, binding: ActivityBrowserBinding) {
         val skinThemeColor = ThemeSelector.getThemeColor(this)
-        ThemeSelector.applyViewTheme(binding.titlebar)
+        ThemeSelector.applyViewThemeStyle(binding.titlebar)
         title?.let { binding.titlebar.title = it }
         val webIndicator = WebIndicator(this)
         webIndicator.setColor(skinThemeColor)

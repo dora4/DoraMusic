@@ -1,5 +1,18 @@
+/**
+ * File: MusicApp.kt
+ * 文件：MusicApp.kt
+ * Package: site.doramusic.app
+ * 包名：site.doramusic.app
+ * Responsibility: Application entry point: initializes the Dora framework, ARouter, crash collection, the background player, login and payments, HTTP and the database, and exposes a global init-complete flag used by the splash page.
+ * 职责：Application 入口：初始化 Dora 框架、ARouter、崩溃收集、后台播放器、登录鉴权、支付、HTTP 与数据库，并提供全局初始化完成标记供启动页判断。
+ * Role: Application entry
+ * 角色：应用入口
+ * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
+ * 说明：注释以英文为主，每行英文注释下方均附简体中文对照翻译。
+ */
 package site.doramusic.app
 
+import androidx.core.content.ContextCompat
 import dora.BaseApplication
 import dora.db.Orm
 import dora.db.OrmConfig
@@ -106,9 +119,9 @@ class MusicApp : BaseApplication(), AppConfig {
     private fun init() {
         val startTime = System.currentTimeMillis()
         LogUtils.d("init start time:$startTime")
-        initDb()    // initializes the SQLite database tables
-        initHttp()   // initializes the network stack
-        initPlayerBg()  // initializes the player background packs
+        initDatabase()    // initializes the SQLite database tables
+        initHttpClient()   // initializes the network stack
+        initPlayerBackground()  // initializes the player background packs
         val endTime = System.currentTimeMillis()
         LogUtils.d("init end time:$endTime,cost ${(endTime - startTime) / 1000.0}s")
     }
@@ -119,15 +132,21 @@ class MusicApp : BaseApplication(), AppConfig {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initPlayerBg() {
+    private fun initPlayerBackground() {
         PlayerBgManager.allBgList = mutableListOf<PlayerBackground>().apply {
-            addAll(PlayerBgFactory.createGalleryBackgrounds(applicationContext))
-            addAll(PlayerBgFactory.createSystemBackgrounds(applicationContext))
-            addAll(PlayerBgFactory.createMallBackgrounds(applicationContext))
+            addAll(PlayerBgFactory.createGalleryBackgroundItems(applicationContext))
+            addAll(PlayerBgFactory.createSystemBackgroundItems(applicationContext))
+            addAll(PlayerBgFactory.createMallBackgroundItems(applicationContext))
         }
     }
 
-    private fun initHttp() {
+    /**
+     * Initializes http.
+     * 初始化HTTP。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    private fun initHttpClient() {
         RetrofitManager.initConfig {
             okhttp {
                 connectTimeout(CONNECT_TIMEOUT, TimeUnit.SECONDS)
@@ -175,7 +194,7 @@ class MusicApp : BaseApplication(), AppConfig {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initDb() {
+    private fun initDatabase() {
         Orm.init(this, OrmConfig.Builder()
             .database(DB_NAME)      // custom database name
             .version(DB_VERSION)    // increments starting at 1

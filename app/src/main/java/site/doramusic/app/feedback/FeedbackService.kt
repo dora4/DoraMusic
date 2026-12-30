@@ -34,5 +34,5 @@ interface FeedbackService : ApiService {
      * 提交反馈建议。
      */
     @POST("feedback/add")
-    fun commitFeedback(@Body req: RequestBody): Call<ApiResult<Boolean>>
+    fun submitFeedback(@Body req: RequestBody): Call<ApiResult<Boolean>>
 }

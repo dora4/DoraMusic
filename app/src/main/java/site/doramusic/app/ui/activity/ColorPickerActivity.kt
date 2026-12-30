@@ -143,8 +143,8 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
     override fun initData(savedInstanceState: Bundle?, binding: ActivityColorPickerBinding) {
         binding.statusbarColorPicker.layoutParams = RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             StatusBarUtils.getStatusBarHeight())
-        ThemeSelector.applyViewTheme(binding.statusbarColorPicker)
-        ThemeSelector.applyViewTheme(binding.titlebarColorPicker)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarColorPicker)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarColorPicker)
         binding.titlebarColorPicker.addMenuButton(R.drawable.ic_save,
             resources.getDimension(R.dimen.title_bar_icon_size).toInt())
         binding.titlebarColorPicker.setOnIconClickListener(object : DoraTitleBar.OnIconClickListener {
@@ -380,8 +380,8 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
         }
         RxBus.getInstance().post(RefreshHomeItemEvent())
         RxBus.getInstance().post(ChangeSkinEvent())
-        ThemeSelector.applyViewTheme(mBinding.statusbarColorPicker)
-        ThemeSelector.applyViewTheme(mBinding.titlebarColorPicker)
+        ThemeSelector.applyViewThemeStyle(mBinding.statusbarColorPicker)
+        ThemeSelector.applyViewThemeStyle(mBinding.titlebarColorPicker)
         AchHelper.onThemeChanged(this)
         finish()
     }

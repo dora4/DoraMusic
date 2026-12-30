@@ -44,7 +44,7 @@ object AchTheme {
      * @return the resulting int
      * @return 返回int
      */
-    fun cardBgDim(ctx: Context): Int = ctx.color(R.color.achv_card_bg_dim)
+    fun cardBackgroundDim(ctx: Context): Int = ctx.color(R.color.achv_card_bg_dim)
     /**
      * Handles text primary.
      * 处理文本 primary。
@@ -153,7 +153,7 @@ object AchTheme {
      * @return the resulting int
      * @return 返回int
      */
-    fun claimedBtnBg(ctx: Context): Int = ctx.color(R.color.ach_claimed_btn_bg)
+    fun claimedButtonBackground(ctx: Context): Int = ctx.color(R.color.ach_claimed_btn_bg)
 
     /**
      * Handles color.

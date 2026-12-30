@@ -34,6 +34,6 @@ internal fun AchievementDef.toSkeletonVM(): AchieveItemVM = AchieveItemVM(
     points = points,
     target = target,
     progress = 0,
-    status = AchieveStatus.ONGOING,
+    status = AchStatus.ONGOING,
     unitLabel = unitLabel,
 )

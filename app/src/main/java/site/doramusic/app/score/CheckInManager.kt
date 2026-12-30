@@ -225,7 +225,7 @@ object CheckInManager {
      * @return 返回pair<check in,boolean>，不可用时为 null
      */
     @Synchronized
-    fun checkInOnResume(callback: CheckInCallback? = null): Pair<CheckIn, Boolean>? {
+    fun checkInOnActivityResume(callback: CheckInCallback? = null): Pair<CheckIn, Boolean>? {
         val cached = todayCache
         if (cached != null && cached.first == today()) {
             val record = cached.second
@@ -271,7 +271,7 @@ object CheckInManager {
         if (cached != null && cached.first == today()) {
             return cached.second != null
         }
-        return queryByDate(today()) != null
+        return queryByPlayDate(today()) != null
     }
 
     /**
@@ -285,7 +285,7 @@ object CheckInManager {
         if (cached != null && cached.first == today()) {
             return cached.second
         }
-        return queryByDate(today())
+        return queryByPlayDate(today())
     }
 
     /**
@@ -294,7 +294,7 @@ object CheckInManager {
      * @return the resulting int
      * @return 返回int
      */
-    fun getStreak(): Int = calcStreak(today())
+    fun getStreak(): Int = calculateStreak(today())
 
     /**
      * All check-in records, newest first
@@ -337,19 +337,19 @@ object CheckInManager {
         val date = today()
         // 1. Check duplicates first: if already checked in, return the existing record without granting again or consuming a random roll
         // 1. 先查重：已签直接返回原记录，不重复发奖，也不浪费一次随机
-        val exists = queryByDate(date)
+        val exists = queryByPlayDate(date)
         if (exists != null) {
             return exists to false
         }
         // 2. Streak days: calcStreak is called before today's record is persisted and returns the count as of yesterday; +1 gives the day index of this check-in
         // 2. 连签天数：calcStreak 在当日记录落库前调用，返回的是「截至昨日」天数，+1 即本次第几天
-        val streak = calcStreak(date) + 1
+        val streak = calculateStreak(date) + 1
         // 3. Compute the reward: T is the cumulative value at check-in time and does not depend on today's listening
         // 3. 再算奖：T 为签到瞬间累计值，与当天是否听歌无关
         val totalMin = getListenedMin()
         val stage = CheckInStage.of(totalMin)
-        val base = calcBase(totalMin, streak)
-        val bonus = calcBonus(stage, base)
+        val base = calculateBaseReward(totalMin, streak)
+        val bonus = calculateBonusReward(stage, base)
         val reward = base + bonus
         val record = CheckIn(
             checkInDate = date,
@@ -368,7 +368,7 @@ object CheckInManager {
                 PointsManager.addPoints(PointsSource.DAILY_LOGIN.desc, reward, date)
             }
         } catch (e: Exception) {
-            val again = queryByDate(date)
+            val again = queryByPlayDate(date)
             if (again != null) return again to false
             throw e
         }
@@ -404,7 +404,7 @@ object CheckInManager {
      * @return the resulting int
      * @return 返回int
      */
-    private fun calcBase(totalMin: Long, streak: Int): Int {
+    private fun calculateBaseReward(totalMin: Long, streak: Int): Int {
         val raw = floor(log10((totalMin + 1).toDouble()) * LOG_BASE).toInt()
         val base0 = min(max(raw, MIN_BASE_POINTS), CAP_BASE_POINTS)
         return min(floor(base0 * streakFactor(streak)).toInt(), CAP_BASE_POINTS_WITH_STREAK)
@@ -421,7 +421,7 @@ object CheckInManager {
      * @return the resulting int
      * @return 返回int
      */
-    private fun calcBonus(stage: CheckInStage, base: Int): Int {
+    private fun calculateBonusReward(stage: CheckInStage, base: Int): Int {
         if (base <= 0) return 0
         val maxBonus = floor(stage.kMax * base).toInt()
         if (maxBonus <= 0) return 0
@@ -441,10 +441,10 @@ object CheckInManager {
      * @return the resulting int
      * @return 返回int
      */
-    private fun calcStreak(today: String): Int {
-        val startOffset = if (queryByDate(today) != null) 0 else 1
+    private fun calculateStreak(today: String): Int {
+        val startOffset = if (queryByPlayDate(today) != null) 0 else 1
         var days = 0
-        while (queryByDate(dayOffset(startOffset + days)) != null) {
+        while (queryByPlayDate(dayOffset(startOffset + days)) != null) {
             days++
             if (days >= MAX_STREAK_DAYS) break
         }
@@ -489,6 +489,6 @@ object CheckInManager {
      * @return the resulting check in, or null when unavailable
      * @return 返回检查 in，不可用时为 null
      */
-    private fun queryByDate(date: String): CheckIn? =
+    private fun queryByPlayDate(date: String): CheckIn? =
         checkInDao.selectOne(WhereBuilder.create().addWhereEqualTo("check_in_date", date))
 }

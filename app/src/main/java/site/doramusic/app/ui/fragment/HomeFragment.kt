@@ -37,7 +37,6 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 import dora.BaseFragment
-import dora.arouter.open
 import dora.db.builder.QueryBuilder
 import dora.db.builder.WhereBuilder
 import dora.db.dao.DaoFactory
@@ -60,7 +59,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import site.doramusic.app.R
 import site.doramusic.app.achievement.AchHelper
-import site.doramusic.app.conf.ARoutePath
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.conf.AppConfig.Companion.APP_NAME
 import site.doramusic.app.conf.AppConfig.Companion.CHANNEL_CN
@@ -252,7 +250,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
          * @return the resulting string
          * @return 返回string
          */
-        fun getMusicNum(): String {
+        fun getMusicCount(): String {
             return musicNum.toString()
         }
     }
@@ -265,19 +263,19 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun loadSysMsg(binding: FragmentHomeBinding) {
+    private fun loadSystemMessages(binding: FragmentHomeBinding) {
         if (!NetUtils.checkNetworkAvailable(requireContext())) {
             binding.fpHome.visibility = View.GONE
             return
         }
         net {
-            val list = result(SysMsgService::class) { getSysMsgList(PRODUCT_NAME) }?.data
+            val list = result(SysMsgService::class) { getSystemMessageList(PRODUCT_NAME) }?.data
             val visibleList = list?.filter { it.visible == 1 }
             if (visibleList.isNullOrEmpty()) {
                 binding.fpHome.visibility = View.GONE
                 return@net
             }
-            showSysMsg(visibleList)
+            showSystemMessageToast(visibleList)
         }
     }
 
@@ -289,7 +287,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showSysMsg(list: List<DoraSysMsg>) {
+    private fun showSystemMessageToast(list: List<DoraSysMsg>) {
         sysMsgList.clear()
         sysMsgList.addAll(list)
 
@@ -333,7 +331,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         // Refresh listening stats as soon as the app returns from background
         // 后台恢复立即刷新听歌统计
         if (!isRefreshingStat) {
-            loadStatData(mBinding)
+            loadStatisticsData(mBinding)
         }
     }
 
@@ -366,8 +364,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 override fun onButtonClick(eventType: String) {
                 }
             })
-        MediaManager.connectService(requireContext())
-        MediaManager.setOnCompletionListener(this)
+        MediaManager.connectToMediaService(requireContext())
+        MediaManager.setPlaybackCompletionListener(this)
         defaultArtwork = BitmapFactory.decodeResource(
             resources,
             R.drawable.bottom_bar_cover_bg
@@ -377,11 +375,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         bottomBar = UIBottomBar(this, uiManager)
         musicPlay = UIMusicPlay(this, uiManager)
         musicTimer = MusicTimer(bottomBar.handler, musicPlay.handler)
-        musicPlay.setMusicTimer(musicTimer)
+        musicPlay.setMusicPlaybackTimer(musicTimer)
         if (!prefsManager.isBannerClosed()) {
-            loadAds(binding)
+            loadAdvertisements(binding)
         }
-//        loadGuessing(binding)
+//        loadGuessingData(binding)
         binding.statusbarHome.layoutParams = RelativeLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             StatusBarUtils.getStatusBarHeight()
@@ -404,12 +402,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
             override fun onIconMenuClick(position: Int, icon: AppCompatImageView) {
                 if (position == 0) {
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_SLEEP_TIMER_POPUP)
-                    showAutoPausePopup(icon)
+                    showAutoPauseSettingsPopup(icon)
                 }
             }
         })
-        loadSysMsg(binding)
-        loadStatData(binding)
+        loadSystemMessages(binding)
+        loadStatisticsData(binding)
         binding.rvHomeModule.adapter = adapter
         binding.rvHomeModule.setBackgroundResource(R.drawable.shape_home_module)
         binding.rvHomeModule.itemAnimator = DefaultItemAnimator()
@@ -485,7 +483,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
             .toObservable(RefreshStatEvent::class.java)
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe {
-                loadStatData(binding)
+                loadStatisticsData(binding)
             })
         // Registers a reactive subscription that must be disposed on destroy
         // 注册响应式订阅，销毁时必须统一释放
@@ -499,7 +497,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 // after onCompletion it becomes MPS_INVALID / MPS_NO_FILE, meaning one song's stats have been stored
                 // onCompletion 之后会变成 MPS_INVALID / MPS_NO_FILE，代表一首歌统计入库完毕
                 if ((it.playState == AppConfig.MPS_INVALID || it.playState == AppConfig.MPS_NO_FILE) && !isRefreshingStat) {
-                    refreshStatAsync()
+                    refreshStatisticsAsync()
                 }
             })
         // Registers a reactive subscription that must be disposed on destroy
@@ -511,7 +509,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 if (it.isHidden) {
                     binding.clBanner.visibility = View.GONE
                 } else {
-                    loadAds(binding)
+                    loadAdvertisements(binding)
                 }
             })
     }
@@ -527,14 +525,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun refreshStatAsync() {
+    private fun refreshStatisticsAsync() {
         isRefreshingStat = true
         lifecycleScope.launch(Dispatchers.IO) {
-            val today = PlayStatManager.getDailyStat()
-            val month = PlayStatManager.getMonthlyStat()
-            val year = PlayStatManager.getAnnualStat()
-            // Switches back to the main thread to update UI state
-            // 切回主线程更新界面状态
+            val today = PlayStatManager.getDailyStatistics()
+            val month = PlayStatManager.getMonthlyStatistics()
+            val year = PlayStatManager.getAnnualStatistics()
             withContext(Dispatchers.Main) {
                 val ctx = requireContext()
                 mBinding.tvDailyDuration.text = today.formatDuration(ctx)
@@ -577,7 +573,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showAutoPausePopup(anchorView: View) {
+    private fun showAutoPauseSettingsPopup(anchorView: View) {
         val popup = DoraPopupWindow.create(anchorView.context)
             .contentView(R.layout.view_popup_auto_pause)
             .cornerRadius(12f)
@@ -658,11 +654,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun loadStatData(binding: FragmentHomeBinding) {
+    private fun loadStatisticsData(binding: FragmentHomeBinding) {
         lifecycleScope.launch(Dispatchers.IO) {
-            val today = PlayStatManager.getDailyStat()
-            val month = PlayStatManager.getMonthlyStat()
-            val year = PlayStatManager.getAnnualStat()
+            val today = PlayStatManager.getDailyStatistics()
+            val month = PlayStatManager.getMonthlyStatistics()
+            val year = PlayStatManager.getAnnualStatistics()
             // Switches back to the main thread to update UI state
             // 切回主线程更新界面状态
             withContext(Dispatchers.Main) {
@@ -701,10 +697,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting guest session, or null when unavailable
      * @return 返回游客会话，不可用时为 null
      */
-    private suspend fun initGuest() : GuestSession? {
+    private suspend fun initializeGuestSession() : GuestSession? {
         val resp = try {
             api(GuessingService::class) {
-                initGuest()
+                initializeGuestSession()
             }?.data
         } catch (e: Exception) {
             showShortToast(e.toString())
@@ -735,17 +731,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         // No local cache
         // 本地没缓存
         if (TextUtils.isEmpty(token) || TextUtils.isEmpty(userId)) {
-            return initGuest()
+            return initializeGuestSession()
         }
         // Server-side token verification
         // 服务端验证 token
         val resp = result(GuessingService::class) {
-            checkGuestToken(token)
+            checkGuestSessionToken(token)
         }
         return if (resp?.data == true) {
             GuestSession(token, userId)
         } else {
-            initGuest()
+            initializeGuestSession()
         }
     }
 
@@ -763,7 +759,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun loadGuessing(binding: FragmentHomeBinding) {
+    private fun loadGuessingData(binding: FragmentHomeBinding) {
         net {
             val data = result(AdService::class) { isGuessingOpened(PRODUCT_NAME) }?.data
             val visible = data?.visible
@@ -809,9 +805,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun loadAds(binding: FragmentHomeBinding) {
+    private fun loadAdvertisements(binding: FragmentHomeBinding) {
         net {
-            val data =  result(AdService::class) { isShowBannerAds(PRODUCT_NAME) }?.data
+            val data =  result(AdService::class) { shouldShowBannerAds(PRODUCT_NAME) }?.data
             val visible = data?.visible
             val adEnable = data?.configValue
             if (visible == 1 && adEnable == "true") {
@@ -1000,28 +996,28 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         when (playState) {
             AppConfig.MPS_INVALID, AppConfig.MPS_NO_FILE -> {
                 musicTimer.stopTimer()
-                refreshUI(0, music, true, pendingProgress)
+                refreshNowPlayingInfo(0, music, true, pendingProgress)
                 updateNotification(music)
             }
             AppConfig.MPS_PREPARE -> {
                 musicTimer.stopTimer()
-                refreshUI(0, music, true, pendingProgress)
+                refreshNowPlayingInfo(0, music, true, pendingProgress)
                 updateNotification(music)
-                loadArtwork(music)
+                loadAlbumArtwork(music)
             }
             AppConfig.MPS_PAUSE -> {
                 musicTimer.startTimer()
-                refreshUI(MediaManager.position(), music, true, pendingProgress)
-                musicPlay.loadLyric(music)
+                refreshNowPlayingInfo(MediaManager.position(), music, true, pendingProgress)
+                musicPlay.loadSongLyric(music)
                 updateNotification(music)
-                loadArtwork(music)
+                loadAlbumArtwork(music)
             }
             AppConfig.MPS_PLAYING -> {
                 musicTimer.startTimer()
-                refreshUI(MediaManager.position(), music, false, pendingProgress)
-                musicPlay.loadLyric(music)
+                refreshNowPlayingInfo(MediaManager.position(), music, false, pendingProgress)
+                musicPlay.loadSongLyric(music)
                 updateNotification(music)
-                loadArtwork(music)
+                loadAlbumArtwork(music)
             }
         }
     }
@@ -1040,12 +1036,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun refreshUI(progress: Int, music: Music, showPlay: Boolean, pendingProgress: Int) {
-        musicPlay.refreshUI(progress, music.duration, music)
-        musicPlay.showPlay(showPlay)
-        bottomBar.refreshUI(progress, music.duration, music)
-        bottomBar.setSecondaryProgress(pendingProgress)
-        bottomBar.showPlay(showPlay)
+    private fun refreshNowPlayingInfo(progress: Int, music: Music, showPlay: Boolean, pendingProgress: Int) {
+        musicPlay.refreshNowPlayingInfo(progress, music.duration, music)
+        musicPlay.updatePlayPauseButton(showPlay)
+        bottomBar.refreshNowPlayingInfo(progress, music.duration, music)
+        bottomBar.setSecondaryProgressValue(pendingProgress)
+        bottomBar.updatePlayPauseButton(showPlay)
     }
 
     /**
@@ -1092,17 +1088,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun loadArtwork(music: Music) {
+    private fun loadAlbumArtwork(music: Music) {
         try {
             val bitmap =
                 MusicUtils.getCachedArtwork(context, music.albumId.toLong(), defaultArtwork)
             if (music.albumId != -1) {
-                musicPlay.loadRotateCover(bitmap ?: musicPlay.createDefaultCover())
+                musicPlay.loadRotatingCoverImage(bitmap ?: musicPlay.createDefaultAlbumArt())
             } else {
-                musicPlay.loadRotateCover(defaultArtwork)
+                musicPlay.loadRotatingCoverImage(defaultArtwork)
             }
         } catch (e: UnsupportedOperationException) {
-            musicPlay.loadRotateCover(defaultArtwork)
+            musicPlay.loadRotatingCoverImage(defaultArtwork)
             LogUtils.e(e.toString())
             // java.lang.UnsupportedOperationException: Unknown or unsupported URL: content://media/external/audio/albumart/-840129354
         }
@@ -1216,7 +1212,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun applyEqualizer() {
+    private fun applyEqualizerSettings() {
         val prefsManager = PrefsManager(requireContext())
         val equalizerFreq = getEqualizerFreq()
         val size = equalizerFreq.size
@@ -1247,7 +1243,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * @return 返回函数
      */
     override fun onConnectCompletion(service: IMediaService) {
-        applyEqualizer()
+        applyEqualizerSettings()
         bottomBar.initData()
     }
 

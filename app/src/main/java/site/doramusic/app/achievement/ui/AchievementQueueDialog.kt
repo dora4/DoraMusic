@@ -24,7 +24,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import site.doramusic.app.R
 import site.doramusic.app.achievement.Rarity
-import site.doramusic.app.achievement.event.AchieveToast
+import site.doramusic.app.achievement.event.AchToast
 import site.doramusic.app.achievement.widget.RarityBadgeView
 import site.doramusic.app.util.ThemeSelector
 
@@ -52,7 +52,7 @@ import site.doramusic.app.util.ThemeSelector
  */
 class AchievementQueueDialog(
     private val activity: Activity,
-    toasts: List<AchieveToast>,
+    toasts: List<AchToast>,
     private val onClosed: () -> Unit,
 ) : Dialog(activity, R.style.AchDialogTheme) {
 
@@ -192,7 +192,7 @@ class AchievementQueueDialog(
      * @param newToasts new toasts collection
      * @param newToasts new toasts集合
      */
-    fun append(newToasts: List<AchieveToast>) {
+    fun append(newToasts: List<AchToast>) {
         if (newToasts.isEmpty()) return
         items.addAll(newToasts)
         if (isShowing) render()

@@ -188,8 +188,8 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         this.mPlaylist = new ArrayList<>();
         this.mDao = DaoFactory.INSTANCE.getDao(Music.class);
         this.mMediaPlayer = new MediaPlayerProxy();
-        this.mMediaPlayer.setNeedCacheAudio(true);
-        this.mMediaPlayer.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK); // hold a wake lock during playback so the CPU does not sleep
+        this.mMediaPlayer.setAudioCacheEnabled(true);
+        this.mMediaPlayer.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK); // 播放音频的时候加锁，防止CPU休眠
         AudioAttributes attrs = new AudioAttributes.Builder()
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build();
@@ -355,7 +355,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
      */
     public void setEqualizer(int[] bandLevels) {
         mEqualizerBandLevels = bandLevels == null ? null : bandLevels.clone();
-        applyEqualizer();
+        applyEqualizerSettings();
     }
 
     /**
@@ -372,7 +372,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
      * - Branches into 5 conditional paths for the different states.
      * - 根据状态分为 5 个条件分支。
      */
-    private void applyEqualizer() {
+    private void applyEqualizerSettings() {
         if (mMediaPlayer == null || mEqualizerBandLevels == null || mEqualizerBandLevels.length == 0) {
             return;
         }
@@ -526,7 +526,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 return;
             }
         }
-        applyEqualizer();
+        applyEqualizerSettings();
     }
 
     /**
@@ -909,8 +909,8 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 // Before starting a new song, settle the previous song's partial duration (outside the prepare path, settle explicitly once)
                 // 起播新歌前，先结算上一首中途时长（非 prepare 路径，显式结算一次）
                 commitCurrentPlayDuration(false);
-                mMediaPlayer.setAudioCachePath(music.data);
-                mMediaPlayer.setOnCachedProgressUpdateListener(new MediaPlayerProxy.OnCachedProgressUpdateListener() {
+                mMediaPlayer.setAudioCacheDirectoryPath(music.data);
+                mMediaPlayer.setCachedProgressUpdateListener(new MediaPlayerProxy.OnCachedProgressUpdateListener() {
                     @Override
                     public void updateCachedProgress(int progress) {
                         mPendingProgress = progress;

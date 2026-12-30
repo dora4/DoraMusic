@@ -106,7 +106,7 @@ class FeedbackActivity : BaseSkinActivity<ActivityFeedbackBinding>() {
      * @return 返回函数
      */
     override fun initData(savedInstanceState: Bundle?, binding: ActivityFeedbackBinding) {
-        ThemeSelector.applyViewTheme(binding.titlebar)
+        ThemeSelector.applyViewThemeStyle(binding.titlebar)
         binding.titlebar.addMenuButton(R.drawable.ic_save,
             resources.getDimension(R.dimen.title_bar_icon_size).toInt())
             .setOnIconClickListener(object : DoraTitleBar.OnIconClickListener {
@@ -139,7 +139,7 @@ class FeedbackActivity : BaseSkinActivity<ActivityFeedbackBinding>() {
                             return@net
                         }
                         try {
-                            val ok = api(FeedbackService::class) { commitFeedback(body.toRequestBody()) }?.data as Boolean
+                            val ok = api(FeedbackService::class) { submitFeedback(body.toRequestBody()) }?.data as Boolean
                             if (ok) {
                                 showLongToast(getString(R.string.feedback_successfully))
                                 finish()

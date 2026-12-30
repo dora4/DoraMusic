@@ -84,7 +84,7 @@ object AchievementBackfill {
      * @param context Android Context used to reach resources and services
      * @param context Android 上下文，用于访问资源与系统服务
      */
-    fun backfillIfNeeded(context: Context) {
+    fun backfillGalleryDataIfNeeded(context: Context) {
         val app = context.applicationContext
         if (SPUtils.readBoolean(app, KEY_BACKFILLED, false)) return
         // Turns a throwing operation into a Result instead of crashing
@@ -104,7 +104,7 @@ object AchievementBackfill {
                 val drawn = drawnByGallery[id] ?: 0
                 // Max cards in one book: gallery novice/master achievements take the maximum over any book
                 // 单本最大张数：图鉴新星/大师类成就取「任意一本」的最大值
-                ds.backfillSingleGallery(id, drawn)
+                ds.backfillSingleGalleryData(id, drawn)
                 // Completion check: 54 cards drawn, or the legacy SP completion flag is true (OR of both sources, guarding against lost migration data)
                 // 集齐判定：抽满 54 张，或历史 SP 完成标记为 true（双来源取或，防数据迁移丢失）
                 val markedDone = SPUtils.readBoolean(app, id, false)
@@ -112,7 +112,7 @@ object AchievementBackfill {
             }
             // Completed gallery book count
             // 已集齐图鉴本数
-            ds.backfillGalleryDone(completedBooks)
+            ds.backfillGalleryDataWhenDone(completedBooks)
             // Write the one-shot marker only when everything succeeds
             // 全部成功才落下一次性标记
             SPUtils.writeBoolean(app, KEY_BACKFILLED, true)

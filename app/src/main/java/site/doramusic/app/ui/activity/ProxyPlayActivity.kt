@@ -79,7 +79,7 @@ class ProxyPlayActivity : Activity() {
      */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        initNfc()
+        initializeNfc()
         handleIntent(intent)
     }
 
@@ -93,7 +93,7 @@ class ProxyPlayActivity : Activity() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initNfc() {
+    private fun initializeNfc() {
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
         hasNfcSupport = nfcAdapter != null
         if (!hasNfcSupport) {
@@ -194,7 +194,7 @@ class ProxyPlayActivity : Activity() {
                     )
                 )
                 val uri = intent.data ?: return
-                startPlayByUri(uri)
+                startPlaybackFromUri(uri)
                 finish()
             }
             NfcAdapter.ACTION_NDEF_DISCOVERED,
@@ -272,7 +272,7 @@ class ProxyPlayActivity : Activity() {
                         || fullUri.startsWith("http://")
                         || fullUri.startsWith("https://")) {
                         val uri = fullUri.toUri()
-                        startPlayByUri(uri)
+                        startPlaybackFromUri(uri)
                     }
                 }
             }
@@ -297,7 +297,7 @@ class ProxyPlayActivity : Activity() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun startPlayByUri(uri: Uri) {
+    private fun startPlaybackFromUri(uri: Uri) {
         if (IntentUtils.hasOverlayPermission(this)) {
             val serviceIntent = Intent(this, FloatingPlayer::class.java).apply {
                 putExtra(EXTRA_URI, uri)

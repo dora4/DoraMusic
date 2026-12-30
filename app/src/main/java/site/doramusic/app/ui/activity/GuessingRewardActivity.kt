@@ -129,10 +129,10 @@ class GuessingRewardActivity :
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 StatusBarUtils.getStatusBarHeight()
             )
-        ThemeSelector.applyViewTheme(
+        ThemeSelector.applyViewThemeStyle(
             binding.statusbarGuessingReward
         )
-        ThemeSelector.applyViewTheme(
+        ThemeSelector.applyViewThemeStyle(
             binding.titlebarGuessingReward
         )
         adapter = GuessingRewardAdapter(data) {

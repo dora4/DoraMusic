@@ -120,8 +120,8 @@ class PlayerBgSelectActivity :
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 StatusBarUtils.getStatusBarHeight()
             )
-        ThemeSelector.applyViewTheme(binding.statusbarPlayerBgSelect)
-        ThemeSelector.applyViewTheme(binding.titlebarPlayerBgSelect)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarPlayerBgSelect)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarPlayerBgSelect)
         binding.titlebarPlayerBgSelect
             .addMenuButton(
                 R.drawable.ic_clear_bg,
@@ -142,10 +142,10 @@ class PlayerBgSelectActivity :
             })
         binding.tabBar?.setTabTextSelectedColor(ThemeSelector.getThemeColor(this))
         binding.tabBar?.setIndicatorColor(ThemeSelector.getThemeColor(this))
-        selectedBackground = PlayerBgManager.getSelectedBgId(this)
-        val galleryBgList = PlayerBgFactory.createGalleryBackgrounds(this)
-        val mallBgList = PlayerBgFactory.createMallBackgrounds(this)
-        val systemBgList = PlayerBgFactory.createSystemBackgrounds(this)
+        selectedBackground = PlayerBgManager.getSelectedBackgroundId(this)
+        val galleryBgList = PlayerBgFactory.createGalleryBackgroundItems(this)
+        val mallBgList = PlayerBgFactory.createMallBackgroundItems(this)
+        val systemBgList = PlayerBgFactory.createSystemBackgroundItems(this)
         galleryBgFragment = BackgroundListFragment(galleryBgList.toMutableList()) {
             selectBackground(it)
         }
@@ -263,7 +263,7 @@ class PlayerBgSelectActivity :
             return
         }
         selectedBackground = background.id
-        PlayerBgManager.selectBg(this, background.id)
+        PlayerBgManager.selectBackground(this, background.id)
         AchHelper.onPlayerBgChanged(this)
         galleryBgFragment.updateSelectId(selectedBackground)
         mallBgFragment.updateSelectId(selectedBackground)
@@ -280,7 +280,7 @@ class PlayerBgSelectActivity :
      */
     private fun resetBackground() {
         selectedBackground = PlayerBgManager.DEFAULT_BACKGROUND
-        PlayerBgManager.selectBg(this, PlayerBgManager.DEFAULT_BACKGROUND)
+        PlayerBgManager.selectBackground(this, PlayerBgManager.DEFAULT_BACKGROUND)
         galleryBgFragment.updateSelectId(PlayerBgManager.DEFAULT_BACKGROUND)
         mallBgFragment.updateSelectId(PlayerBgManager.DEFAULT_BACKGROUND)
         systemBgFragment.updateSelectId(PlayerBgManager.DEFAULT_BACKGROUND)

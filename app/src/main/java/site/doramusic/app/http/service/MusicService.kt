@@ -50,6 +50,6 @@ interface MusicService : ApiService {
      */
     @FormUrlEncoded
     @POST("saveMusicInfo")
-    fun saveMusicInfo(@Field("erc20Address") uploader: String, @Field("cid") cid: String) :
+    fun saveMusicMetadata(@Field("erc20Address") uploader: String, @Field("cid") cid: String) :
             Call<ApiResult<Boolean>>
 }

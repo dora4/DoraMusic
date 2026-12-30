@@ -120,7 +120,7 @@ object AchievementRegistry {
      * @param json JSON (String)
      * @param json JSON 参数（类型 String）
      */
-    fun loadForTest(json: String) {
+    fun loadTestData(json: String) {
         if (byKey.isNotEmpty()) return
         parse(json)
         loaded = true

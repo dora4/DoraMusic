@@ -117,8 +117,8 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
             ViewGroup.LayoutParams.MATCH_PARENT,
             StatusBarUtils.getStatusBarHeight()
         )
-        ThemeSelector.applyViewTheme(binding.statusbarSettings)
-        ThemeSelector.applyViewTheme(binding.titlebarSettings)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarSettings)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarSettings)
         binding.v = this
         updateDialog = DoraLoadingDialog(this)
         prefsManager = PrefsManager(this)
@@ -132,11 +132,11 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
         binding.tbSettingsKeepAlive.checkedColor = skinThemeColor
         binding.tbSettingsAutoPlay.isChecked = prefsManager.isColdLaunchAutoPlay()
         binding.tbSettingsAutoConnectVpn.isChecked = prefsManager.isColdLaunchAutoConnectVPN()
-        binding.tbSettingsShake.isChecked = prefsManager.getShakeChangeMusic()
+        binding.tbSettingsShake.isChecked = prefsManager.getShakeToChangeMusic()
         binding.tbSettingsDarkMode.isChecked = prefsManager.getDarkMode()
         binding.tbSettingsBassBoost.isChecked = prefsManager.getBassBoost()
         binding.tbSettingsCloseBanner.isChecked = prefsManager.isBannerClosed()
-        binding.tbSettingsKeepAlive.isChecked = prefsManager.isKeepOn()
+        binding.tbSettingsKeepAlive.isChecked = prefsManager.isKeepScreenOnEnabled()
         if (DaoFactory.getDao(Donation::class.java).count(
                 WhereBuilder.create().addWhereEqualTo(COLUMN_PENDING, true)
         ) > 0) {
@@ -162,7 +162,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                     spmSelectContent("关闭自动播放开关")
                 }
                 binding.tbSettingsAutoPlay.isChecked = isChecked
-                prefsManager.saveColdLaunchAutoPlay(isChecked)
+                prefsManager.saveColdLaunchAutoPlayPreference(isChecked)
             }
         })
         binding.tbSettingsAutoConnectVpn.setOnCheckedChangeListener(object : DoraToggleButton.OnCheckedChangeListener {
@@ -173,7 +173,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                     spmSelectContent("关闭自动连接VPN开关")
                 }
                 binding.tbSettingsAutoConnectVpn.isChecked = isChecked
-                prefsManager.saveColdLaunchAutoConnectVPN(isChecked)
+                prefsManager.saveColdLaunchAutoConnectVpnPreference(isChecked)
             }
         })
         binding.tbSettingsShake.setOnCheckedChangeListener(object : DoraToggleButton.OnCheckedChangeListener {
@@ -190,7 +190,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                     spmSelectContent("关闭摇一摇切歌开关")
                 }
                 binding.tbSettingsShake.isChecked = isChecked
-                prefsManager.saveShakeChangeMusic(isChecked)
+                prefsManager.saveShakeToChangeMusic(isChecked)
             }
         })
         binding.tbSettingsDarkMode.setOnCheckedChangeListener(object : DoraToggleButton.OnCheckedChangeListener {
@@ -214,7 +214,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                     RxBus.getInstance().post(RefreshDarkModeEvent())
                 }
                 binding.tbSettingsDarkMode.isChecked = isChecked
-                prefsManager.saveDarkMode(isChecked)
+                prefsManager.saveDarkModePreference(isChecked)
                 this@SettingsActivity.finish()
             }
         })
@@ -257,7 +257,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                     spmSelectContent("开启横幅")
                 }
                 binding.tbSettingsCloseBanner.isChecked = isChecked
-                prefsManager.saveBannerClose(isChecked)
+                prefsManager.saveBannerDismissState(isChecked)
             }
         })
         binding.tbSettingsKeepAlive.setOnCheckedChangeListener(object : DoraToggleButton.OnCheckedChangeListener {
@@ -274,7 +274,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                     spmSelectContent("关闭保持屏幕常亮")
                 }
                 binding.tbSettingsKeepAlive.isChecked = isChecked
-                prefsManager.saveKeepOn(isChecked)
+                prefsManager.saveKeepOnPreference(isChecked)
             }
         })
     }
@@ -286,22 +286,22 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
             R.id.rl_settings_auto_play -> {
                 val isChecked = mBinding.tbSettingsAutoPlay.isChecked
                 mBinding.tbSettingsAutoPlay.isChecked = !isChecked
-                prefsManager.saveColdLaunchAutoPlay(!isChecked)
+                prefsManager.saveColdLaunchAutoPlayPreference(!isChecked)
             }
             R.id.rl_settings_auto_connect_vpn -> {
                 val isChecked = mBinding.tbSettingsAutoConnectVpn.isChecked
                 mBinding.tbSettingsAutoConnectVpn.isChecked = !isChecked
-                prefsManager.saveColdLaunchAutoConnectVPN(!isChecked)
+                prefsManager.saveColdLaunchAutoConnectVpnPreference(!isChecked)
             }
             R.id.rl_settings_shake -> {
                 val isChecked = mBinding.tbSettingsShake.isChecked
                 mBinding.tbSettingsShake.isChecked = !isChecked
-                prefsManager.saveShakeChangeMusic(!isChecked)
+                prefsManager.saveShakeToChangeMusic(!isChecked)
             }
             R.id.rl_settings_dark_mode -> {
                 val isChecked = mBinding.tbSettingsDarkMode.isChecked
                 mBinding.tbSettingsDarkMode.isChecked = !isChecked
-                prefsManager.saveDarkMode(!isChecked)
+                prefsManager.saveDarkModePreference(!isChecked)
             }
             R.id.rl_settings_bass_boost -> {
                 val isChecked = mBinding.tbSettingsBassBoost.isChecked
@@ -316,12 +316,12 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
             R.id.rl_settings_close_banner -> {
                 val isChecked = mBinding.tbSettingsCloseBanner.isChecked
                 mBinding.tbSettingsCloseBanner.isChecked = !isChecked
-                prefsManager.saveBannerClose(!isChecked)
+                prefsManager.saveBannerDismissState(!isChecked)
             }
             R.id.rl_settings_keep_alive -> {
                 val isChecked = mBinding.tbSettingsKeepAlive.isChecked
                 mBinding.tbSettingsKeepAlive.isChecked = !isChecked
-                prefsManager.saveKeepOn(!isChecked)
+                prefsManager.saveKeepOnPreference(!isChecked)
             }
             R.id.rl_settings_share -> {
                 TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_SHARE)
@@ -415,7 +415,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                      * app info: initialized to result(ApkService::class).
                      * 应用信息：初始值为 result(ApkService::class)。
                      */
-                    val appInfo = result(ApkService::class) { checkUpdate(PRODUCT_NAME, CHANNEL_CN) }?.data
+                    val appInfo = result(ApkService::class) { checkForAppUpdate(PRODUCT_NAME, CHANNEL_CN) }?.data
                     if (appInfo != null) {
                         val curVerCode = ApkUtils.getVersionCode(this)
                         val curVerName = ApkUtils.getVersionName(this)

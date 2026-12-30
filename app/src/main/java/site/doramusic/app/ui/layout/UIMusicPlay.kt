@@ -391,8 +391,8 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
          * @return 返回函数
          */
         override fun onLyricLoaded(lyricLines: MutableList<LyricLine>, index: Int) {
-            lyricAdapter.setLyric(lyricLines)
-            lyricAdapter.setCurrentSentenceIndex(index)
+            lyricAdapter.setLyricContent(lyricLines)
+            lyricAdapter.setCurrentLyricSentenceIndex(index)
             lyricAdapter.notifyDataSetChanged()
         }
 
@@ -409,7 +409,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
          * @return 返回函数
          */
         override fun onLyricSentenceChanged(indexOfCurSentence: Int) {
-            lyricAdapter.setCurrentSentenceIndex(indexOfCurSentence)
+            lyricAdapter.setCurrentLyricSentenceIndex(indexOfCurSentence)
             lyricAdapter.notifyDataSetChanged()
             lrcListView.smoothScrollToPositionFromTop(
                 indexOfCurSentence,
@@ -425,7 +425,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         handler = object : Handler(Looper.getMainLooper()) {
             override fun handleMessage(msg: Message) {
                 super.handleMessage(msg)
-                refreshSeekProgress(
+                updateSeekProgress(
                     MediaManager.position(),
                     MediaManager.duration()
                 )
@@ -439,7 +439,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 .toObservable(RefreshFavoriteEvent::class.java)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe {
-                    refreshFavorite(curMusic?.favorite ?: 0)
+                    refreshFavoriteStatus(curMusic?.favorite ?: 0)
                 })
         // Registers a reactive subscription that must be disposed on destroy
         // 注册响应式订阅，销毁时必须统一释放
@@ -448,7 +448,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 .toObservable(PlayerBackgroundChangedEvent::class.java)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe {
-                    refreshPlayerBackground(it.backgroundRes)
+                    refreshPlayerBackgroundTheme(it.backgroundRes)
                 })
         // Registers a reactive subscription that must be disposed on destroy
         // 注册响应式订阅，销毁时必须统一释放
@@ -581,14 +581,14 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         pageViews.add(sceneContainer)
         // Set the player background (goes through the new PlayerBgManager, automatically compatible with legacy users)
         // 设置播放器背景（走新的PlayerBgManager，自动兼容老用户）
-        val selectedBgId = PlayerBgManager.getSelectedBgId(context)
-        val selectedBg = PlayerBgManager.findBgById(selectedBgId)
+        val selectedBgId = PlayerBgManager.getSelectedBackgroundId(context)
+        val selectedBg = PlayerBgManager.findBackgroundById(selectedBgId)
         selectedBg?.imageRes?.let { resId ->
-            slidingView.setHandleContentBackground(resId)
+            slidingView.setContentViewBackground(resId)
         } ?: run {
             // Selecting default clears the background
             // 选中是default，清空背景
-            slidingView.clearHandleContentBackground()
+            slidingView.clearContentViewBackground()
         }
         viewPager.adapter = MusicPlayPagerAdapter(pageViews)
 
@@ -665,13 +665,13 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun refreshPlayerBackground(backgroundRes: Int?) {
+    private fun refreshPlayerBackgroundTheme(backgroundRes: Int?) {
         if (backgroundRes == null) {
             // Restore defaults: remove the background Drawable.
             // 恢复默认：移除背景 Drawable。
-            slidingView.clearHandleContentBackground()
+            slidingView.clearContentViewBackground()
         } else {
-            slidingView.setHandleContentBackground(backgroundRes)
+            slidingView.setContentViewBackground(backgroundRes)
         }
     }
 
@@ -759,7 +759,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @param timer timer (MusicTimer)
      * @param timer 计时器（MusicTimer）
      */
-    fun setMusicTimer(timer: MusicTimer) {
+    fun setMusicPlaybackTimer(timer: MusicTimer) {
         this.musicTimer = timer
     }
 
@@ -786,7 +786,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @param flag boolean flag
      * @param flag 布尔标志
      */
-    fun showPlay(flag: Boolean) {
+    fun updatePlayPauseButton(flag: Boolean) {
         if (flag) {
             btnMusicPlayPlay.visibility = View.VISIBLE
             btnMusicPlayPause.visibility = View.GONE
@@ -810,7 +810,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun refreshFavorite(favorite: Int) {
+    private fun refreshFavoriteStatus(favorite: Int) {
         if (favorite == 1) {
             btnMusicPlayFavorite.setImageResource(R.drawable.ic_favorite_checked)
         } else {
@@ -918,7 +918,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             if (!MediaManager.isPlaying) {
                 MediaManager.resume()
             }
-            refreshSeekProgress(MediaManager.position(), MediaManager.duration())
+            updateSeekProgress(MediaManager.position(), MediaManager.duration())
             musicTimer?.startTimer()
             curMusic?.let { _ ->
                 TrackAnalysis.report(scope,
@@ -954,7 +954,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      */
     override fun onDrawerOpened() {
         lrcListView.visibility = View.INVISIBLE
-        playModeControl.refreshButtonStatus(btnMusicPlayMode)
+        playModeControl.refreshButtonEnabledStatus(btnMusicPlayMode)
         lyricLoader.searchLrc(curMusic)
     }
 
@@ -974,7 +974,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * 刷新播放进度。
      */
     @SuppressLint("DefaultLocale")
-    fun refreshSeekProgress(curTime: Int, totalTime: Int) {
+    fun updateSeekProgress(curTime: Int, totalTime: Int) {
         if (seeking) {
             // While dragging: the user's dragged position wins; the player position is not written back
             // 拖动中：以用户拖到的位置为准，不回写播放器位置
@@ -1005,10 +1005,10 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * 刷新歌曲播放界面。
      */
     @SuppressLint("DefaultLocale")
-    fun refreshUI(curTime: Int, totalTime: Int, music: Music) {
+    fun refreshNowPlayingInfo(curTime: Int, totalTime: Int, music: Music) {
         var time = totalTime
         curMusic = music
-        refreshFavorite(music.favorite)
+        refreshFavoriteStatus(music.favorite)
         val tempTotalTime = time
         time /= 1000
         val totalMinute = time / 60
@@ -1020,7 +1020,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         tvMusicPlayTotalTime.text = totalTimeString
         tvSlidingMusicName.text = music.musicName
         tvSlidingArtist.text = music.artist
-        refreshSeekProgress(curTime, tempTotalTime)
+        updateSeekProgress(curTime, tempTotalTime)
     }
 
     /**
@@ -1096,7 +1096,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             }
             // Play mode
             // 播放模式
-            R.id.btn_music_play_mode -> playModeControl.changePlayMode(btnMusicPlayMode)
+            R.id.btn_music_play_mode -> playModeControl.cyclePlayMode(btnMusicPlayMode)
             // Favorite
             // 喜爱
             R.id.btn_music_play_favorite -> {
@@ -1108,12 +1108,12 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                         TrackAnalysis.report(scope, EventType.EVENT_TYPE_STAR_MUSIC,
                             mapOf("source" to "player")
                         )
-                        refreshFavorite(1)
+                        refreshFavoriteStatus(1)
                     } else {
                         TrackAnalysis.report(scope, EventType.EVENT_TYPE_UNSTAR_MUSIC,
                             mapOf("source" to "player")
                         )
-                        refreshFavorite(0)
+                        refreshFavoriteStatus(0)
                     }
                     AchHelper.onFavoriteChanged(
                         manager.view.context, it.favorite)
@@ -1123,8 +1123,6 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         }
     }
 
-
-
     /**
      * Load lyrics.
      * 加载歌词。
@@ -1132,7 +1130,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @param music the target Music entity
      * @param music 目标歌曲实体
      */
-    fun loadLyric(music: Music) {
+    fun loadSongLyric(music: Music) {
         lyricLoader.searchLrc(music)
     }
 
@@ -1153,7 +1151,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @param bitmap image content
      * @param bitmap 图片内容
      */
-    fun loadRotateCover(bitmap: Bitmap) {
+    fun loadRotatingCoverImage(bitmap: Bitmap) {
         rotateCoverView.post {
             val viewW = rotateCoverView.width
             val viewH = rotateCoverView.height
@@ -1220,7 +1218,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun setBitmapBorder(canvas: Canvas) {
+    private fun setImageBitmapBorder(canvas: Canvas) {
         val rect = canvas.getClipBounds()
         val paint = Paint()
         // Set the border color
@@ -1244,7 +1242,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * @return the resulting bitmap
      * @return 返回Bitmap
      */
-    fun createDefaultCover(): Bitmap {
+    fun createDefaultAlbumArt(): Bitmap {
         val bmp = BitmapFactory.decodeResource(
             manager.view.context.resources,
             R.drawable.cover_rotating_bg
@@ -1263,7 +1261,7 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         canvas.drawBitmap(bmp, DensityUtils.DP50.toFloat(), DensityUtils.DP50.toFloat(), null)
         // Passes the canvas in and draws its border
         // 将canvas传递进去并设置其边框
-        setBitmapBorder(canvas)
+        setImageBitmapBorder(canvas)
         return bitmap
     }
 
@@ -1301,16 +1299,16 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             context.resources,
             R.drawable.cover_rotating_bg
         )
-        loadRotateCover(defaultArtwork)
+        loadRotatingCoverImage(defaultArtwork)
 
         // ---- button back to the "play" state ----
         // ---- 按钮回“播放”态 ----
-        showPlay(true)
+        updatePlayPauseButton(true)
 
         // ---- clear lyrics ----
         // ---- 清空歌词 ----
 //        try {
-//            loadLyric(null)
+//            loadSongLyric(null)
 //        } catch (ignored: Exception) {
 //        }
     }

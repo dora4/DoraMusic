@@ -152,7 +152,7 @@ object AchievementMerger {
                 name = name,
                 icon = key,
                 total = defs.size,
-                claimed = defs.count { rows[it.key]?.status == AchieveStatus.CLAIMED },
+                claimed = defs.count { rows[it.key]?.status == AchStatus.CLAIMED },
             )
         }
 
@@ -164,7 +164,7 @@ object AchievementMerger {
      * @return 返回int
      */
     fun claimedPoints(rows: Map<String, UserAchievement>): Int =
-        rows.values.filter { it.status == AchieveStatus.CLAIMED }.sumOf { row ->
+        rows.values.filter { it.status == AchStatus.CLAIMED }.sumOf { row ->
             AchievementRegistry[row.key]?.points ?: 0
         }
 }

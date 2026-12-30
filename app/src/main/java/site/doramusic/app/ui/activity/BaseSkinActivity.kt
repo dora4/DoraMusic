@@ -74,7 +74,7 @@ abstract class BaseSkinActivity<T : ViewDataBinding> : BaseActivity<T>(),
         var view: View? = ReflectionUtils.invokeMethod(delegate, createViewMethod, parent, name,
             context, attrs) as View?
         if (view == null) {
-            view = createViewFromTag(context, name, attrs)
+            view = createViewFromXmlTag(context, name, attrs)
         }
         val skinAttrList = SkinAttrSupport.getSkinAttrs(attrs, context)
         if (skinAttrList.isEmpty()) {
@@ -128,7 +128,7 @@ abstract class BaseSkinActivity<T : ViewDataBinding> : BaseActivity<T>(),
      * @return the resulting view, or null when unavailable
      * @return 返回视图，不可用时为 null
      */
-    private fun createViewFromTag(context: Context, viewName: String, attrs: AttributeSet): View? {
+    private fun createViewFromXmlTag(context: Context, viewName: String, attrs: AttributeSet): View? {
         var name = viewName
         if (name == "view") {
             name = attrs.getAttributeValue(null, "class")

@@ -80,7 +80,7 @@ object MediaManager : IMediaService.Stub(), AppConfig {
      * @param l parameter of type MusicControl.OnConnectCompletionListener
      * @param l 类型为 MusicControl.OnConnectCompletionListener 的参数
      */
-    fun setOnCompletionListener(l: MusicControl.OnConnectCompletionListener) {
+    fun setPlaybackCompletionListener(l: MusicControl.OnConnectCompletionListener) {
         onCompletionListener = l
     }
 
@@ -98,11 +98,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
      * @param context Android Context used to reach resources and services
      * @param context Android 上下文，用于访问资源与系统服务
      */
-    fun connectService(context: Context) {
+    fun connectToMediaService(context: Context) {
         val intent = Intent(AppConfig.MEDIA_SERVICE)
         intent.setClass(context, MediaService::class.java)
-        // Binds or unbinds the remote playback service over AIDL
-        // 通过 AIDL 绑定或解绑远程播放服务
         context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
     }
 
@@ -118,9 +116,7 @@ object MediaManager : IMediaService.Stub(), AppConfig {
      * @param context Android Context used to reach resources and services
      * @param context Android 上下文，用于访问资源与系统服务
      */
-    fun disconnectService(context: Context) {
-        // Binds or unbinds the remote playback service over AIDL
-        // 通过 AIDL 绑定或解绑远程播放服务
+    fun disconnectMediaService(context: Context) {
         context.unbindService(serviceConnection)
         context.stopService(Intent(AppConfig.MEDIA_SERVICE))
     }

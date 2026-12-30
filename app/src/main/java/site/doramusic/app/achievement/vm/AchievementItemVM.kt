@@ -1,6 +1,6 @@
 /**
- * File: AchieveItemVM.kt
- * 文件：AchieveItemVM.kt
+ * File: AchievementItemVM.kt
+ * 文件：AchievementItemVM.kt
  * Package: site.doramusic.app.achievement.vm
  * 包名：site.doramusic.app.achievement.vm
  * Responsibility: UI display model for a single achievement: converts state, progress, rarity and reward into fields the View can bind directly and defines the three card visual states.
@@ -19,8 +19,8 @@ import site.doramusic.app.achievement.Rarity
 import site.doramusic.app.achievement.data.UserAchievement
 
 /**
- * Three card visual states, mapping one-to-one to [AchieveStatus]
- * 卡片三种视觉状态，与 [AchieveStatus] 一一对应
+ * Three card visual states, mapping one-to-one to [AchStatus]
+ * 卡片三种视觉状态，与 [AchStatus] 一一对应
  * UI display model for a single achievement: converts state, progress, rarity and reward into fields the View can bind directly and defines the three card visual states.
  * 单条成就的 UI 展示模型：把状态、进度、品质、奖励等转换为 View 可直接绑定的字段，并定义三种卡片视觉态。
  */
@@ -55,8 +55,8 @@ data class AchieveItemVM(
     val status: Int,
     val unitLabel: String = "",
     val highlighted: Boolean = false,
-    val hot: Boolean = false,          // <- new: maps to "hot" in JSON, drives the HOT badge
-    val modeTag: String? = null,       // <- new: creator dual-track label (🎧 full listen / ⏭ not finished)
+    val hot: Boolean = false,
+    val modeTag: String? = null,
 ) {
     /**
      * card style: initialized to when (status); type CardStyle get().
@@ -64,8 +64,8 @@ data class AchieveItemVM(
      */
     val cardStyle: CardStyle
         get() = when (status) {
-            AchieveStatus.CLAIMABLE -> CardStyle.READY
-            AchieveStatus.CLAIMED -> CardStyle.CLAIMED
+            AchStatus.CLAIMABLE -> CardStyle.READY
+            AchStatus.CLAIMED -> CardStyle.CLAIMED
             else -> CardStyle.NORMAL
         }
 
@@ -90,17 +90,17 @@ data class AchieveItemVM(
      * is ongoing: initialized to status == AchieveStatus.ONGOING; type Boolean get().
      * 判断 ongoing：初始值为 status == AchieveStatus.ONGOING；类型为 Boolean get()。
      */
-    val isOngoing: Boolean get() = status == AchieveStatus.ONGOING
+    val isOngoing: Boolean get() = status == AchStatus.ONGOING
     /**
      * is claimable: initialized to status == AchieveStatus.CLAIMABLE; type Boolean get().
      * 判断可领取：初始值为 status == AchieveStatus.CLAIMABLE；类型为 Boolean get()。
      */
-    val isClaimable: Boolean get() = status == AchieveStatus.CLAIMABLE
+    val isClaimable: Boolean get() = status == AchStatus.CLAIMABLE
     /**
      * is claimed: initialized to status == AchieveStatus.CLAIMED; type Boolean get().
      * 判断已领取：初始值为 status == AchieveStatus.CLAIMED；类型为 Boolean get()。
      */
-    val isClaimed: Boolean get() = status == AchieveStatus.CLAIMED
+    val isClaimed: Boolean get() = status == AchStatus.CLAIMED
 
     /**
      * Companion object — Data model.
@@ -141,7 +141,7 @@ data class AchieveItemVM(
                 points = def.points,
                 target = def.target,
                 progress = (ua?.progress ?: 0).coerceIn(0, def.target.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()),
-                status = ua?.status ?: AchieveStatus.ONGOING,
+                status = ua?.status ?: AchStatus.ONGOING,
                 unitLabel = def.unitLabel,
                 highlighted = highlighted,
                 hot = def.hot,)

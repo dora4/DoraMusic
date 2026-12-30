@@ -62,7 +62,7 @@ interface AdService : ApiService {
      * 示例：http://dorachat.com:9696/api/config/get?productName=doramusic&configName=enable_banner_ad
      */
     @GET("config/get")
-    fun isShowBannerAds(@Query("productName") productName: String,
+    fun shouldShowBannerAds(@Query("productName") productName: String,
                         @Query("configName") configName: String = CONF_ENABLE_BANNER_AD): Call<ApiResult<DoraConfig>>
 
     /**

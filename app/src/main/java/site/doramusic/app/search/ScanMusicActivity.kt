@@ -81,8 +81,8 @@ class ScanMusicActivity : BaseActivity<ActivityScanMusicBinding>() {
             ViewGroup.LayoutParams.MATCH_PARENT,
             StatusBarUtils.getStatusBarHeight()
         )
-        ThemeSelector.applyViewTheme(binding.statusbarScanMusic)
-        ThemeSelector.applyViewTheme(binding.titlebarScanMusic)
+        ThemeSelector.applyViewThemeStyle(binding.statusbarScanMusic)
+        ThemeSelector.applyViewThemeStyle(binding.titlebarScanMusic)
         addFragment(ScanMusicFragment())
     }
 }

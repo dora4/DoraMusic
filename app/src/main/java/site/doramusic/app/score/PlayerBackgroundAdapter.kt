@@ -49,7 +49,7 @@ class PlayerBackgroundAdapter(
      * selected background: used by getSelectedBgId; initialized to PlayerBgManager.getSelectedBgId(context); type String.
      * 选中的背景：被 getSelectedBgId 使用；初始值为 PlayerBgManager.getSelectedBgId(context)；类型为 String。
      */
-    private var selectedBackground: String = PlayerBgManager.getSelectedBgId(context)
+    private var selectedBackground: String = PlayerBgManager.getSelectedBackgroundId(context)
     /**
      * disposable: used by getInstance; initialized to null; type Disposable?.
      * disposable：被 getInstance 使用；初始值为 null；类型为 Disposable?。
@@ -61,8 +61,8 @@ class PlayerBackgroundAdapter(
             .toObservable(PlayerBackgroundChangedEvent::class.java)
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe {
-                val newId = PlayerBgManager.getSelectedBgId(context)
-                setSelectedBackground(newId)
+                val newId = PlayerBgManager.getSelectedBackgroundId(context)
+                setSelectedBackgroundItem(newId)
             }
     }
 
@@ -167,7 +167,7 @@ class PlayerBackgroundAdapter(
      * @param id identifier of the target record
      * @param id 目标记录的标识符
      */
-    fun setSelectedBackground(id: String) {
+    fun setSelectedBackgroundItem(id: String) {
         if (selectedBackground == id) return
         val oldSelected = selectedBackground
         selectedBackground = id

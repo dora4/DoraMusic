@@ -20,7 +20,7 @@ package site.doramusic.app.achievement.vm
  * Main members: ONGOING, CLAIMABLE, CLAIMED.
  * 主要成员：ONGOING、CLAIMABLE、CLAIMED。
  */
-object AchieveStatus {
+object AchStatus {
     /**
      * ongoing: immutable constant; initialized to 0.
      * ongoing：不可变常量；初始值为 0。

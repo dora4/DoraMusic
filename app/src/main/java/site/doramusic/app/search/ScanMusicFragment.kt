@@ -187,8 +187,8 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
                 PermissionHelper.Permission.WRITE_EXTERNAL_STORAGE
             )
         initViews(binding)
-        initListeners()
-        requestMusicPermission()
+        initializeListeners()
+        requestMusicStoragePermission()
     }
 
     /**
@@ -209,7 +209,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
             && PermissionHelper.hasStoragePermission(requireActivity())
         ) {
-            startScan()
+            startMusicScan()
         }
     }
 
@@ -241,7 +241,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun requestMusicPermission() {
+    private fun requestMusicStoragePermission() {
         if (!isAdded) {
             return
         }
@@ -249,14 +249,14 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
 //            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
 //                val audioPerm = PermissionHelper.Permission.READ_MEDIA_AUDIO
 //                if (helper.hasPermission(requireActivity(), audioPerm)) {
-//                    startScan()
+//                    startMusicScan()
 //                    return
 //                }
 //                helper.relativePermissions(audioPerm)
 //                    .request { grantedResult ->
 //                        if (!isAdded) return@request
 //                        if (grantedResult) {
-//                            startScan()
+//                            startMusicScan()
 //                        } else {
 //                            if (!shouldShowRequestPermissionRationale(android.Manifest.permission.READ_MEDIA_AUDIO)) {
 //                                tvStatus.text = getString(R.string.no_read_music_permission)
@@ -270,7 +270,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
                 // Android11 ~ Android12
                 if (PermissionHelper.hasStoragePermission(requireActivity())) {
-                    startScan()
+                    startMusicScan()
                     return
                 }
                 tvStatus.text = getString(R.string.storage_permission_prompt)
@@ -286,14 +286,14 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
                 val readStorage = PermissionHelper.Permission.READ_EXTERNAL_STORAGE
                 val writeStorage = PermissionHelper.Permission.WRITE_EXTERNAL_STORAGE
                 if (helper.hasPermission(requireActivity(), readStorage)) {
-                    startScan()
+                    startMusicScan()
                     return
                 }
                 helper.permissions(readStorage, writeStorage)
                     .request { grantedResult ->
                         if (!isAdded) return@request
                         if (grantedResult) {
-                            startScan()
+                            startMusicScan()
                         } else {
                             if (!shouldShowRequestPermissionRationale(android.Manifest.permission.READ_EXTERNAL_STORAGE)) {
                                 tvStatus.text = getString(R.string.storage_permission_prompt)
@@ -379,7 +379,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun initListeners() {
+    private fun initializeListeners() {
         /**
          * Select all / deselect the current list.
          * 全选 / 取消当前列表。
@@ -399,7 +399,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
             if (!mBinding.btnScan.isEnabled) {
                 return@setOnClickListener
             }
-            startScan()
+            startMusicScan()
         }
         /**
          * Add.
@@ -429,7 +429,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
                     before: Int,
                     count: Int
                 ) {
-                    filterSongs(s?.toString())
+                    filterSongList(s?.toString())
                 }
 
                 override fun afterTextChanged(
@@ -460,7 +460,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun startScan() {
+    private fun startMusicScan() {
         if (!isAdded) {
             return
         }
@@ -591,7 +591,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun filterSongs(keyword: String?) {
+    private fun filterSongList(keyword: String?) {
         val text = keyword
             ?.trim()
             ?.lowercase(Locale.getDefault())
@@ -892,7 +892,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
                 TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_ADD_MUSIC,
                     mapOf("count" to result.added)
                 )
-                showAddResultToast(result, songs.size)
+                showAddResultToastMessage(result, songs.size)
                 requireActivity().finish()
             } catch (e: Exception) {
                 if (!isAdded) return@launch
@@ -925,7 +925,7 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun showAddResultToast(result: AddResult, selectedTotal: Int) {
+    private fun showAddResultToastMessage(result: AddResult, selectedTotal: Int) {
         when {
             result.quotaFull -> {
                 showShortToast(getString(R.string.selected_music_already_added))

@@ -58,14 +58,14 @@ interface GuessingService : ApiService {
      * 生成游客令牌。
      */
     @GET("guest/init")
-    fun initGuest(): Call<ApiResult<GuestSession>>
+    fun initializeGuestSession(): Call<ApiResult<GuestSession>>
 
     /**
      * Check the guest token.
      * 检测游客令牌。
      */
     @GET("guest/checkToken")
-    fun checkGuestToken(@Query("token") token: String): Call<ApiResult<Boolean>>
+    fun checkGuestSessionToken(@Query("token") token: String): Call<ApiResult<Boolean>>
 
     /**
      * Set the nickname.

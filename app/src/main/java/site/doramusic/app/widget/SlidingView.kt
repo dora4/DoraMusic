@@ -66,7 +66,7 @@ class SlidingView @JvmOverloads constructor(context: Context, attrs: AttributeSe
      * @param listener listener that receives the result or state change
      * @param listener 接收结果或状态变化的监听器
      */
-    fun setOnSlidingViewClickListener(listener: OnSlidingViewClickListener) {
+    fun setSlidingViewClickListener(listener: OnSlidingViewClickListener) {
         onSlidingViewClickListener = listener
     }
 
@@ -106,14 +106,14 @@ class SlidingView @JvmOverloads constructor(context: Context, attrs: AttributeSe
      * @param bitmap image content
      * @param bitmap 图片内容
      */
-    fun setHandleContentBackground(bitmap: Bitmap) {
+    fun setContentViewBackground(bitmap: Bitmap) {
         if (handle.width <= 0 ||
             handle.height <= 0 ||
             content.width <= 0 ||
             content.height <= 0
         ) {
             post {
-                setHandleContentBackground(bitmap)
+                setContentViewBackground(bitmap)
             }
             return
         }
@@ -176,9 +176,9 @@ class SlidingView @JvmOverloads constructor(context: Context, attrs: AttributeSe
      * @param drawable drawable (Drawable)
      * @param drawable drawable 参数（类型 Drawable）
      */
-    fun setHandleContentBackground(drawable: Drawable) {
+    fun setContentViewBackground(drawable: Drawable) {
         val bitmap = drawableToBitmap(drawable)
-        setHandleContentBackground(bitmap)
+        setContentViewBackground(bitmap)
     }
 
     /**
@@ -192,13 +192,13 @@ class SlidingView @JvmOverloads constructor(context: Context, attrs: AttributeSe
      * @param resId resource id
      * @param resId 资源 ID
      */
-    fun setHandleContentBackground(resId: Int) {
+    fun setContentViewBackground(resId: Int) {
         val drawable =
             ContextCompat.getDrawable(
                 context,
                 resId
             ) ?: return
-        setHandleContentBackground(drawable)
+        setContentViewBackground(drawable)
     }
 
     /**
@@ -208,7 +208,7 @@ class SlidingView @JvmOverloads constructor(context: Context, attrs: AttributeSe
      * Clearing restores the views' original background color/state.
      * 清空后恢复 View 原本的背景色/背景状态。
      */
-    fun clearHandleContentBackground() {
+    fun clearContentViewBackground() {
         handle.background = null
         content.background = null
         setBackgroundColor(ContextCompat.getColor(context, R.color.colorPanelBg))

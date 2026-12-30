@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import site.doramusic.app.achievement.event.AchieveToast
+import site.doramusic.app.achievement.event.AchToast
 import site.doramusic.app.achievement.event.AchievementUnlockBus
 import site.doramusic.app.achievement.ui.AchievementQueueDialog
 import java.lang.ref.WeakReference
@@ -94,7 +94,7 @@ object AchievementUnlockPresenter {
      * pending: used by clear, removeFirst, addLast, toList; initialized to ArrayDeque<AchieveToast>(MAX_PENDING).
      * 待处理：被 clear、removeFirst、addLast、toList 使用；初始值为 ArrayDeque<AchieveToast>(MAX_PENDING)。
      */
-    private val pending = ArrayDeque<AchieveToast>(MAX_PENDING)
+    private val pending = ArrayDeque<AchToast>(MAX_PENDING)
 
     /**
      * claimable: used by asStateFlow; initialized to MutableStateFlow(0).
@@ -135,7 +135,7 @@ object AchievementUnlockPresenter {
      */
     fun bindClaimableProvider(p: () -> Int) {
         provider = p
-        refreshClaimable()
+        refreshClaimableAchievements()
     }
 
     /**
@@ -146,7 +146,7 @@ object AchievementUnlockPresenter {
      * - Clamps values to safe bounds.
      * - 对数值做安全边界钳制。
      */
-    fun refreshClaimable() {
+    fun refreshClaimableAchievements() {
         provider?.let { runCatching { _claimable.value = it() } }
     }
 
@@ -169,7 +169,7 @@ object AchievementUnlockPresenter {
     fun attach(activity: Activity) {
         host = WeakReference(activity)
         attachedAt = System.currentTimeMillis()
-        refreshClaimable()
+        refreshClaimableAchievements()
         // Cold-start guard: avoids fighting the entry animation for focus right after the page opens
         // 冷启动保护：避免刚进页面就和入场动画抢焦点
         main.postDelayed({ tryShow() }, BOOT_DELAY_MS)
@@ -193,7 +193,7 @@ object AchievementUnlockPresenter {
     /** Called after the engine unlocks: only refreshes the entry badge; dialogs are driven by the event stream, not pulled from a queue */
     /** 引擎解锁后调用：只刷新入口红点；弹窗由事件流驱动，不再从队列取 */
     fun notifyUnlocked() {
-        refreshClaimable()
+        refreshClaimableAchievements()
     }
 
     /**
@@ -204,7 +204,7 @@ object AchievementUnlockPresenter {
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun onToast(t: AchieveToast) {
+    private fun onToast(t: AchToast) {
         val current = dialog
         if (current?.isShowing == true) {
             // A dialog is already showing: append to the current queue tail as the next page
