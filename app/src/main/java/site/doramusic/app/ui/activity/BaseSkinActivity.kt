@@ -28,6 +28,7 @@ import dora.skin.attr.SkinAttr
 import dora.skin.attr.SkinAttrSupport
 import dora.skin.attr.SkinView
 import dora.skin.listener.ISkinChangeListener
+import dora.util.LogUtils
 import dora.util.ReflectionUtils
 import java.lang.reflect.Constructor
 import java.lang.reflect.Method
@@ -146,6 +147,7 @@ abstract class BaseSkinActivity<T : ViewDataBinding> : BaseActivity<T>(),
         } catch (e: Exception) {
             // We do not want to catch these, lets return null and let the actual LayoutInflater
             // 不希望在这里捕获这些异常，返回 null 交给真正的 LayoutInflater 处理
+            LogUtils.w("BaseSkinActivity", "pre-create view $name failed, fall back to LayoutInflater", e)
             null
         } finally {
             // Don't retain references on context.
@@ -184,6 +186,7 @@ abstract class BaseSkinActivity<T : ViewDataBinding> : BaseActivity<T>(),
         } catch (e: Exception) {
             // We do not want to catch these, lets return null and let the actual LayoutInflater
             // 不希望在这里捕获这些异常，返回 null 交给真正的 LayoutInflater 处理
+            LogUtils.w("BaseSkinActivity", "create view $name failed, fall back to LayoutInflater", e)
             null
         }
     }
@@ -237,21 +240,25 @@ abstract class BaseSkinActivity<T : ViewDataBinding> : BaseActivity<T>(),
      * 主要成员：constructorSignature、constructorMap、createViewMethod、createViewSignature。
      */
     companion object {
+
         /**
          * Holds the current constructor signature.
          * 保存当前的constructor signature。
          */
         val constructorSignature = arrayOf(Context::class.java, AttributeSet::class.java)
+
         /**
          * constructor map: initialized to ArrayMap(); type MutableMap<String, Constructor<out View>>.
          * constructor map：初始值为 ArrayMap()；类型为 MutableMap<String, Constructor<out View>>。
          */
         private val constructorMap: MutableMap<String, Constructor<out View>> = ArrayMap()
+
         /**
          * create view method: initialized to null; type Method?.
          * 创建视图 method：初始值为 null；类型为 Method?。
          */
         private var createViewMethod: Method? = null
+
         /**
          * Holds the current create view signature.
          * 保存当前的创建视图 signature。

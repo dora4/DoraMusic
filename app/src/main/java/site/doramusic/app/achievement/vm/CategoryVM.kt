@@ -31,11 +31,13 @@ data class CategoryVM(
      * 显示 done badge：初始值为 total > 0 && claimed >= total；类型为 Boolean get()。
      */
     val showDoneBadge: Boolean get() = total > 0 && claimed >= total
+
     /**
      * progress: used by toFloat; type Float get().
      * 进度：被 toFloat 使用；类型为 Float get()。
      */
     val progress: Float get() = if (total > 0) claimed.toFloat() / total else 0f
+
     /**
      * count text: initialized to "$claimed/$total"; type String get().
      * 数量文本：初始值为 "$claimed/$total"；类型为 String get()。

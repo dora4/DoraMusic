@@ -52,66 +52,79 @@ public class Music implements OrmTable, Parcelable, Sort {
      * 列 ID：被 putInt 使用；不可变常量；初始值为 "_id"。
      */
     public static final String COLUMN_ID = "_id";
+
     /**
      * column song ID: used by putInt; immutable constant; initialized to "song_id".
      * 列歌曲 ID：被 putInt 使用；不可变常量；初始值为 "song_id"。
      */
     public static final String COLUMN_SONG_ID = "song_id";
+
     /**
      * column album ID: immutable constant; initialized to "album_id".
      * 列专辑 ID：不可变常量；初始值为 "album_id"。
      */
     public static final String COLUMN_ALBUM_ID = "album_id";
+
     /**
      * column album name: immutable constant; initialized to "album_name".
      * 列专辑名称：不可变常量；初始值为 "album_name"。
      */
     public static final String COLUMN_ALBUM_NAME = "album_name";
+
     /**
      * column duration: immutable constant; initialized to "duration".
      * 列时长：不可变常量；初始值为 "duration"。
      */
     public static final String COLUMN_DURATION = "duration";
+
     /**
      * column music name: immutable constant; initialized to "music_name".
      * 列歌曲名称：不可变常量；初始值为 "music_name"。
      */
     public static final String COLUMN_MUSIC_NAME = "music_name";
+
     /**
      * column artist: immutable constant; initialized to "artist".
      * 列歌手：不可变常量；初始值为 "artist"。
      */
     public static final String COLUMN_ARTIST = "artist";
+
     /**
      * column data: immutable constant; initialized to "data".
      * 列数据：不可变常量；初始值为 "data"。
      */
     public static final String COLUMN_DATA = "data";
+
     /**
      * column folder: immutable constant; initialized to "folder".
      * 列文件夹：不可变常量；初始值为 "folder"。
      */
     public static final String COLUMN_FOLDER = "folder";
+
     /**
      * column music name key: immutable constant; initialized to "music_name_key".
      * 列歌曲名称键：不可变常量；初始值为 "music_name_key"。
      */
     public static final String COLUMN_MUSIC_NAME_KEY = "music_name_key";
+
     /**
      * column artist key: immutable constant; initialized to "artist_key".
      * 列歌手键：不可变常量；初始值为 "artist_key"。
      */
     public static final String COLUMN_ARTIST_KEY = "artist_key";
+
     /**
      * column favorite: immutable constant; initialized to "favorite".
      * 列收藏：不可变常量；初始值为 "favorite"。
      */
     public static final String COLUMN_FAVORITE = "favorite";
+
     /**
      * column last play time: immutable constant; initialized to "last_play_time".
      * 列最后一个播放 time：不可变常量；初始值为 "last_play_time"。
      */
     public static final String COLUMN_LAST_PLAY_TIME = "last_play_time";
+
     /**
      * is favorite: immutable constant; initialized to 1.
      * 判断收藏：不可变常量；初始值为 1。
@@ -183,30 +196,35 @@ public class Music implements OrmTable, Parcelable, Sort {
      */
     @Column(COLUMN_DATA)
     public String data;
+
     /**
      * folder: maps to database column COLUMN_FOLDER.
      * 文件夹：映射到数据库列 COLUMN_FOLDER。
      */
     @Column(COLUMN_FOLDER)
     public String folder;
+
     /**
      * music name key: maps to database column COLUMN_MUSIC_NAME_KEY.
      * 歌曲名称键：映射到数据库列 COLUMN_MUSIC_NAME_KEY。
      */
     @Column(COLUMN_MUSIC_NAME_KEY)
     public String musicNameKey;
+
     /**
      * artist key: maps to database column COLUMN_ARTIST_KEY.
      * 歌手键：映射到数据库列 COLUMN_ARTIST_KEY。
      */
     @Column(COLUMN_ARTIST_KEY)
     public String artistKey;
+
     /**
      * favorite: maps to database column COLUMN_FAVORITE.
      * 收藏：映射到数据库列 COLUMN_FAVORITE。
      */
     @Column(COLUMN_FAVORITE)
     public int favorite;
+
     /**
      * last play time: maps to database column COLUMN_LAST_PLAY_TIME.
      * 最后一个播放 time：映射到数据库列 COLUMN_LAST_PLAY_TIME。
@@ -259,7 +277,7 @@ public class Music implements OrmTable, Parcelable, Sort {
      * Song ORM table and Parcelable entity: maps MediaStore scan fields plus favorite, recently played and pinyin search keys, with version migrations, AIDL Parcel transport and comparators.
      * 歌曲 ORM 表与 Parcelable 实体：映射 MediaStore 扫描字段与收藏、最近播放、拼音检索键等业务字段，定义版本迁移、AIDL Parcel 传递与排序比较。
      */
-    public enum  Type {
+    public enum Type {
         LOCAL, ONLINE
     }
 

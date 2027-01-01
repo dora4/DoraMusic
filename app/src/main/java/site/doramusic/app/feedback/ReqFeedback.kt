@@ -30,7 +30,6 @@ data class ReqFeedback(val productName: String,
                        var feedbackContent: String,
                        var feedbackExtras: String = "") : BaseReq() {
 
-
     init {
         feedbackExtras = Gson().toJson(DeviceInfoProvider.collect())
         payload = sort()

@@ -50,6 +50,7 @@ class PlayerBackgroundAdapter(
      * 选中的背景：被 getSelectedBgId 使用；初始值为 PlayerBgManager.getSelectedBgId(context)；类型为 String。
      */
     private var selectedBackground: String = PlayerBgManager.getSelectedBackgroundId(context)
+
     /**
      * disposable: used by getInstance; initialized to null; type Disposable?.
      * disposable：被 getInstance 使用；初始值为 null；类型为 Disposable?。

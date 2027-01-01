@@ -14,6 +14,7 @@ package site.doramusic.app.lrc.loader
 
 import dora.util.GlobalContext
 import dora.util.IoUtils
+import dora.util.LogUtils
 import dora.util.TextUtils
 import site.doramusic.app.R
 import site.doramusic.app.conf.AppConfig
@@ -44,22 +45,26 @@ abstract class LyricLoader(protected var lyricScroller: LyricScroller, protected
      * 主要成员：LRC_SAVE_FOLDER、FLAC、MP3、LRC。
      */
     companion object {
+
         /**
          * lyric save folder: initialized to AppConfig.FOLDER_LRC.
          * 歌词保存文件夹：初始值为 AppConfig.FOLDER_LRC。
          */
         @JvmStatic
         protected val LRC_SAVE_FOLDER = AppConfig.FOLDER_LRC
+
         /**
          * flac: immutable constant; initialized to ".flac".
          * flac：不可变常量；初始值为 ".flac"。
          */
         protected const val FLAC = ".flac"
+
         /**
          * mp 3: immutable constant; initialized to ".mp3".
          * mp3：不可变常量；初始值为 ".mp3"。
          */
         protected const val MP3 = ".mp3"
+
         /**
          * lyric: immutable constant; initialized to ".lrc".
          * 歌词：不可变常量；初始值为 ".lrc"。
@@ -265,7 +270,9 @@ abstract class LyricLoader(protected var lyricScroller: LyricScroller, protected
         try {
             IoUtils.write(lyric.toByteArray(), lyricFile.absolutePath)
         } catch (e: IOException) {
-            e.printStackTrace()
+            // The cache write is best-effort: the lyric still shows for this session and is fetched again next time
+            // 缓存写入属于尽力而为：本次播放仍可显示歌词，下次会重新获取
+            LogUtils.w("LyricLoader", "save lyric cache failed: ${lyricFile.absolutePath}", e)
         }
     }
 }

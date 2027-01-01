@@ -105,9 +105,10 @@ class MusicPlayReceiver : BroadcastReceiver() {
                         )
                         MediaManager.updateNotification(bitmap, title, name)
                     } catch (e: UnsupportedOperationException) {
+                        // Some devices reject albumart content URIs; show the default artwork instead
+                        // 部分设备不支持 albumart content URI：改用默认封面
                         MediaManager.updateNotification(defaultArtwork, title, name)
-                        LogUtils.e(e.toString())
-                        // java.lang.UnsupportedOperationException: Unknown or unsupported URL: content://media/external/audio/albumart/-840129354
+                        LogUtils.w("MusicPlayReceiver", "update notification artwork failed: albumId=${music.albumId}", e)
                     }
                 }
             }

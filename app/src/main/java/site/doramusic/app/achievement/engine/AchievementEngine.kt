@@ -14,6 +14,7 @@ package site.doramusic.app.achievement.engine
 
 import android.content.Context
 import android.util.Log
+import dora.util.LogUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -82,11 +83,13 @@ class AchievementEngine private constructor(app: Context) {
      * 注册表：被 keysAffectedBySource 使用；初始值为 AchievementRegistry。
      */
     private val registry = AchievementRegistry
+
     /**
      * repository: used by get, loadAllProgress; initialized to AchievementRepo.get(app).
      * 仓库：被 get、loadAllProgress 使用；初始值为 AchievementRepo.get(app)。
      */
     private val repo = AchievementRepo.get(app)
+
     /**
      * ds: used by get, addAll; initialized to AchievementDataSource.get(app).
      * ds：被 get、addAll 使用；初始值为 AchievementDataSource.get(app)。
@@ -108,6 +111,7 @@ class AchievementEngine private constructor(app: Context) {
      * 作用域：被 loadAllProgress 使用。
      */
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+
     /**
      * claim lock: initialized to Mutex().
      * 领取锁：初始值为 Mutex()。
@@ -122,6 +126,7 @@ class AchievementEngine private constructor(app: Context) {
         extraBufferCapacity = 16,
         onBufferOverflow = BufferOverflow.DROP_LATEST,
     )
+
     /**
      * patches: initialized to _patches; type SharedFlow<List<ProgressPatch>>.
      * patches：初始值为 _patches；类型为 SharedFlow<List<ProgressPatch>>。
@@ -141,7 +146,13 @@ class AchievementEngine private constructor(app: Context) {
         AchievementUnlockPresenter.bindClaimableProvider { claimableCount() }
         // Warm up the in-memory rows on cold start so findOrCreate returns real state instead of the default 0
         // 冷启动预热内存行，让 findOrCreate 拿到的是真实状态而不是默认 0
-        scope.launch { runCatching { repo.loadAllSongPlaybackProgress() } }
+        scope.launch {
+            runCatching { repo.loadAllSongPlaybackProgress() }.onFailure {
+                // Warm-up is best-effort: playback progress still loads lazily from the database later
+                // 预热属于尽力而为：后续仍会按需从数据库加载播放进度
+                LogUtils.w("AchievementEngine", "warm up playback progress failed", it)
+            }
+        }
         // Input event stream: business code emits to AchievementEventStream and the engine consumes it in one place
         // 输入事件流：业务侧 emit 到 AchievementEventStream，引擎在这里统一消费
         scope.launch { AchievementEventStream.events.collect { enqueue(it) } }
@@ -407,6 +418,10 @@ class AchievementEngine private constructor(app: Context) {
                     if (out.isNotEmpty()) _patches.emit(out)
                 }
                 flush.schedule()
+            }.onFailure {
+                // Resync failures must not crash the main thread; log the stack for the next launch
+                // 重新同步失败不能导致主线程崩溃；记录堆栈供下次启动排查
+                LogUtils.e("AchievementEngine", "resync achievements failed", it)
             }
         }
     }

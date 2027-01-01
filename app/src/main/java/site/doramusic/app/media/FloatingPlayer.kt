@@ -48,26 +48,31 @@ class FloatingPlayer : BaseFloatingWindowService() {
      * 音频播放器：被 setOnPlayCompleteListener、setOnStateChangeListener、close、resume 使用；类型为 SimpleAudioPlayer。
      */
     private lateinit var audioPlayer: SimpleAudioPlayer
+
     /**
      * current URL: initialized to null; type String?.
      * 当前 URL：初始值为 null；类型为 String?。
      */
     private var currentUrl: String? = null
+
     /**
      * is initialized: initialized to false.
      * 判断 initialized：初始值为 false。
      */
     private var isInitialized = false
+
     /**
      * iv pause resume: initialized to null; type ImageView?.
      * iv 暂停恢复：初始值为 null；类型为 ImageView?。
      */
     private var ivPauseResume: ImageView? = null
+
     /**
      * iv stop: initialized to null; type ImageView?.
      * iv 停止：初始值为 null；类型为 ImageView?。
      */
     private var ivStop: ImageView? = null
+    
     /**
      * disposable: used by clear; initialized to CompositeDisposable().
      * disposable：被 clear 使用；初始值为 CompositeDisposable()。

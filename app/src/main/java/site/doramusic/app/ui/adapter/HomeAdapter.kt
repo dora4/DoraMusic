@@ -48,7 +48,6 @@ class HomeAdapter : BaseQuickAdapter<HomeFragment.HomeItem, BaseViewHolder>(
             val themeColor = ThemeSelector.getThemeColor(context)
             imageTintList = ColorStateList.valueOf(themeColor)
         }
-
         holder.getView<TextView>(R.id.tv_home_module_name).text = item.name
         holder.getView<TextView>(R.id.tv_home_module_num).text = "${item.musicNum}"
     }

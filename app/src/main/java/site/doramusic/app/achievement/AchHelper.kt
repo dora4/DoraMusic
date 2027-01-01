@@ -32,71 +32,85 @@ object AchHelper {
      * 探索均衡器：不可变常量；初始值为 "EXPLORE_EQUALIZER"。
      */
     const val EXPLORE_EQUALIZER = "EXPLORE_EQUALIZER"
+
     /**
      * explore shake: used by get, onExplore, onSource; immutable constant; initialized to "EXPLORE_SHAKE".
      * 探索摇一摇：被 get、onExplore、onSource 使用；不可变常量；初始值为 "EXPLORE_SHAKE"。
      */
     const val EXPLORE_SHAKE = "EXPLORE_SHAKE"
+
     /**
      * explore theme: immutable constant; initialized to "EXPLORE_THEME".
      * 探索主题：不可变常量；初始值为 "EXPLORE_THEME"。
      */
     const val EXPLORE_THEME = "EXPLORE_THEME"
+
     /**
      * explore sleep: immutable constant; initialized to "EXPLORE_SLEEP".
      * 探索定时暂停：不可变常量；初始值为 "EXPLORE_SLEEP"。
      */
     const val EXPLORE_SLEEP = "EXPLORE_SLEEP"
+
     /**
      * explore favorite: used by get, onExplore, onSource; immutable constant; initialized to "EXPLORE_FAVORITE".
      * 探索收藏：被 get、onExplore、onSource 使用；不可变常量；初始值为 "EXPLORE_FAVORITE"。
      */
     const val EXPLORE_FAVORITE = "EXPLORE_FAVORITE"
+
     /**
      * explore locate: used by get, onExplore, onSource; immutable constant; initialized to "EXPLORE_LOCATE".
      * 探索 locate：被 get、onExplore、onSource 使用；不可变常量；初始值为 "EXPLORE_LOCATE"。
      */
     const val EXPLORE_LOCATE = "EXPLORE_LOCATE"
+
     /**
      * explore seek: immutable constant; initialized to "EXPLORE_SEEK".
      * 探索跳转进度：不可变常量；初始值为 "EXPLORE_SEEK"。
      */
     const val EXPLORE_SEEK = "EXPLORE_SEEK"
+
     /**
      * explore volume: immutable constant; initialized to "EXPLORE_VOLUME".
      * 探索音量：不可变常量；初始值为 "EXPLORE_VOLUME"。
      */
     const val EXPLORE_VOLUME = "EXPLORE_VOLUME"
+
     /**
      * explore play mode: used by get, onExplore, onSource; immutable constant; initialized to "EXPLORE_PLAY_MODE".
      * 探索播放模式：被 get、onExplore、onSource 使用；不可变常量；初始值为 "EXPLORE_PLAY_MODE"。
      */
     const val EXPLORE_PLAY_MODE = "EXPLORE_PLAY_MODE"
+
     /**
      * explore scan: used by get, onExplore, onSource; immutable constant; initialized to "EXPLORE_SCAN".
      * 探索扫描：被 get、onExplore、onSource 使用；不可变常量；初始值为 "EXPLORE_SCAN"。
      */
     const val EXPLORE_SCAN = "EXPLORE_SCAN"
+
     /**
      * explore background: used by get, onExplore, onSource; immutable constant; initialized to "EXPLORE_BG".
      * 探索背景：被 get、onExplore、onSource 使用；不可变常量；初始值为 "EXPLORE_BG"。
      */
     const val EXPLORE_BG = "EXPLORE_BG"
+
     /**
      * explore dark: used by get, onExplore, onSource; immutable constant; initialized to "EXPLORE_DARK".
      * 探索深色模式：被 get、onExplore、onSource 使用；不可变常量；初始值为 "EXPLORE_DARK"。
      */
     const val EXPLORE_DARK = "EXPLORE_DARK"
+
     /**
      * explore share: used by get, onExplore, onSource; immutable constant; initialized to "EXPLORE_SHARE".
      * 探索分享：被 get、onExplore、onSource 使用；不可变常量；初始值为 "EXPLORE_SHARE"。
      */
     const val EXPLORE_SHARE = "EXPLORE_SHARE"
+
     /**
      * explore feedback: immutable constant; initialized to "EXPLORE_FEEDBACK".
      * 探索反馈：不可变常量；初始值为 "EXPLORE_FEEDBACK"。
      */
     const val EXPLORE_FEEDBACK = "EXPLORE_FEEDBACK"
+
     /**
      * explore version: immutable constant; initialized to "EXPLORE_VERSION".
      * 探索版本：不可变常量；初始值为 "EXPLORE_VERSION"。

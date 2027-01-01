@@ -296,7 +296,6 @@ class PrefsManager(val context: Context) {
         SPUtils.writeBoolean(context, PREFS_DAY_NIGHT_MODE, flag)
     }
 
-
     /**
      * Saves bass boost.
      * 保存低音增强增强。

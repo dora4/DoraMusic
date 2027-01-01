@@ -49,6 +49,7 @@ class AchievementRepo private constructor(private val ds: UserAchievementDaoSour
      * @return 返回用户成就，不可用时为 null
      */
     fun readFromMemory(key: String): UserAchievement? = mem[key]
+
     /**
      * Handles mem put.
      * 处理mem put。
@@ -58,6 +59,7 @@ class AchievementRepo private constructor(private val ds: UserAchievementDaoSour
      * @param ua 类型为 UserAchievement 的参数
      */
     fun writeToMemory(key: String, ua: UserAchievement) { mem[key] = ua }
+
     /**
      * Handles mem values.
      * 处理mem values。

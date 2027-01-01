@@ -46,6 +46,7 @@ object AchievementRegistry {
      * asset 名称：被 open、bufferedReader、readText 使用；不可变常量；初始值为 "achievements.json"。
      */
     private const val ASSET_NAME = "achievements.json"
+
     /**
      * default thresholds: used by split, toInt, toIntArray; immutable constant.
      * 默认 thresholds：被 split、toInt、toIntArray 使用；不可变常量。
@@ -57,16 +58,19 @@ object AchievementRegistry {
      * defs：被 clear 使用；初始值为 CopyOnWriteArrayList<AchievementDef>()。
      */
     private val defs = CopyOnWriteArrayList<AchievementDef>()
+
     /**
      * by key: used by isNotEmpty, isEmpty, containsKey, clear.
      * 按键：被 isNotEmpty、isEmpty、containsKey、clear 使用。
      */
     private val byKey = ConcurrentHashMap<String, AchievementDef>()
+
     /**
      * event index: used by getOrPut, clear.
      * 事件索引：被 getOrPut、clear 使用。
      */
     private val eventIndex = ConcurrentHashMap<String, MutableSet<String>>()
+
     /**
      * mutex: initialized to Mutex().
      * 互斥锁：初始值为 Mutex()。
@@ -80,6 +84,7 @@ object AchievementRegistry {
     // Memory visibility: makes this flag immediately visible to other threads
     // 内存可见性：使该标志对其他线程立即可见
     @Volatile private var loaded = false
+
     /**
      * thresholds: used by split, toInt, toIntArray, isNotEmpty; volatile flag visible across threads; initialized to DEFAULT_THRESHOLDS.split(",").map; type IntArray.
      * thresholds：被 split、toInt、toIntArray、isNotEmpty 使用；跨线程可见的 volatile 标志；初始值为 DEFAULT_THRESHOLDS.split(",").map；类型为 IntArray。

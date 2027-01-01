@@ -72,11 +72,13 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
      * 适配器：类型为 GuessingAdapter。
      */
     private lateinit var adapter: GuessingAdapter
+
     /**
      * token: type String.
      * 令牌：类型为 String。
      */
     private lateinit var token: String
+
     /**
      * user ID: type String.
      * 用户 ID：类型为 String。
@@ -104,10 +106,8 @@ class GuessingActivity : BaseSkinActivity<ActivityGuessingBinding>() {
     private fun showRuleExplanationPopup(anchor: View) {
         val contentView = LayoutInflater.from(this)
             .inflate(R.layout.view_popup_guessing_rule, null)
-
         val tvRuleContent = contentView.findViewById<TextView>(R.id.tvRuleContent)
         val ivRuleClose = contentView.findViewById<ImageView>(R.id.ivRuleClose)
-
         val content = """
         【参与方式】
         

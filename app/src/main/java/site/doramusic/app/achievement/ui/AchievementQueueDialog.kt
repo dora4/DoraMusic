@@ -22,6 +22,7 @@ import android.view.View
 import android.view.Window
 import android.view.WindowManager
 import android.widget.TextView
+import dora.util.LogUtils
 import site.doramusic.app.R
 import site.doramusic.app.achievement.Rarity
 import site.doramusic.app.achievement.event.AchToast
@@ -61,6 +62,7 @@ class AchievementQueueDialog(
      * items：被 toMutableList 使用；初始值为 toasts.toMutableList()。
      */
     private val items = toasts.toMutableList()
+
     /**
      * index: initialized to 0.
      * 索引：初始值为 0。
@@ -72,36 +74,43 @@ class AchievementQueueDialog(
      * badge：被 findViewById 使用；类型为 RarityBadgeView。
      */
     private lateinit var badge: RarityBadgeView
+
     /**
      * tv achieved: used by findViewById; type TextView.
      * tv achieved：被 findViewById 使用；类型为 TextView。
      */
     private lateinit var tvAchieved: TextView
+
     /**
      * tv desc: used by findViewById; type TextView.
      * tv 描述：被 findViewById 使用；类型为 TextView。
      */
     private lateinit var tvDesc: TextView
+
     /**
      * tv gain: used by findViewById; type TextView.
      * tv gain：被 findViewById 使用；类型为 TextView。
      */
     private lateinit var tvGain: TextView
+
     /**
      * tv point: used by findViewById; type TextView.
      * tv 音符：被 findViewById 使用；类型为 TextView。
      */
     private lateinit var tvPoint: TextView
+
     /**
      * tv pager: used by findViewById; type TextView.
      * tv 分页：被 findViewById 使用；类型为 TextView。
      */
     private lateinit var tvPager: TextView
+
     /**
      * button next: used by findViewById; type TextView.
      * 按钮下一首：被 findViewById 使用；类型为 TextView。
      */
     private lateinit var btnNext: TextView
+
     /**
      * button claim: used by findViewById, setText, setTextColor, onTheme; type TextView.
      * 按钮领取：被 findViewById、setText、setTextColor、onTheme 使用；类型为 TextView。
@@ -128,7 +137,6 @@ class AchievementQueueDialog(
         super.onCreate(savedInstanceState)
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         val accent = ThemeSelector.getThemeColor(activity)
-
         val root = View.inflate(activity, R.layout.dialog_achievement_queue, null)
         badge = root.findViewById(R.id.badge)
         tvAchieved = root.findViewById(R.id.tv_achieved)
@@ -138,7 +146,6 @@ class AchievementQueueDialog(
         tvPager = root.findViewById(R.id.tv_pager)
         btnNext = root.findViewById(R.id.btn_next)
         btnClaim = root.findViewById(R.id.btn_claim)
-
         // Primary button: go claim (carries the route key so the page auto-highlights the achievement)
         // 主按钮：前往领取（带路由 key，进页面自动高亮当前成就）
         btnClaim.setText(R.string.ach_toast_go)
@@ -157,9 +164,12 @@ class AchievementQueueDialog(
                     Intent(activity, AchievementCenterActivity::class.java)
                         .putExtra(AchievementCenterActivity.EXTRA_FOCUS_KEY, key),
                 )
+            }.onFailure {
+                // The achievement center failed to open: record the target key for diagnosis
+                // 成就中心打开失败：记录目标 key 便于排查
+                LogUtils.e("AchievementQueueDialog", "open achievement center failed: $key", it)
             }
         }
-
         // Secondary button: page to the next if any, otherwise close
         // 次按钮：还有下一个则翻页，否则关闭
         btnNext.setOnClickListener {
@@ -170,7 +180,6 @@ class AchievementQueueDialog(
                 dismiss()
             }
         }
-
         render()
         setContentView(root)
         window?.apply {

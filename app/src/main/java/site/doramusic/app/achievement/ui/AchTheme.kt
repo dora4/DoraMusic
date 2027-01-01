@@ -36,6 +36,7 @@ object AchTheme {
      * @return 返回int
      */
     fun panelFg(ctx: Context): Int = ctx.color(R.color.ach_panel_fg)
+
     /**
      * Handles card background dim.
      * 处理卡片背景 dim。
@@ -45,6 +46,7 @@ object AchTheme {
      * @return 返回int
      */
     fun cardBackgroundDim(ctx: Context): Int = ctx.color(R.color.achv_card_bg_dim)
+
     /**
      * Handles text primary.
      * 处理文本 primary。
@@ -54,6 +56,7 @@ object AchTheme {
      * @return 返回int
      */
     fun textPrimary(ctx: Context): Int = ctx.color(R.color.ach_text_primary)
+
     /**
      * Handles text secondary.
      * 处理文本 secondary。
@@ -63,6 +66,7 @@ object AchTheme {
      * @return 返回int
      */
     fun textSecondary(ctx: Context): Int = ctx.color(R.color.ach_text_secondary)
+
     /**
      * Tracks the target.
      * 追踪目标。
@@ -72,6 +76,7 @@ object AchTheme {
      * @return 返回int
      */
     fun track(ctx: Context): Int = ctx.color(R.color.ach_track)
+
     /**
      * Handles note.
      * 处理note。
@@ -81,6 +86,7 @@ object AchTheme {
      * @return 返回int
      */
     fun note(ctx: Context): Int = ctx.color(R.color.ach_note)
+
     /**
      * Callback for theme.
      * 主题的回调。
@@ -90,6 +96,7 @@ object AchTheme {
      * @return 返回int
      */
     fun onTheme(ctx: Context): Int = ctx.color(R.color.ach_on_theme)
+
     /**
      * Handles claimed stroke.
      * 处理已领取描边。
@@ -129,6 +136,7 @@ object AchTheme {
     data class ClaimedColors(
         val badge: Int, val name: Int, val desc: Int, val bar: Int, val reward: Int,
     )
+
     /**
      * Handles claimed.
      * 处理已领取。

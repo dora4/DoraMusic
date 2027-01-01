@@ -37,31 +37,37 @@ interface ARoutePath {
          * group 应用：不可变常量；初始值为 "/app/ui/activity"。
          */
         private const val GROUP_APP = "/app/ui/activity"
+
         /**
          * activity main: immutable constant; initialized to "$GROUP_APP/MainActivity".
          * 页面 main：不可变常量；初始值为 "$GROUP_APP/MainActivity"。
          */
         const val ACTIVITY_MAIN = "$GROUP_APP/MainActivity"
+
         /**
          * activity equalizer: immutable constant; initialized to "$GROUP_APP/EqualizerActivity".
          * 页面均衡器：不可变常量；初始值为 "$GROUP_APP/EqualizerActivity"。
          */
         const val ACTIVITY_EQUALIZER = "$GROUP_APP/EqualizerActivity"
+
         /**
          * activity settings: immutable constant; initialized to "$GROUP_APP/SettingsActivity".
          * 页面 settings：不可变常量；初始值为 "$GROUP_APP/SettingsActivity"。
          */
         const val ACTIVITY_SETTINGS = "$GROUP_APP/SettingsActivity"
+
         /**
          * activity splash: immutable constant; initialized to "$GROUP_APP/SplashActivity".
          * 页面 splash：不可变常量；初始值为 "$GROUP_APP/SplashActivity"。
          */
         const val ACTIVITY_SPLASH = "$GROUP_APP/SplashActivity"
+
         /**
          * activity color picker: immutable constant; initialized to "$GROUP_APP/ColorPickerActivity".
          * 页面颜色 picker：不可变常量；初始值为 "$GROUP_APP/ColorPickerActivity"。
          */
         const val ACTIVITY_COLOR_PICKER = "$GROUP_APP/ColorPickerActivity"
+
         /**
          * activity protocol: immutable constant; initialized to "$GROUP_APP/ProtocolActivity".
          * 页面协议：不可变常量；初始值为 "$GROUP_APP/ProtocolActivity"。
@@ -73,21 +79,25 @@ interface ARoutePath {
          * 页面帮助 center：不可变常量；初始值为 "$GROUP_APP/HelpCenterActivity"。
          */
         const val ACTIVITY_HELP_CENTER = "$GROUP_APP/HelpCenterActivity"
+
         /**
          * activity achievement center: immutable constant; initialized to "$GROUP_APP/AchievementCenterActivity".
          * 页面成就 center：不可变常量；初始值为 "$GROUP_APP/AchievementCenterActivity"。
          */
         const val ACTIVITY_ACHIEVEMENT_CENTER = "$GROUP_APP/AchievementCenterActivity"
+
         /**
          * activity browser: immutable constant; initialized to "$GROUP_APP/BrowserActivity".
          * 页面浏览器：不可变常量；初始值为 "$GROUP_APP/BrowserActivity"。
          */
         const val ACTIVITY_BROWSER = "$GROUP_APP/BrowserActivity"
+
         /**
          * activity donation: immutable constant; initialized to "$GROUP_APP/DonationActivity".
          * 页面捐赠：不可变常量；初始值为 "$GROUP_APP/DonationActivity"。
          */
         const val ACTIVITY_DONATION = "$GROUP_APP/DonationActivity"
+
         /**
          * activity chat room: immutable constant; initialized to "$GROUP_APP/ChatRoomActivity".
          * 页面聊天 room：不可变常量；初始值为 "$GROUP_APP/ChatRoomActivity"。
@@ -99,21 +109,25 @@ interface ARoutePath {
          * 页面图鉴列表：不可变常量；初始值为 "$GROUP_APP/GalleryListActivity"。
          */
         const val ACTIVITY_GALLERY_LIST = "$GROUP_APP/GalleryListActivity"
+
         /**
          * activity draw card: immutable constant; initialized to "$GROUP_APP/DrawCardActivity".
          * 页面抽卡卡片：不可变常量；初始值为 "$GROUP_APP/DrawCardActivity"。
          */
         const val ACTIVITY_DRAW_CARD = "$GROUP_APP/DrawCardActivity"
+
         /**
          * activity player background select: immutable constant; initialized to "$GROUP_APP/PlayerBgSelectActivity".
          * 页面播放器背景选择：不可变常量；初始值为 "$GROUP_APP/PlayerBgSelectActivity"。
          */
         const val ACTIVITY_PLAYER_BG_SELECT = "$GROUP_APP/PlayerBgSelectActivity"
+
         /**
          * activity quiz: immutable constant; initialized to "$GROUP_APP/GuessingActivity".
          * 页面竞猜：不可变常量；初始值为 "$GROUP_APP/GuessingActivity"。
          */
         const val ACTIVITY_GUESSING = "$GROUP_APP/GuessingActivity"
+
         /**
          * activity quiz rank: immutable constant; initialized to "$GROUP_APP/GuessingRankActivity".
          * 页面竞猜排行：不可变常量；初始值为 "$GROUP_APP/GuessingRankActivity"。
@@ -125,6 +139,7 @@ interface ARoutePath {
          * 页面竞猜奖励：不可变常量；初始值为 "$GROUP_APP/GuessingRewardActivity"。
          */
         const val ACTIVITY_GUESSING_REWARD = "$GROUP_APP/GuessingRewardActivity"
+        
         /**
          * activity scan music: immutable constant; initialized to "$GROUP_APP/ScanMusicActivity".
          * 页面扫描歌曲：不可变常量；初始值为 "$GROUP_APP/ScanMusicActivity"。

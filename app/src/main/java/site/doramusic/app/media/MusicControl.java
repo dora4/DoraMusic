@@ -62,61 +62,73 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
      * 随机：被 setSeed、currentTimeMillis 使用。
      */
     private final Random mRandom;
+
     /**
      * Holds the current play mode.
      * 保存当前的播放模式。
      */
     private int mPlayMode;
+
     /**
      * media player: used by setNeedCacheAudio, setWakeMode, setAudioAttributes, setOnCompletionListener.
      * 媒体播放器：被 setNeedCacheAudio、setWakeMode、setAudioAttributes、setOnCompletionListener 使用。
      */
     private final MediaPlayerProxy mMediaPlayer;
+
     /**
      * Holds the current playlist.
      * 保存当前的播放队列。
      */
     private final List<Music> mPlaylist;
+
     /**
      * Holds the current context.
      * 保存当前的上下文。
      */
     private final Context mContext;
+
     /**
-     * Holds the current current play index.
+     * Holds the current play index.
      * 保存当前的当前播放索引。
      */
     private int mCurPlayIndex;
+
     /**
      * Holds the current play state.
      * 保存当前的播放状态。
      */
     private int mPlayState;
+
     /**
      * Holds the current pending progress.
      * 保存当前的待处理进度。
      */
     private int mPendingProgress;
+
     /**
-     * Holds the current current music.
+     * Holds the current music.
      * 保存当前的当前歌曲。
      */
     private Music mCurMusic;
+
     /**
      * Holds the current playing.
      * 保存当前的播放中。
      */
     private boolean mPlaying;
+
     /**
      * audio manager: used by getSystemService.
      * 音频管理器：被 getSystemService 使用。
      */
     private final AudioManager mAudioManager;
+
     /**
      * dao: used by getDao.
      * DAO：被 getDao 使用。
      */
     private final OrmDao<Music> mDao;
+
     /**
      * Holds the current preferences manager.
      * 保存当前的偏好设置管理器。
@@ -160,14 +172,17 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
      * 保存当前的低音增强增强。
      */
     private BassBoost bassBoost;
+
     /**
      * Holds the current equalizer.
      * 保存当前的均衡器。
      */
     private Equalizer equalizer;
+
     /** audioSessionId the current audio effects are attached to, used to detect a rebuilt player session and re-apply */
     /** 当前音频效果所挂载的 audioSessionId，用于检测播放器会话重建后重新应用 */
     private int mEffectAudioSessionId = -1;
+    
     /** Caches equalizer decibel values so effects can be re-attached on every prepare / playback start */
     /** 缓存均衡器分贝参数，供每次 prepare / 起播时自动重新挂载 */
     private int[] mEqualizerBandLevels = null;
@@ -250,13 +265,21 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 bassBoost.release();
                 bassBoost = null;
             }
-        } catch (Exception ignore) {}
+        } catch (Exception e) {
+            // Bass boost may already be released with its audio session; keep releasing the equalizer
+            // 低音增强可能已随音频会话释放，继续释放均衡器
+            LogUtils.w("MusicControl", "release BassBoost failed", e);
+        }
         try {
             if (equalizer != null) {
                 equalizer.release();
                 equalizer = null;
             }
-        } catch (Exception ignore) {}
+        } catch (Exception e) {
+            // Release errors are not fatal here because the session is being torn down anyway
+            // 此处正在销毁音频会话，释放失败并不影响后续清理
+            LogUtils.w("MusicControl", "release Equalizer failed", e);
+        }
         mEffectAudioSessionId = -1;
     }
 
@@ -307,7 +330,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             });
             LogUtils.i("BassBoost 初始化成功，强度=" + strength);
         } catch (Exception e) {
-            LogUtils.e("BassBoost 初始化异常：" + e.getMessage());
+            // Effects are optional: playback continues without bass boost when binding fails
+            // 音效属于可选项：绑定失败时播放继续，只是没有低音增强
+            LogUtils.e("MusicControl", "BassBoost 初始化异常", e);
         }
     }
 
@@ -341,13 +366,19 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             }
             return freqs;
         } catch (Exception e) {
-            LogUtils.e("获取均衡器频率失败：" + e.getMessage());
+            // Return an empty band list so callers degrade to disabling the equalizer
+            // 返回空频段列表，调用方降级为不启用均衡器
+            LogUtils.e("MusicControl", "获取均衡器频率失败", e);
             return new int[0];
         } finally {
             if (tempEq != null) {
                 try {
                     tempEq.release();
-                } catch (Exception ignore) {}
+                } catch (Exception e) {
+                    // Temporary equalizer is being discarded, so only log the failed release
+                    // 临时均衡器即将丢弃，仅记录释放失败
+                    LogUtils.w("MusicControl", "release temporary Equalizer failed", e);
+                }
             }
         }
     }
@@ -406,7 +437,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 }
                 return;
             } catch (Exception e) {
-                LogUtils.e("Equalizer 更新参数异常，重新挂载：" + e.getMessage());
+                // Rebind a fresh equalizer because the old handle no longer accepts parameters
+                // 旧均衡器句柄不再接受参数，释放后重新挂载
+                LogUtils.e("MusicControl", "Equalizer 更新参数异常，重新挂载", e);
                 releaseEqualizer();
             }
         }
@@ -426,7 +459,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             equalizer = eq;
             mEffectAudioSessionId = audioSessionId;
         } catch (Exception e) {
-            LogUtils.e("Equalizer 挂载异常：" + e.getMessage());
+            // The device may reject the effect chain; playback stays available without it
+            // 设备可能拒绝该音效链，不影响正常播放
+            LogUtils.e("MusicControl", "Equalizer 挂载异常", e);
             releaseEqualizer();
         }
     }
@@ -446,7 +481,11 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             if (equalizer != null) {
                 equalizer.release();
             }
-        } catch (Exception ignore) {}
+        } catch (Exception e) {
+            // Drop the reference regardless so a later call can attach a fresh equalizer
+            // 无论释放成功与否都丢弃引用，便于后续重新挂载均衡器
+            LogUtils.w("MusicControl", "release Equalizer handle failed", e);
+        }
         equalizer = null;
     }
 
@@ -530,7 +569,10 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                     decibels[i] = Integer.parseInt(values[i]);
                 }
                 mEqualizerBandLevels = decibels;
-            } catch (Exception ignore) {
+            } catch (Exception e) {
+                // Saved values are malformed: fall back to the device defaults for this session
+                // 已保存的数值格式异常：本次会话回退使用设备默认值
+                LogUtils.w("MusicControl", "parse saved equalizer decibels failed", e);
                 return;
             }
         }
@@ -680,7 +722,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             } catch (Exception e) {
                 // Corrupt file or decode failure: skip to the next song without recursion, avoiding stack overflow
                 // 文件损坏或解码失败：跳过尝试下一首，不递归，避免栈溢出
-                LogUtils.e("跳过无法播放的歌曲：" + path + " " + e.getMessage());
+                LogUtils.e("MusicControl", "跳过无法播放的歌曲：" + path, e);
                 mPlayState = MPS_INVALID;
                 unplayableChanged |= UnplayableSongs.markUnplayable(path);
                 continue;
@@ -824,7 +866,7 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         } catch (IllegalStateException e) {
             // In extreme cases the player has been reset; fall back to the full playback flow
             // 极端情况下播放器已被 reset，退回完整播放流程
-            LogUtils.e("resume start 失败，回退 playById：" + e.getMessage());
+            LogUtils.e("MusicControl", "resume start 失败，回退 playById", e);
             return replay();
         }
         mPlayState = MPS_PLAYING;
@@ -945,7 +987,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                     sendPlayMusicEvent();
                 });
             } catch (Exception e) {
-                e.printStackTrace();
+                // Keep the previous state untouched: callers decide how to surface the failure
+                // 保持原状态不变，由调用方决定如何提示失败
+                LogUtils.e("MusicControl", "playByUrl failed: " + url, e);
             }
         }
     }
@@ -987,7 +1031,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                 });
                 mMediaPlayer.prepare();
             } catch (IOException e) {
-                e.printStackTrace();
+                // The file may be missing or unreadable; keep the previous state for the caller to inspect
+                // 文件可能丢失或不可读，保持原状态供调用方判断
+                LogUtils.e("MusicControl", "play local file failed: " + path, e);
             }
         }
     }
@@ -1062,7 +1108,10 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         if (steal) {
             try {
                 mAudioManager.abandonAudioFocus(audioFocusListener);
-            } catch (Exception ignore) {
+            } catch (Exception e) {
+                // Focus may already be held by another client; requesting again below still works
+                // 焦点可能已归其他客户端所有，下面重新请求仍然有效
+                LogUtils.w("MusicControl", "abandon audio focus before steal failed", e);
             }
         }
         int result = mAudioManager.requestAudioFocus(audioFocusListener,
@@ -1800,7 +1849,10 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         int realDuration = 0;
         try {
             realDuration = mMediaPlayer.getDuration();
-        } catch (Exception ignore) {
+        } catch (Exception e) {
+            // Duration is only used to cap the played time; fall back to the MediaStore value
+            // 时长只用于封顶已播时间，失败时回退使用 MediaStore 的时长
+            LogUtils.w("MusicControl", "read player duration failed", e);
         }
         if (realDuration > 0) {
             playedMs = Math.min(playedMs, realDuration);

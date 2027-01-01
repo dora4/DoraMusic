@@ -86,66 +86,79 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     /** Used externally, cannot be private. */
     /** 外部要用，不能 private。 */
     var handler: Handler
+
     /**
      * content view: initialized to manager.view; type View.
      * 内容视图：初始值为 manager.view；类型为 View。
      */
     private val contentView: View = manager.view
+
     /**
      * tv home bottom music name: type DoraMarqueeTextView.
      * tv home bottom 歌曲名称：类型为 DoraMarqueeTextView。
      */
     private lateinit var tvHomeBottomMusicName: DoraMarqueeTextView
+
     /**
      * tv home bottom artist: type DoraMarqueeTextView.
      * tv home bottom 歌手：类型为 DoraMarqueeTextView。
      */
     private lateinit var tvHomeBottomArtist: DoraMarqueeTextView
+
     /**
      * tv home bottom position: type TextView.
      * tv home bottom 位置：类型为 TextView。
      */
     private lateinit var tvHomeBottomPosition: TextView
+
     /**
      * tv home bottom duration: type TextView.
      * tv home bottom 时长：类型为 TextView。
      */
     private lateinit var tvHomeBottomDuration: TextView
+
     /**
      * button home bottom play: type ImageButton.
      * 按钮 home bottom 播放：类型为 ImageButton。
      */
     private lateinit var btnHomeBottomPlay: ImageButton
+
     /**
      * button home bottom pause: type ImageButton.
      * 按钮 home bottom 暂停：类型为 ImageButton。
      */
     private lateinit var btnHomeBottomPause: ImageButton
+
     /**
      * button home bottom next: type ImageButton.
      * 按钮 home bottom 下一首：类型为 ImageButton。
      */
     private lateinit var btnHomeBottomNext: ImageButton
+
     /**
      * button home bottom menu: type ImageButton.
      * 按钮 home bottom menu：类型为 ImageButton。
      */
     private lateinit var btnHomeBottomMenu: ImageButton
+
     /**
      * iv home bottom album: type ImageView.
      * iv home bottom 专辑：类型为 ImageView。
      */
     private lateinit var ivHomeBottomAlbum: ImageView
+
     /**
      * playback progress: type ProgressBar.
      * playback 进度：类型为 ProgressBar。
      */
     private lateinit var playbackProgress: ProgressBar
+
     /**
      * default album icon: type Bitmap.
      * 默认专辑 icon：类型为 Bitmap。
      */
     private lateinit var defaultAlbumIcon: Bitmap
+
     /**
      * play mode control: type PlayModeControl by lazy.
      * 播放模式 control：类型为 PlayModeControl by lazy。
@@ -153,11 +166,13 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     private val playModeControl: PlayModeControl by lazy {
         PlayModeControl(manager.view.context).also { playModeControlRef = it }
     }
+
     /**
      * play mode control ref: holds the lazy instance so dispose can release it only when created; initialized to null; type PlayModeControl?.
      * 播放模式控制器引用：保存懒加载实例，仅在已创建时释放；初始值为 null；类型为 PlayModeControl?。
      */
     private var playModeControlRef: PlayModeControl? = null
+
     /**
      * bottom sheet dialog: volatile flag visible across threads; initialized to null; type BottomSheetDialog?.
      * bottom sheet 对话框：跨线程可见的 volatile 标志；初始值为 null；类型为 BottomSheetDialog?。
@@ -166,16 +181,19 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     // 不再使用全局adapter，弹窗每次新建
     @Volatile
     private var bottomSheetDialog: BottomSheetDialog? = null
+
     /**
      * disposable: used by add, dispose; initialized to null; type CompositeDisposable?.
      * disposable：被 add、dispose 使用；初始值为 null；类型为 CompositeDisposable?。
      */
     private var disposable: CompositeDisposable? = null
+
     /**
      * Holds the current scope.
      * 保存当前的作用域。
      */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    
     /**
      * is disposed: guards against releasing the bar twice; initialized to false; type Boolean.
      * 判断已释放：防止控制条被重复释放；初始值为 false；类型为 Boolean。
@@ -226,7 +244,11 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         scope.cancel()
         // Dismiss and detach the playlist sheet so its window and adapter are released
         // 关闭并解绑播放列表弹窗，释放其窗口与适配器
-        runCatching { bottomSheetDialog?.dismiss() }
+        runCatching { bottomSheetDialog?.dismiss() }.onFailure {
+            // Dismissing an already detached dialog throws; the references are cleared right after
+            // 弹窗已分离时 dismiss 会抛异常，随后马上清空引用
+            LogUtils.w("UIBottomBar", "dismiss play list sheet failed", it)
+        }
         bottomSheetDialog = null
         sheetAdapter = null
         // Release the play mode helper only if it was actually created
@@ -246,7 +268,10 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                         updateSeekProgress(
                             MediaManager.position(),
                             MediaManager.duration(), MediaManager.pendingProgress())
-                    } catch (ignore: IllegalStateException) {
+                    } catch (e: IllegalStateException) {
+                        // The page can be detached while a queued tick is delivered; skip this tick and wait for the next one
+                        // 页面可能在排队消息到达时已分离；跳过本次刷新，等待下一次刷新
+                        LogUtils.w("UIBottomBar", "update seek progress failed, view state changed", e)
                     }
                 }
             }
@@ -332,12 +357,13 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                         .resources
                 )
             } catch (e: UnsupportedOperationException) {
+                // Some devices reject albumart content URIs; keep the default cover and log the cause
+                // 部分设备不支持 albumart content URI：继续使用默认封面并记录原因
                 ivHomeBottomAlbum.background = defaultAlbumIcon.toDrawable(
                     contentView.context
                         .resources
                 )
-                LogUtils.e(e.toString())
-                // java.lang.UnsupportedOperationException: Unknown or unsupported URL: content://media/external/audio/albumart/-840129354
+                LogUtils.w("UIBottomBar", "load album artwork failed: albumId=${music.albumId}", e)
             }
             refreshNowPlayingInfo(0, music.duration, music)
             if (autoPlay) {
@@ -484,9 +510,10 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 }
                 MediaManager.updateNotification(bitmap, music.musicName, music.artist)
             } catch (e: UnsupportedOperationException) {
+                // Fall back to the default artwork in the notification and keep the playback flow running
+                // 通知栏回退使用默认封面，播放流程继续运行
                 MediaManager.updateNotification(defaultAlbumIcon, music.musicName, music.artist)
-                LogUtils.e(e.toString())
-                // java.lang.UnsupportedOperationException: Unknown or unsupported URL: content://media/external/audio/albumart/-840129354
+                LogUtils.w("UIBottomBar", "update notification artwork failed: albumId=${music.albumId}", e)
             }
         } else {
             defaultAlbumIcon.let {
@@ -524,7 +551,10 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
         updatePlayPauseButton(true)
         try {
             MediaManager.cancelNotification()
-        } catch (ignored: Exception) {
+        } catch (e: Exception) {
+            // Reset still succeeds without the notification service; log why cancellation failed
+            // 通知取消失败不影响重置界面，仅记录原因
+            LogUtils.w("UIBottomBar", "cancel notification while resetting failed", e)
         }
     }
 

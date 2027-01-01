@@ -213,6 +213,7 @@ Dora Musicチーム</string>
     <string name="please_turn_on_nfc">NFC를 먼저 켜주세요</string>
     <string name="not_an_ndef_tag">NDEF 태그가 아닙니다</string>
     <string name="failed_to_read_tag">태그 읽기 실패</string>
+    <string name="failed_to_open_link">다운로드 링크를 열 수 없습니다</string>
     <string name="bg_name_system_1">잎</string>
     <string name="bg_name_system_2">꽃잎</string>
     <string name="bg_name_system_3">자운</string>

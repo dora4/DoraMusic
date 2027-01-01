@@ -38,6 +38,7 @@ import dora.http.DoraHttp.result
 import dora.skin.SkinManager
 import dora.util.ApkUtils
 import dora.util.IntentUtils
+import dora.util.LogUtils
 import dora.util.NetUtils
 import dora.util.PermissionHelper
 import dora.util.RxBus
@@ -133,7 +134,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * 音符视图：初始值为 null；类型为 TextView?。
      */
     private var pointsView: TextView? = null
-    
+
     /**
      * helper: type PermissionHelper.
      * 辅助类：类型为 PermissionHelper。
@@ -209,6 +210,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * 主要成员：REQUEST_VPN_PERMISSION、EVENT_TYPE_SCAN_PROMPT、EVENT_TYPE_SIGN_OUT、EVENT_TYPE_SHOW_UPDATE_INFO。
      */
     companion object {
+
         /**
          * request VPN permission: immutable constant; initialized to 1.
          * 请求 VPN permission：不可变常量；初始值为 1。
@@ -377,7 +379,11 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                 try {
                                     startActivity(intent)
-                                } catch (ignore: ActivityNotFoundException) {
+                                } catch (e: ActivityNotFoundException) {
+                                    // No browser or app can handle the download link: tell the user instead of ignoring the tap
+                                    // 没有浏览器或应用能处理下载链接：提示用户，而不是让点击毫无反应
+                                    LogUtils.w("MainActivity", "open update download link failed: ${appInfo.downloadUrl}", e)
+                                    showShortToast(getString(R.string.failed_to_open_link))
                                 }
                             }
                         }
@@ -551,7 +557,6 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                 .onEvent(AchieveEvent.SIGN_STREAK, record.streakDays)
             AchievementEngine.get(this)
                 .onEvent(AchieveEvent.SIGN_TOTAL_DAYS, total)
-
             TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_DAILY_CHECK_IN,
                 mapOf(
                     "points" to record.totalPoints,
@@ -610,6 +615,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
         // 禁用手势滑动打开
         mBinding.dlMain.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         mBinding.dlMain.addDrawerListener(object : DrawerLayout.DrawerListener {
+
             override fun onDrawerSlide(drawerView: android.view.View, slideOffset: Float) {
                 // Scrolling
                 // 滑动中

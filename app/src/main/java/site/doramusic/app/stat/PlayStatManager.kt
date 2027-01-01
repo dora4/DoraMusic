@@ -37,6 +37,7 @@ object PlayStatManager {
      * 记录 DAO：被 getDao、insert 使用；类型为 OrmDao<PlayRecord>。
      */
     private val recordDao: OrmDao<PlayRecord> = DaoFactory.getDao(PlayRecord::class.java)
+
     /**
      * Holds the current scope.
      * 保存当前的作用域。

@@ -30,11 +30,13 @@ class ApiResult<T> : Result<T> {
      * 代码：初始值为 null；类型为 String?。
      */
     var code: String? = null
+
     /**
      * message: initialized to null; type String?.
      * 消息：初始值为 null；类型为 String?。
      */
     var msg: String? = null
+    
     /**
      * data: initialized to null; type T?.
      * 数据：初始值为 null；类型为 T?。

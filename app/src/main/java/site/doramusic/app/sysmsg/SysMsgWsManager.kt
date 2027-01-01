@@ -22,7 +22,6 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
-import site.doramusic.app.sysmsg.SysMsgEvent
 import java.util.concurrent.TimeUnit
 
 /**
@@ -42,11 +41,13 @@ class SysMsgWsManager {
      * web 套接字：被 newWebSocket、close 使用；初始值为 null；类型为 WebSocket?。
      */
     private var webSocket: WebSocket? = null
+
     /**
      * handler: used by getMainLooper, postDelayed; initialized to Handler(Looper.getMainLooper()).
      * 处理器：被 getMainLooper、postDelayed 使用；初始值为 Handler(Looper.getMainLooper())。
      */
     private val handler = Handler(Looper.getMainLooper())
+    
     /**
      * closed: set on close() so late failure callbacks do not schedule another reconnect; initialized to false; type Boolean.
      * 已关闭：close() 时置位，避免延迟的失败回调再次触发重连；初始值为 false；类型为 Boolean。
@@ -96,7 +97,7 @@ class SysMsgWsManager {
                 } catch (e: Exception) {
                     // Fallback: parse failures must not break the WebSocket
                     // 兜底：解析异常不能影响 WS
-                    LogUtils.e("ws sysmsg parse error: $text\n${e.toString()}")
+                    LogUtils.e("SysMsgWsManager", "parse sysmsg ws message failed: $text", e)
                 }
             }
 
@@ -106,7 +107,9 @@ class SysMsgWsManager {
                 if (closed) {
                     return
                 }
-                LogUtils.e("ws断开，5 秒后重连\n${t.toString()}")
+                // Log why the socket dropped before scheduling the reconnect
+                // 安排重连前记录连接断开的原因
+                LogUtils.w("SysMsgWsManager", "sysmsg ws disconnected, reconnect in 5s", t)
                 handler.postDelayed({ connect(url) }, 5000)
             }
         })

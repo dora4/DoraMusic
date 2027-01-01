@@ -12,6 +12,7 @@
  */
 package site.doramusic.app.achievement
 
+import dora.util.LogUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,16 +48,19 @@ object AchievementTracker {
      * ev 视图：不可变常量；初始值为 "achievement_view"。
      */
     private const val EV_VIEW = "achievement_view"
+
     /**
      * ev unlock: immutable constant; initialized to "achievement_unlock".
      * ev 解锁：不可变常量；初始值为 "achievement_unlock"。
      */
     private const val EV_UNLOCK = "achievement_unlock"
+
     /**
      * ev claim: immutable constant; initialized to "achievement_claim".
      * ev 领取：不可变常量；初始值为 "achievement_claim"。
      */
     private const val EV_CLAIM = "achievement_claim"
+
     /**
      * ev level up: immutable constant; initialized to "achievement_level_up".
      * ev 等级抬起：不可变常量；初始值为 "achievement_level_up"。
@@ -144,7 +148,11 @@ object AchievementTracker {
         scope.launch {
             // Turns a throwing operation into a Result instead of crashing
             // 将可能抛异常的操作转换为 Result，避免崩溃
-            runCatching { sink(event, params) }
+            runCatching { sink(event, params) }.onFailure {
+                // Analytics must never break the user flow; still keep a trace when a sink throws
+                // 埋点绝不能打断用户流程，但 sink 抛异常时仍需留下记录
+                LogUtils.w("AchievementTracker", "report event failed: $event", it)
+            }
         }
     }
 }

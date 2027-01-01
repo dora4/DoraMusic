@@ -28,16 +28,19 @@ interface AdService : ApiService {
      * 主要成员：CONF_ENABLE_BANNER_AD、CONF_ENABLE_GUESSING、CONF_GUESSING_TOPIC。
      */
     companion object {
+
         /**
          * conf enable banner ad: immutable constant; initialized to "enable_banner_ad".
          * 配置启用横幅广告：不可变常量；初始值为 "enable_banner_ad"。
          */
         const val CONF_ENABLE_BANNER_AD = "enable_banner_ad"
+
         /**
          * conf enable quiz: immutable constant; initialized to "enable_guessing".
          * 配置启用竞猜：不可变常量；初始值为 "enable_guessing"。
          */
         const val CONF_ENABLE_GUESSING = "enable_guessing"
+        
         /**
          * conf quiz topic: immutable constant; initialized to "guessing_topic".
          * 配置竞猜 topic：不可变常量；初始值为 "guessing_topic"。

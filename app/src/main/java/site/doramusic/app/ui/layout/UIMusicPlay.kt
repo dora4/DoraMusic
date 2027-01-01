@@ -47,6 +47,7 @@ import dora.db.dao.OrmDao
 import dora.db.table.OrmTable
 import dora.skin.SkinManager
 import dora.util.DensityUtils
+import dora.util.LogUtils
 import dora.util.RxBus
 import dora.widget.DoraIndicatorView
 import dora.widget.DoraRotateView
@@ -102,16 +103,19 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * 外部要用，不能private。
      */
     val handler: Handler
+
     /**
      * current volume: type Int.
      * 当前音量：类型为 Int。
      */
     private val curVolume: Int
+
     /**
      * max volume: type Int.
      * 最大音量：类型为 Int。
      */
     private val maxVolume: Int
+
     /**
      * audio manager: type AudioManager by lazy.
      * 音频管理器：类型为 AudioManager by lazy。
@@ -119,141 +123,169 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     private val audioManager: AudioManager by lazy {
         manager.view.context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     }
+
     /**
      * content view: initialized to manager.view; type View.
      * 内容视图：初始值为 manager.view；类型为 View。
      */
     private val contentView: View = manager.view
+
     /**
      * button music play mode: type ImageButton.
      * 按钮歌曲播放模式：类型为 ImageButton。
      */
     private lateinit var btnMusicPlayMode: ImageButton
+
     /**
      * ll music play volume: type LinearLayout.
      * ll 歌曲播放音量：类型为 LinearLayout。
      */
     private lateinit var llMusicPlayVolume: LinearLayout
+
     /**
      * sb music play playback: type SeekBar.
      * sb 歌曲播放 playback：类型为 SeekBar。
      */
     private lateinit var sbMusicPlayPlayback: SeekBar
+
     /**
      * sb music play volume: type SeekBar.
      * sb 歌曲播放音量：类型为 SeekBar。
      */
     private lateinit var sbMusicPlayVolume: SeekBar
+
     /**
      * tv sliding music name: type TextView.
      * tv sliding 歌曲名称：类型为 TextView。
      */
     private lateinit var tvSlidingMusicName: TextView
+
     /**
      * tv sliding artist: type TextView.
      * tv sliding 歌手：类型为 TextView。
      */
     private lateinit var tvSlidingArtist: TextView
+
     /**
      * ll bottom layout: type LinearLayout.
      * ll bottom 布局：类型为 LinearLayout。
      */
     private lateinit var llBottomLayout: LinearLayout
+
     /**
      * tv music play total time: type TextView.
      * tv 歌曲播放总计 time：类型为 TextView。
      */
     private lateinit var tvMusicPlayTotalTime: TextView
+
     /**
      * tv music play current time: type TextView.
      * tv 歌曲播放当前 time：类型为 TextView。
      */
     private lateinit var tvMusicPlayCurTime: TextView
+
     /**
      * button music play previous: type ImageButton.
      * 按钮歌曲播放上一首：类型为 ImageButton。
      */
     private lateinit var btnMusicPlayPrev: ImageButton
+
     /**
      * button music play next: type ImageButton.
      * 按钮歌曲播放下一首：类型为 ImageButton。
      */
     private lateinit var btnMusicPlayNext: ImageButton
+
     /**
      * button music play play: type ImageButton.
      * 按钮歌曲播放播放：类型为 ImageButton。
      */
     private lateinit var btnMusicPlayPlay: ImageButton
+
     /**
      * button music play pause: type ImageButton.
      * 按钮歌曲播放暂停：类型为 ImageButton。
      */
     private lateinit var btnMusicPlayPause: ImageButton
+
     /**
      * button music play volume: type ImageButton.
      * 按钮歌曲播放音量：类型为 ImageButton。
      */
     private lateinit var btnMusicPlayVolume: ImageButton
+
     /**
      * button music play favorite: type ImageButton.
      * 按钮歌曲播放收藏：类型为 ImageButton。
      */
     private lateinit var btnMusicPlayFavorite: ImageButton
+
     /**
      * status bar lyric: type View.
      * 状态栏歌词：类型为 View。
      */
     private lateinit var statusBarLyric: View
+
     /**
      * sliding view: type SlidingView.
      * sliding 视图：类型为 SlidingView。
      */
     private lateinit var slidingView: SlidingView
+
     /**
      * current music: initialized to null; type Music?.
      * 当前歌曲：初始值为 null；类型为 Music?。
      */
     private var curMusic: Music? = null
+
     /**
      * view pager: type ViewPager.
      * 视图分页：类型为 ViewPager。
      */
     private lateinit var viewPager: ViewPager
+
     /**
      * indicator view: type DoraIndicatorView.
      * indicator 视图：类型为 DoraIndicatorView。
      */
     private lateinit var indicatorView: DoraIndicatorView
+
     /**
      * cover container: type FrameLayout.
      * 封面 container：类型为 FrameLayout。
      */
     private lateinit var coverContainer: FrameLayout
+
     /**
      * scene container: type FrameLayout.
      * scene container：类型为 FrameLayout。
      */
     private lateinit var sceneContainer: FrameLayout
+
     /**
      * lyric container: type FrameLayout.
      * 歌词 container：类型为 FrameLayout。
      */
     private lateinit var lrcContainer: FrameLayout
+
     /**
      * rotate cover view: type DoraRotateView.
      * rotate 封面视图：类型为 DoraRotateView。
      */
     private lateinit var rotateCoverView: DoraRotateView
+
     /**
      * lyric empty view: type TextView.
      * 歌词空视图：类型为 TextView。
      */
     private lateinit var lrcEmptyView: TextView
+
     /**
      * lyric list view: type ListView.
      * 歌词列表视图：类型为 ListView。
      */
     private lateinit var lrcListView: ListView
+
     /**
      * lyric adapter: type LyricAdapter by lazy.
      * 歌词适配器：类型为 LyricAdapter by lazy。
@@ -261,24 +293,29 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     private val lyricAdapter: LyricAdapter by lazy {
         LyricAdapter(manager.view.context)
     }
+
     /**
      * music timer: initialized to null; type MusicTimer?.
      * 歌曲计时器：初始值为 null；类型为 MusicTimer?。
      */
     private var musicTimer: MusicTimer? = null
+
     /**
      * play auto: initialized to false; type Boolean.
      * 播放自动：初始值为 false；类型为 Boolean。
      */
     private var playAuto: Boolean = false
+
     /**
      * seek bar progress: initialized to 0; type Int.
      * 跳转进度栏进度：初始值为 0；类型为 Int。
      */
     private var seekBarProgress: Int = 0
+
     /** While dragging the seek bar: the player position is not written back, avoiding the progress snapping back on release. */
     /** 拖动进度条中：期间不回写播放器位置，避免松手后进度弹回起点。 */
     private var seeking: Boolean = false
+
     /**
      * music dao: type OrmDao<Music> by lazy.
      * 歌曲 DAO：类型为 OrmDao<Music> by lazy。
@@ -286,21 +323,25 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     private val musicDao: OrmDao<Music> by lazy {
         DaoFactory.getDao(Music::class.java)
     }
+
     /**
      * lyric scroller: initialized to LyricScroller(); type LyricScroller.
      * 歌词滚动控制器：初始值为 LyricScroller()；类型为 LyricScroller。
      */
     private val lyricScroller: LyricScroller = LyricScroller()
+
     /**
      * volume handler: initialized to Handler(); type Handler.
      * 音量处理器：初始值为 Handler()；类型为 Handler。
      */
     private val volumeHandler: Handler = Handler()
+
     /**
      * lyric loader: type LyricLoader.
      * 歌词加载器：类型为 LyricLoader。
      */
     private val lyricLoader: LyricLoader
+
     /**
      * play mode control: type PlayModeControl by lazy.
      * 播放模式 control：类型为 PlayModeControl by lazy。
@@ -308,21 +349,25 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     private val playModeControl: PlayModeControl by lazy {
         PlayModeControl(manager.view.context).also { playModeControlRef = it }
     }
+
     /**
      * play mode control ref: holds the lazy instance so dispose can release it only when created; initialized to null; type PlayModeControl?.
      * 播放模式控制器引用：保存懒加载实例，仅在已创建时释放；初始值为 null；类型为 PlayModeControl?。
      */
     private var playModeControlRef: PlayModeControl? = null
+
     /**
      * default artwork: type Bitmap.
      * 默认封面图：类型为 Bitmap。
      */
     private lateinit var defaultArtwork: Bitmap
+
     /**
      * Holds the current scope.
      * 保存当前的作用域。
      */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    
     /**
      * is disposed: guards against releasing the page twice; initialized to false; type Boolean.
      * 判断已释放：防止页面被重复释放；初始值为 false；类型为 Boolean。
@@ -1228,6 +1273,9 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             val squareBmp = try {
                 Bitmap.createBitmap(scaledBmp, cropX, cropY, actualCropW, actualCropH)
             } catch (e: IllegalArgumentException) {
+                // Crop rectangle out of bounds because of an unexpected bitmap size: recycle and keep the old cover
+                // 因位图尺寸异常导致裁剪区域越界：回收位图并保留旧封面
+                LogUtils.w("UIMusicPlay", "crop cover bitmap failed, width=${scaledBmp.width}, height=${scaledBmp.height}", e)
                 scaledBmp.recycle()
                 return@post
             }

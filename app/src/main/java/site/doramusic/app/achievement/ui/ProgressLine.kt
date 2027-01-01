@@ -67,6 +67,7 @@ class ProgressLine @JvmOverloads constructor(
      * paint：被 Paint、drawRoundRect 使用。
      */
     private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
     /**
      * rect: used by RectF, set, toFloat, drawRoundRect; initialized to android.graphics.RectF().
      * rect：被 RectF、set、toFloat、drawRoundRect 使用；初始值为 android.graphics.RectF()。
@@ -79,6 +80,7 @@ class ProgressLine @JvmOverloads constructor(
      */
     var trackColor: Int = ContextCompat.getColor(context, R.color.ach_track)
         private set
+
     /**
      * bar color: used by getColor; type Int.
      * 栏颜色：被 getColor 使用；类型为 Int。
@@ -104,6 +106,7 @@ class ProgressLine @JvmOverloads constructor(
      */
     var maxValue: Int = 100
         private set
+
     /**
      * value: used by coerceIn; initialized to 0 private set; type Int.
      * 值：被 coerceIn 使用；初始值为 0 private set；类型为 Int。
@@ -116,6 +119,7 @@ class ProgressLine @JvmOverloads constructor(
      * animator：被 cancel、ofFloat 使用；初始值为 null；类型为 android.animation.ValueAnimator?。
      */
     private var animator: android.animation.ValueAnimator? = null
+
     /**
      * shown fraction: used by ofFloat, coerceIn; initialized to 0f.
      * shown fraction：被 ofFloat、coerceIn 使用；初始值为 0f。

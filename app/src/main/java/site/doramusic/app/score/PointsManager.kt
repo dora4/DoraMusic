@@ -32,6 +32,7 @@ object PointsManager {
      * 音符 DAO：被 getDao、selectOne、insertReturnId、update 使用；类型为 OrmDao<UserPoints>。
      */
     private var pointDao: OrmDao<UserPoints> = DaoFactory.getDao(UserPoints::class.java)
+
     /**
      * record dao: used by getDao, insert, selectAll; type OrmDao<PointsRecord>.
      * 记录 DAO：被 getDao、insert、selectAll 使用；类型为 OrmDao<PointsRecord>。

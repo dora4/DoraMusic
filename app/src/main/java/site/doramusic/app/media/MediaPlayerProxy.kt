@@ -15,6 +15,7 @@ package site.doramusic.app.media
 import android.media.MediaPlayer
 import android.os.SystemClock
 import dora.util.IoUtils
+import dora.util.LogUtils
 import dora.util.TextUtils
 import java.io.*
 import java.net.*
@@ -43,6 +44,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
      * 本地代理 port：初始值为 9090。
      */
     private var localProxyPort = 9090
+
     /**
      * buffering music URL list: used by add; initialized to ArrayList(); type MutableList<String>.
      * buffering 歌曲 URL 列表：被 add 使用；初始值为 ArrayList()；类型为 MutableList<String>。
@@ -50,11 +52,13 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
     // network music URL being cached
     // 正在缓存的网络音乐 URL
     private var bufferingMusicUrlList: MutableList<String> = ArrayList()
+
     /**
      * on cached progress update listener: initialized to null; type OnCachedProgressUpdateListener?.
      * on cached 进度更新监听器：初始值为 null；类型为 OnCachedProgressUpdateListener?。
      */
     private var onCachedProgressUpdateListener: OnCachedProgressUpdateListener? = null
+
     /**
      * latest proxy ID: initialized to 0; type Long.
      * latest 代理 ID：初始值为 0；类型为 Long。
@@ -62,6 +66,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
     // latest proxy ID
     // 最新的代理 ID
     private var latestProxyId: Long = 0
+
     /**
      * curr proxy ID: initialized to 0; type Long.
      * curr 代理 ID：初始值为 0；类型为 Long。
@@ -69,36 +74,43 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
     // current proxy ID
     // 当前代理 ID
     private var currProxyId: Long = 0
+
     /**
      * local server socket: initialized to null; type ServerSocket?.
      * 本地 server 套接字：初始值为 null；类型为 ServerSocket?。
      */
     private var localServerSocket: ServerSocket? = null
+
     /**
      * remote host and port: initialized to "".
      * 远程 host and port：初始值为 ""。
      */
     private var remoteHostAndPort = "" // used to replace the local address when the time comes
+
     /**
      * remote address: initialized to null; type SocketAddress?.
      * 远程 address：初始值为 null；类型为 SocketAddress?。
      */
     private var remoteAddress: SocketAddress? = null
+
     /**
      * socket request info str: initialized to "".
      * 套接字请求信息 str：初始值为 ""。
      */
     private var socketRequestInfoStr = "" // remote socket request address of the music
+
     /**
      * remote URL: used by add; initialized to "".
      * 远程 URL：被 add 使用；初始值为 ""。
      */
     private var remoteUrl = "" // remote music URL
+
     /**
      * music key: initialized to "".
      * 歌曲键：初始值为 ""。
      */
     private val musicKey = "" // key of the music object
+
     /**
      * curr play degree: initialized to 0.
      * curr 播放 degree：初始值为 0。
@@ -106,6 +118,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
     // current playback position
     // 当前播放位置
     private var currPlayDegree = 0
+
     /**
      * cached file length: initialized to 0; type Long.
      * cached 文件长度：初始值为 0；类型为 Long。
@@ -113,6 +126,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
     // length of the cached file
     // 已缓存文件长度
     private var cachedFileLength: Long = 0
+
     /**
      * file total length: initialized to 0; type Long.
      * 文件总计长度：初始值为 0；类型为 Long。
@@ -120,6 +134,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
     // total length of the file to cache
     // 待缓存文件总长度
     private var fileTotalLength: Long = 0
+
     /**
      * curr music cached progress: initialized to 0.
      * curr 歌曲 cached 进度：初始值为 0。
@@ -127,6 +142,7 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
     // current buffered value of the song (buffer on the seek bar)
     // 当前歌曲缓冲值（进度条上的缓冲）
     private var currMusicCachedProgress = 0
+    
     /**
      * music control interface: initialized to null; type MusicControlInterface?.
      * 歌曲 control interface：初始值为 null；类型为 MusicControlInterface?。
@@ -211,6 +227,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
             }
             localProxyUrl
         } catch (e: Exception) {
+            // Keep the original URL when rewriting fails; the caller can still try to play it directly
+            // 重写失败时保留原始 URL，调用方仍可尝试直接播放
+            LogUtils.e("MediaPlayerProxy", "rewrite local proxy URL failed: $url", e)
             ""
         }
     }
@@ -335,7 +354,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
                             }
                         }
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        // Header parsing is best-effort; keep streaming even when Content-Length is missing
+                        // 响应头解析是尽力而为，缺少 Content-Length 也继续转发数据流
+                        LogUtils.w("MediaPlayerProxy", "parse buffered response header failed", e)
                     }
                     // Writes data received from the remote socket into the local socket for the media player to play
                     // 把远程socket拿到的数据用本地socket写到media player中播放
@@ -343,7 +364,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
                         outLocalSocket.write(remoteReply, 0, readLength)
                         outLocalSocket.flush()
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        // The player may have stopped and closed its socket; keep the loop tolerant and let the next read decide
+                        // 播放器可能已停止并关闭 socket，保持循环容错，由下一次读取决定是否结束
+                        LogUtils.w("MediaPlayerProxy", "write to local socket failed", e)
                     }
                     // Computes the buffered value on the seek bar for the current playback and refreshes the progress bar
                     // 计算当前播放时，其在seek bar上的缓冲值,并刷新进度条
@@ -356,7 +379,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
                             }
                         }
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        // Progress callbacks must never break the forwarding loop
+                        // 进度回调绝不能中断转发循环
+                        LogUtils.e("MediaPlayerProxy", "notify cached progress failed", e)
                     }
                     // Cache locally when local caching is needed
                     // 如果需要缓存数据到本地，就缓存到本地
@@ -364,7 +389,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
                         try {
                             fileOutputStream?.write(remoteReply, 0, readLength)
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            // Cache write failures are not fatal; the player can keep streaming
+                            // 缓存写入失败并不致命，播放器仍可继续边下边播
+                            LogUtils.w("MediaPlayerProxy", "write audio cache file failed", e)
                         }
                     }
                 }
@@ -379,6 +406,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
                     IoUtils.delete(file)
                 }
             } catch (e: Exception) {
+                // Stop and clean up when the client disconnects or a socket fails mid-stream
+                // 客户端断开或 socket 中途失败时，停止转发并清理本次缓存
+                LogUtils.w("MediaPlayerProxy", "stream forwarded data failed: $remoteUrl", e)
                 if (file != null) {
                     IoUtils.delete(file)
                 }
@@ -402,6 +432,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
                 remoteSocket.close()
             }
         } catch (e: Exception) {
+            // Reaching here means the proxy request could not even be established
+            // 走到这里说明代理请求在建立阶段就失败了
+            LogUtils.e("MediaPlayerProxy", "prepare proxy request failed: $remoteUrl", e)
             if (file != null) {
                 IoUtils.delete(file)
             }
@@ -470,7 +503,10 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
         // 关闭代理服务器 socket，使其 accept() 线程可以退出
         try {
             localServerSocket?.close()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // Closing is best-effort: the socket may already be closed by the accept thread
+            // 关闭操作尽力而为：socket 可能已被 accept 线程关闭
+            LogUtils.w("MediaPlayerProxy", "close local proxy socket failed", e)
         }
         localServerSocket = null
         // Drop buffering records and listener references
@@ -513,16 +549,19 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
                 // Handles real request info
                 // 处理真实请求信息
                 processTrueRequestInfo(remoteSocket, localSocket)
-            } catch (_: Exception) {
-            // finally releases the local proxy server socket
-            // finally 中释放本地代理服务器 socket
+            } catch (e: Exception) {
+                // A closed socket or a client disconnect ends this proxy request; cleanup happens in finally
+                // 关闭 socket 或客户端断开都会结束本次代理请求，收尾在 finally 中完成
+                LogUtils.w("proxy request ended: ${e.message}")
             } finally {
                 if (localServerSocket != null) {
                     try {
                         localServerSocket!!.close()
                         localServerSocket = null
                     } catch (e: IOException) {
-                        e.printStackTrace()
+                        // Already closed by release() or the system; nothing left to clean up
+                        // 可能已被 release() 或系统关闭，无需继续清理
+                        LogUtils.w("MediaPlayerProxy", "close local proxy socket in finally failed", e)
                     }
                 }
             }
@@ -564,13 +603,17 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
                 read = newRead
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Conversion is optional: the original cache file stays usable when it fails
+            // 转换属于可选优化：失败时保留原始缓存文件，仍可正常播放
+            LogUtils.e("MediaPlayerProxy", "convert cached audio file failed: ${file?.path}", e)
         } finally {
             try {
                 inputStream?.close()
                 fos?.close()
             } catch (e: Exception) {
-                e.printStackTrace()
+                // Streams are already leaving scope; only log the failed close
+                // 流对象即将离开作用域，仅记录关闭失败
+                LogUtils.w("MediaPlayerProxy", "close conversion streams failed", e)
             }
         }
     }
@@ -612,11 +655,17 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String,
                 localServerSocket!!.bind(socketAddress)
             }
         } catch (e: Exception) {
+            // The preferred port may be occupied; fall back to the next port once
+            // 首选端口可能被占用，回退尝试下一个端口一次
+            LogUtils.w("MediaPlayerProxy", "bind preferred proxy port $localProxyPort failed, retrying on ${localProxyPort + 1}", e)
             try {
                 localProxyPort++
                 localServerSocket = ServerSocket(localProxyPort, 0, InetAddress.getByName(LOCALHOST))
                 localServerSocket!!.reuseAddress = true
-            } catch (ignore: Exception) {
+            } catch (retryError: Exception) {
+                // Both ports are unavailable: leave the socket null so startProxy() fails gracefully
+                // 两个端口都不可用：保持 socket 为空，让 startProxy() 优雅失败
+                LogUtils.e("MediaPlayerProxy", "bind fallback proxy port $localProxyPort failed", retryError)
             }
         }
     }

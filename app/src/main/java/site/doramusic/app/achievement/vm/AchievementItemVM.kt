@@ -64,6 +64,7 @@ data class AchieveItemVM(
     val hot: Boolean = false,
     val modeTag: String? = null,
 ) {
+
     /**
      * card style: initialized to when (status); type CardStyle get().
      * 卡片 style：初始值为 when (status)；类型为 CardStyle get()。
@@ -97,11 +98,13 @@ data class AchieveItemVM(
      * 判断 ongoing：初始值为 status == AchieveStatus.ONGOING；类型为 Boolean get()。
      */
     val isOngoing: Boolean get() = status == AchStatus.ONGOING
+
     /**
      * is claimable: initialized to status == AchieveStatus.CLAIMABLE; type Boolean get().
      * 判断可领取：初始值为 status == AchieveStatus.CLAIMABLE；类型为 Boolean get()。
      */
     val isClaimable: Boolean get() = status == AchStatus.CLAIMABLE
+
     /**
      * is claimed: initialized to status == AchieveStatus.CLAIMED; type Boolean get().
      * 判断已领取：初始值为 status == AchieveStatus.CLAIMED；类型为 Boolean get()。
@@ -119,6 +122,7 @@ data class AchieveItemVM(
      * 关键行为：对数值做安全边界钳制。
      */
     companion object {
+
         /**
          * Handles of.
          * 处理的。

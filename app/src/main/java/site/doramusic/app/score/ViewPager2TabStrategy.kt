@@ -34,11 +34,13 @@ class ViewPager2TabStrategy(
      * 标签栏：被 setOnTabSelectListener、setCurrentTab 使用；初始值为 null；类型为 DoraTabBar?。
      */
     private var tabBar: DoraTabBar? = null
+
     /**
      * view pager: used by setCurrentItem, registerOnPageChangeCallback, OnPageChangeCallback, unregisterOnPageChangeCallback; initialized to null; type ViewPager2?.
      * 视图分页：被 setCurrentItem、registerOnPageChangeCallback、OnPageChangeCallback、unregisterOnPageChangeCallback 使用；初始值为 null；类型为 ViewPager2?。
      */
     private var viewPager: ViewPager2? = null
+
     /**
      * pager adapter: initialized to null; type BackgroundTabPagerAdapter?.
      * 分页适配器：初始值为 null；类型为 BackgroundTabPagerAdapter?。

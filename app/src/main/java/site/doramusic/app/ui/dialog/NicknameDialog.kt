@@ -53,20 +53,13 @@ class NicknameDialog(
      */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         requestWindowFeature(Window.FEATURE_NO_TITLE)
-
-        val view = LayoutInflater.from(context)
-            .inflate(R.layout.dialog_set_nickname, null)
-
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_set_nickname, null)
         setContentView(view)
-
         window?.apply {
-
             // Transparent background
             // 背景透明
             setBackgroundDrawableResource(android.R.color.transparent)
-
             // Width
             // 宽度
             setLayout(
@@ -74,27 +67,19 @@ class NicknameDialog(
                 WindowManager.LayoutParams.WRAP_CONTENT
             )
         }
-
         val title = view.findViewById<TextView>(R.id.tv_title)
         val input = view.findViewById<EditText>(R.id.et_nickname)
         val confirm = view.findViewById<TextView>(R.id.btn_confirm)
-
         title.text = context.getString(R.string.set_nickname)
-
         input.setText(currentNickname)
         input.setSelection(currentNickname.length)
         input.filters = arrayOf(InputFilter.LengthFilter(16))
-
         confirm.setOnClickListener {
-
-            val nickname = input.text.toString()
-                .trim()
-
+            val nickname = input.text.toString().trim()
             if (nickname.isEmpty()) {
                 input.error = "昵称不能为空"
                 return@setOnClickListener
             }
-
             onConfirm(nickname)
             dismiss()
         }

@@ -14,6 +14,7 @@ package site.doramusic.app.achievement
 
 import android.content.Context
 import dora.db.dao.DaoFactory
+import dora.util.LogUtils
 import dora.util.SPUtils
 import site.doramusic.app.achievement.data.AchievementDataSource
 import site.doramusic.app.conf.AppConfig
@@ -116,6 +117,10 @@ object AchievementBackfill {
             // Write the one-shot marker only when everything succeeds
             // 全部成功才落下一次性标记
             SPUtils.writeBoolean(app, KEY_BACKFILLED, true)
+        }.onFailure {
+            // Leave the marker unset so the backfill is retried on the next launch
+            // 不写入标记，使回填在下次启动时重试
+            LogUtils.e("AchievementBackfill", "backfill gallery achievement data failed", it)
         }
     }
 }

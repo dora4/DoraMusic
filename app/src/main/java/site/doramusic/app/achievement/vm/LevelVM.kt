@@ -31,11 +31,13 @@ data class LevelVM(
     val nextThreshold: Int = 50,
     val progress: Float = 0f,
 ) {
+
     /**
      * level text: used by get, getString; type String get().
      * 等级文本：被 get、getString 使用；类型为 String get()。
      */
     val levelText: String get() = GlobalContext.get().getString(R.string.ach_level_prefix, level)
+
     /**
      * threshold text: used by get, getString; type String get().
      * threshold 文本：被 get、getString 使用；类型为 String get()。
@@ -51,6 +53,7 @@ data class LevelVM(
      * 主要成员：NAME_RES、placeholder、nameOf、res。
      */
     companion object {
+
         /**
          * Holds the current name resource.
          * 保存当前的名称 res。

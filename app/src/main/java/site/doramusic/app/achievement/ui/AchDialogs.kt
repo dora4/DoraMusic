@@ -23,6 +23,7 @@ import android.view.Window
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import dora.util.LogUtils
 import site.doramusic.app.R
 import site.doramusic.app.achievement.AchCat
 import site.doramusic.app.achievement.AchHelper
@@ -171,6 +172,10 @@ object AchDialogs {
         runCatching {
             activity.startActivity(Intent.createChooser(intent,
                 activity.getString(R.string.select_sharing_method)))
+        }.onFailure {
+            // No activity can handle the share intent; log it instead of failing silently
+            // 没有任何 Activity 能处理分享 Intent：记录日志，不再静默失败
+            LogUtils.e("AchDialogs", "launch share chooser failed", it)
         }
     }
 

@@ -54,6 +54,7 @@ class AchievementViewModel(app: Application) : AndroidViewModel(app) {
      * 状态：被 initial、asStateFlow、copy、merge 使用。
      */
     private val _state = MutableStateFlow(AchievementState.initial())
+
     /**
      * state: used by asStateFlow; initialized to _state.asStateFlow(); type StateFlow<AchievementState>.
      * 状态：被 asStateFlow 使用；初始值为 _state.asStateFlow()；类型为 StateFlow<AchievementState>。

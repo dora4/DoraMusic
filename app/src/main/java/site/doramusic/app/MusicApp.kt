@@ -20,6 +20,15 @@ import dora.http.log.FormatLogInterceptor
 import dora.http.retrofit.RetrofitManager
 import dora.util.LogUtils
 import dora.util.ThreadUtils
+import dora.util.ToastUtils
+import io.reactivex.exceptions.UndeliverableException
+import io.reactivex.plugins.RxJavaPlugins
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import site.doramusic.app.achievement.data.UserAchievement
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.conf.AppConfig.Companion.CONNECT_TIMEOUT
@@ -98,11 +107,32 @@ class MusicApp : BaseApplication(), AppConfig {
      */
     override fun onCreate() {
         super.onCreate()
+        initRxErrorHandler()
         init()
         // Lazy loading
         // 懒加载
         ThreadUtils.lazyLoad {
             isAppInitialized = true
+        }
+    }
+
+    /**
+     * Installs the RxJava error handler so exceptions from disposed or error-less subscribers do not crash the app.
+     * 安装 RxJava 全局错误处理，避免已释放或未提供 onError 的订阅方抛出异常导致崩溃。
+     */
+    private fun initRxErrorHandler() {
+        RxJavaPlugins.setErrorHandler { throwable ->
+            // Unwrap RxJava's wrapper when an event cannot be delivered to a disposed observer
+            // 事件无法投递给已释放的观察者时，拆开 RxJava 的外层包装
+            val error = if (throwable is UndeliverableException) throwable.cause ?: throwable else throwable
+            if (error is VirtualMachineError) {
+                // Fatal VM errors (such as OutOfMemoryError) must keep propagating
+                // 虚拟机级致命错误（例如 OutOfMemoryError）必须继续向上抛出
+                throw error
+            }
+            // Log the real cause with its stack trace and keep the process alive
+            // 记录真实原因及堆栈，并保持进程继续运行
+            LogUtils.e("MusicApp", "undeliverable RxJava exception", error)
         }
     }
 

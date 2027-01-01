@@ -51,11 +51,13 @@ class ProtocolActivity : BaseSkinActivity<ActivityProtocolBinding>() {
      * web 视图：被 destroy 使用；初始值为 null；类型为 WebView?。
      */
     private var webView: WebView? = null
+
     /**
      * title: used by getStringExtra; initialized to null; type String?.
      * 标题：被 getStringExtra 使用；初始值为 null；类型为 String?。
      */
     private var title: String? = null
+    
     /**
      * preferences manager: type PrefsManager.
      * 偏好设置管理器：类型为 PrefsManager。

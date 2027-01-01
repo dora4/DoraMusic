@@ -149,7 +149,7 @@ dependencies {
 
     // Dora suite
     // Dora全家桶
-    implementation("com.github.dora4:dora:1.3.71")
+    implementation("com.github.dora4:dora:1.3.72")
     implementation("com.github.dora4:dora-arouter-support:1.11")
     implementation("com.github.dora4:dora-firebase-support:1.14")
     implementation("com.github.dora4:dora-brvah-support:1.6")

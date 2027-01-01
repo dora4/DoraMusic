@@ -51,11 +51,13 @@ data class PlayerBackground(
          * 背景类型 system：不可变常量；初始值为 0。
          */
         const val BACKGROUND_TYPE_SYSTEM = 0
+
         /**
          * background type gallery: immutable constant; initialized to 1.
          * 背景类型图鉴：不可变常量；初始值为 1。
          */
         const val BACKGROUND_TYPE_GALLERY = 1
+
         /**
          * background type mall: immutable constant; initialized to 2.
          * 背景类型 mall：不可变常量；初始值为 2。

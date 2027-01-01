@@ -44,6 +44,7 @@ import androidx.lifecycle.lifecycleScope
 import dora.http.DoraHttp.net
 import dora.http.DoraHttp.result
 import dora.util.ApkUtils
+import dora.util.LogUtils
 import dora.util.RxBus
 import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.AppConfig.Companion.CHANNEL_CN
@@ -68,6 +69,7 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
      * 偏好设置管理器：类型为 PrefsManager。
      */
     private lateinit var prefsManager: PrefsManager
+
     /**
      * update dialog: initialized to null; type DoraLoadingDialog?.
      * 更新对话框：初始值为 null；类型为 DoraLoadingDialog?。
@@ -430,7 +432,11 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                             try {
                                 startActivity(intent)
-                            } catch (ignore: ActivityNotFoundException) {
+                            } catch (e: ActivityNotFoundException) {
+                                // No app can open the download page: show a hint so the user knows why nothing happened
+                                // 没有应用能打开下载页：给出提示，让用户知道为何没有反应
+                                LogUtils.w("SettingsActivity", "open update download link failed: ${appInfo.downloadUrl}", e)
+                                showShortToast(getString(R.string.failed_to_open_link))
                             }
                         } else {
                             showShortToast(getString(R.string.already_latest_version))

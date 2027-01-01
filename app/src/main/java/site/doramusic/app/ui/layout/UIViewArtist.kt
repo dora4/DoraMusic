@@ -52,31 +52,37 @@ class UIViewArtist(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(d
      * rv 歌手：被 findViewById、addItemDecoration 使用；类型为 RecyclerView。
      */
     private lateinit var rvArtist: RecyclerView
+
     /**
      * title bar: used by findViewById, applyViewTheme, setOnIconClickListener; type DoraTitleBar.
      * 标题栏：被 findViewById、applyViewTheme、setOnIconClickListener 使用；类型为 DoraTitleBar。
      */
     private lateinit var titleBar: DoraTitleBar
+
     /**
      * adapter: used by getItem; type ArtistItemAdapter.
      * 适配器：被 getItem 使用；类型为 ArtistItemAdapter。
      */
     private lateinit var adapter: ArtistItemAdapter
+
     /**
      * status bar artist: used by findViewById, LayoutParams, applyViewTheme; type View.
      * 状态栏歌手：被 findViewById、LayoutParams、applyViewTheme 使用；类型为 View。
      */
     private lateinit var statusBarArtist: View
+
     /**
      * lv artist: used by findViewById, setOnLetterChangeListener; type DoraLetterView.
      * lv 歌手：被 findViewById、setOnLetterChangeListener 使用；类型为 DoraLetterView。
      */
     private lateinit var lvArtist: DoraLetterView
+
     /**
      * tv artist dialog: used by findViewById; type TextView.
      * tv 歌手对话框：被 findViewById 使用；类型为 TextView。
      */
     private lateinit var tvArtistDialog: TextView
+
     /**
      * artist dao: used by getDao, selectAll; initialized to DaoFactory.getDao(Artist::class.java).
      * 歌手 DAO：被 getDao、selectAll 使用；初始值为 DaoFactory.getDao(Artist::class.java)。

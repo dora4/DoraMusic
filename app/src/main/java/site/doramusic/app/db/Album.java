@@ -48,21 +48,25 @@ public class Album implements OrmTable, Parcelable, Sort {
      * 列 ID：被 putInt、getInt 使用；不可变常量；初始值为 "_id"。
      */
     public static final String COLUMN_ID = "_id";
+
     /**
      * column album name: used by putString, getString; immutable constant; initialized to "album_name".
      * 列专辑名称：被 putString、getString 使用；不可变常量；初始值为 "album_name"。
      */
     public static final String COLUMN_ALBUM_NAME = "album_name";
+
     /**
      * column album ID: used by putInt, getInt; immutable constant; initialized to "album_id".
      * 列专辑 ID：被 putInt、getInt 使用；不可变常量；初始值为 "album_id"。
      */
     public static final String COLUMN_ALBUM_ID = "album_id";
+
     /**
      * column number of songs: used by putInt, getInt; immutable constant; initialized to "number_of_songs".
      * 列 number 的 songs：被 putInt、getInt 使用；不可变常量；初始值为 "number_of_songs"。
      */
     public static final String COLUMN_NUMBER_OF_SONGS = "number_of_songs";
+
     /**
      * column album cover path: used by putString, getString; immutable constant; initialized to "album_cover_path".
      * 列专辑封面路径：被 putString、getString 使用；不可变常量；初始值为 "album_cover_path"。
@@ -133,13 +137,13 @@ public class Album implements OrmTable, Parcelable, Sort {
         return 0;
     }
 
-
     /**
      * Creates a new Album instance.
      * 创建新的 Album 实例。
      */
     public Album() {
     }
+    
     /**
      * Writes to parcel.
      * 写入转为 Parcel。

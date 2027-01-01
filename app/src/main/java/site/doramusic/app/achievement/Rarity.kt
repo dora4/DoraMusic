@@ -42,6 +42,7 @@ enum class Rarity(val value: String, val label: String, val points: Int) {
      * 主要成员：of。
      */
     companion object {
+
         /**
          * Handles of.
          * 处理的。

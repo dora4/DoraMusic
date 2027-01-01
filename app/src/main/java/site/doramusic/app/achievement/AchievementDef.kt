@@ -13,6 +13,7 @@
 package site.doramusic.app.achievement
 
 import dora.util.GlobalContext
+import dora.util.LogUtils
 import site.doramusic.app.R
 
 /**
@@ -36,6 +37,7 @@ import site.doramusic.app.R
  * 关键行为：用 try/catch 包裹有风险的操作，失败时降级而非抛出异常；捕获失败，保证调用方流程继续执行。
  */
 object AchText {
+
     /**
      * Handles name.
      * 处理名称。
@@ -47,6 +49,7 @@ object AchText {
      * @return 返回string
      */
     fun name(key: String, fallback: String): String = resolve("ach_name_$key", fallback)
+
     /**
      * Handles desc.
      * 处理描述。
@@ -80,6 +83,9 @@ object AchText {
         val id = ctx.resources.getIdentifier(resName, "string", ctx.packageName)
         if (id != 0) ctx.getString(id) else fallback
     } catch (t: Throwable) {
+        // Resource lookup is a nice-to-have: fall back to the JSON text when the resource cannot be resolved
+        // 资源查找属于可选优化：解析失败时退回展示 JSON 原文
+        LogUtils.w("AchievementDef", "resolve string resource failed: $resName", t)
         fallback
     }
 }
@@ -158,31 +164,37 @@ data class AchievementDef(
  * 主要成员：ALL、LISTEN、SIGN、GALLERY、EXPLORE、MASTER、categories、tabs。
  */
 object AchCat {
+
     /**
      * all: used by get, getString; immutable constant; initialized to "all".
      * 全部：被 get、getString 使用；不可变常量；初始值为 "all"。
      */
     const val ALL = "all"
+
     /**
      * listen: used by get, getString; immutable constant; initialized to "listen".
      * listen：被 get、getString 使用；不可变常量；初始值为 "listen"。
      */
     const val LISTEN = "listen"
+
     /**
      * sign: used by get, getString; immutable constant; initialized to "sign".
      * 签名：被 get、getString 使用；不可变常量；初始值为 "sign"。
      */
     const val SIGN = "sign"
+
     /**
      * gallery: used by get, getString; immutable constant; initialized to "gallery".
      * 图鉴：被 get、getString 使用；不可变常量；初始值为 "gallery"。
      */
     const val GALLERY = "gallery"
+
     /**
      * explore: used by get, getString; immutable constant; initialized to "explore".
      * 探索：被 get、getString 使用；不可变常量；初始值为 "explore"。
      */
     const val EXPLORE = "explore"
+
     /**
      * master: used by get, getString; immutable constant; initialized to "master".
      * master：被 get、getString 使用；不可变常量；初始值为 "master"。

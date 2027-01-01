@@ -52,16 +52,19 @@ class UIViewFolder(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(d
      * 状态栏文件夹：被 findViewById、LayoutParams、applyViewTheme 使用；类型为 View。
      */
     private lateinit var statusBarFolder: View
+
     /**
      * title bar: used by findViewById, applyViewTheme, setOnIconClickListener; type DoraTitleBar.
      * 标题栏：被 findViewById、applyViewTheme、setOnIconClickListener 使用；类型为 DoraTitleBar。
      */
     private lateinit var titleBar: DoraTitleBar
+
     /**
      * adapter: used by getItem; type FolderItemAdapter.
      * 适配器：被 getItem 使用；类型为 FolderItemAdapter。
      */
     private lateinit var adapter: FolderItemAdapter
+
     /**
      * rv folder: used by findViewById, addItemDecoration; type RecyclerView.
      * rv 文件夹：被 findViewById、addItemDecoration 使用；类型为 RecyclerView。
@@ -73,11 +76,13 @@ class UIViewFolder(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(d
      * lv 文件夹：被 findViewById、setOnLetterChangeListener 使用；类型为 DoraLetterView。
      */
     private lateinit var lvFolder: DoraLetterView
+
     /**
      * tv folder dialog: used by findViewById; type TextView.
      * tv 文件夹对话框：被 findViewById 使用；类型为 TextView。
      */
     private lateinit var tvFolderDialog: TextView
+
     /**
      * folder dao: used by getDao, selectAll; initialized to DaoFactory.getDao(Folder::class.java).
      * 文件夹 DAO：被 getDao、selectAll 使用；初始值为 DaoFactory.getDao(Folder::class.java)。

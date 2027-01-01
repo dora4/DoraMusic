@@ -21,21 +21,25 @@ package site.doramusic.app.lrc
  * 主要成员：musicId、musicName、musicArtist、lrc。
  */
 class DoraLyric {
+
     /**
      * music ID: initialized to null; type String?.
      * 歌曲 ID：初始值为 null；类型为 String?。
      */
     var musicId: String? = null
+
     /**
      * music name: initialized to null; type String?.
      * 歌曲名称：初始值为 null；类型为 String?。
      */
     var musicName: String? = null
+
     /**
      * music artist: initialized to null; type String?.
      * 歌曲歌手：初始值为 null；类型为 String?。
      */
     var musicArtist: String? = null
+    
     /**
      * lyric: initialized to null; type String?.
      * 歌词：初始值为 null；类型为 String?。

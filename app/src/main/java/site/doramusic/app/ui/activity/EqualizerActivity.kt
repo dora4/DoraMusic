@@ -21,6 +21,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.lifecycle.lifecycleScope
 import com.alibaba.android.arouter.facade.annotation.Route
+import dora.util.LogUtils
 import dora.util.StatusBarUtils
 import dora.widget.DoraEqualizerView
 import site.doramusic.app.R
@@ -196,6 +197,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                 result[i] = parts[i].trim().toInt()
             }
         } catch (e: NumberFormatException) {
+            // Saved value is corrupted: fall back to flat (all zero) bands instead of crashing
+            // 已保存的数值损坏：回退到全 0 的平坦曲线，而不是崩溃
+            LogUtils.w("EqualizerActivity", "parse saved equalizer decibels failed: $raw", e)
             return IntArray(size)
         }
         return result
@@ -260,7 +264,6 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         binding.rbEqualizerElectronic.buttonDrawable = BitmapDrawable()
         binding.rbEqualizerRock.buttonDrawable = BitmapDrawable()
         binding.rbEqualizerCountry.buttonDrawable = BitmapDrawable()
-
         val skinThemeColor = ThemeSelector.getThemeColor(this)
         binding.evEqualizer.setThemeColor(skinThemeColor)
         val colors = intArrayOf(skinThemeColor, Color.WHITE)
@@ -280,7 +283,6 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         binding.evEqualizer.setDecibels(decibels)
         binding.evEqualizer.setFreqs(equalizerFreq)
         binding.evEqualizer.setOnUpdateDecibelListener(this)
-
         binding.rgEqualizer.setOnCheckedChangeListener { _, checkedId ->
             // Remembers the selected preset type and jumps straight to that tab next time
             // 记住选中的预设类型，下次进入直接定位到该 tab
@@ -493,6 +495,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         // Turn the equalizer off
         // 关闭均衡器
         val EQ_PRESET_OFF = intArrayOf(0, 0, 0, 0, 0)
+
         /**
          * equalizer preset pop: initialized to intArrayOf(3, 2, -2, 2, 3).
          * 均衡器 preset pop：初始值为 intArrayOf(3, 2, -2, 2, 3)。
@@ -500,6 +503,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         // Pop: low+ and high+ with recessed mids, shallow V
         // 流行，低+、高+，中间收，浅V
         val EQ_PRESET_POP = intArrayOf(3, 2, -2, 2, 3)
+
         /**
          * equalizer preset dance: initialized to intArrayOf(6, 3, -1, 2, 1).
          * 均衡器 preset dance：初始值为 intArrayOf(6, 3, -1, 2, 1)。
@@ -507,6 +511,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         // Dance: low boost, punchy kick
         // 舞曲，低频增益，底鼓有力
         val EQ_PRESET_DANCE = intArrayOf(6, 3, -1, 2, 1)
+
         /**
          * equalizer preset blues: initialized to intArrayOf(2, -2, -1, 2, 2).
          * 均衡器 preset blues：初始值为 intArrayOf(2, -2, -1, 2, 2)。
@@ -514,6 +519,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         // Blues: slight low and high lift, recessed mids
         // 蓝调，微微抬低、高，收中频
         val EQ_PRESET_BLUES = intArrayOf(2, -2, -1, 2, 2)
+
         /**
          * equalizer preset classical: initialized to intArrayOf(-7, -2, 0, 7, 8).
          * 均衡器 preset classical：初始值为 intArrayOf(-7, -2, 0, 7, 8)。
@@ -521,6 +527,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         // Classical: cut low frequencies for clarity, lift high overtones
         // 古典，压低低频防浑浊，抬高频泛音
         val EQ_PRESET_CLASSICAL = intArrayOf(-7, -2, 0, 7, 8)
+
         /**
          * equalizer preset jazz: initialized to intArrayOf(5, 3, -3, -1, -2).
          * 均衡器 preset jazz：初始值为 intArrayOf(5, 3, -3, -1, -2)。
@@ -528,6 +535,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         // Jazz: lift the low-end bass, tame highs to avoid harshness
         // 爵士，抬低频贝斯，收高频防刺耳
         val EQ_PRESET_JAZZ = intArrayOf(5, 3, -3, -1, -2)
+
         /**
          * equalizer preset slow rock: initialized to intArrayOf(4, 3, -2, -3, 1).
          * 均衡器 preset slow rock：初始值为 intArrayOf(4, 3, -2, -3, 1)。
@@ -535,6 +543,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         // Slow rock: restrained low boost, no distortion
         // 慢摇，低频增益克制，不破
         val EQ_PRESET_SLOW_ROCK = intArrayOf(4, 3, -2, -3, 1)
+
         /**
          * equalizer preset electronic: initialized to intArrayOf(6, 2, 3, 2, -2).
          * 均衡器 preset electronic：初始值为 intArrayOf(6, 2, 3, 2, -2)。
@@ -542,6 +551,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         // Electronic: low and mid boost, EDM kick and synths
         // 电子，低频+中频增益，EDM底鼓、合成器
         val EQ_PRESET_ELECTRONIC = intArrayOf(6, 2, 3, 2, -2)
+
         /**
          * equalizer preset rock: initialized to intArrayOf(5, 3, 2, -1, -3).
          * 均衡器 preset rock：初始值为 intArrayOf(5, 3, 2, -1, -3)。
@@ -549,6 +559,7 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
         // Rock: low and mid boost, solid and punchy
         // 摇滚，低、中增益，扎实有力
         val EQ_PRESET_ROCK = intArrayOf(5, 3, 2, -1, -3)
+
         /**
          * equalizer preset country: initialized to intArrayOf(3, 2, -2, -1, 4).
          * 均衡器 preset country：初始值为 intArrayOf(3, 2, -2, -1, 4)。

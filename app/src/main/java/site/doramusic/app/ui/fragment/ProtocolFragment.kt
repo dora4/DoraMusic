@@ -25,6 +25,7 @@ import android.widget.TextView
 
 import site.doramusic.app.R
 import androidx.core.graphics.drawable.toDrawable
+import dora.util.LogUtils
 
 /**
  * ProtocolFragment — UI page (Fragment).
@@ -43,26 +44,31 @@ class ProtocolFragment : DialogFragment(), View.OnClickListener {
      * 回调：被 onAgree、onDisagree 使用；初始值为 null；类型为 Callback?。
      */
     private var callback: Callback? = null
+
     /**
      * protocol callback: used by onPrivacyPolicy, onServiceProtocol; initialized to null; type ProtocolCallback?.
      * 协议回调：被 onPrivacyPolicy、onServiceProtocol 使用；初始值为 null；类型为 ProtocolCallback?。
      */
     private var protocolCallback: ProtocolCallback? = null
+
     /**
      * tv protocol privacy policy: used by setOnClickListener; initialized to null; type TextView?.
      * tv 协议隐私 policy：被 setOnClickListener 使用；初始值为 null；类型为 TextView?。
      */
     private var tvProtocolPrivacyPolicy: TextView? = null
+
     /**
      * tv protocol service protocol: used by findViewById, setOnClickListener; initialized to null; type TextView?.
      * tv 协议服务协议：被 findViewById、setOnClickListener 使用；初始值为 null；类型为 TextView?。
      */
     private var tvProtocolServiceProtocol: TextView? = null
+
     /**
      * tv protocol disagree: used by setOnClickListener; initialized to null; type TextView?.
      * tv 协议 disagree：被 setOnClickListener 使用；初始值为 null；类型为 TextView?。
      */
     private var tvProtocolDisagree: TextView? = null
+    
     /**
      * tv protocol agree: used by setOnClickListener; initialized to null; type TextView?.
      * tv 协议 agree：被 setOnClickListener 使用；初始值为 null；类型为 TextView?。
@@ -189,9 +195,10 @@ class ProtocolFragment : DialogFragment(), View.OnClickListener {
     ) {
         try {
             super.show(manager, tag)
-        // do nothing
-        // 不做任何处理
         } catch (e: Exception) {
+            // State was already saved before the dialog could show: keep the current page alive and log the failure
+            // 对话框显示前状态已保存：保持当前页面不崩溃，并记录失败
+            LogUtils.w("ProtocolFragment", "show protocol dialog failed", e)
         }
     }
 

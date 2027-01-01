@@ -12,6 +12,7 @@
  */
 package site.doramusic.app.achievement.data
 
+import dora.util.LogUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +40,7 @@ object PointsRepo {
     /** Used by the notes balance at the top of the page, injectable by business code; shows 0 otherwise */
     /** 页面顶部「音符」余额展示用，业务侧可注入；不注入就显示 0 */
     private val _notes = MutableStateFlow(0)
+
     /**
      * notes: used by asStateFlow; initialized to _notes.asStateFlow(); type StateFlow<Int>.
      * notes：被 asStateFlow 使用；初始值为 _notes.asStateFlow()；类型为 StateFlow<Int>。
@@ -78,7 +80,11 @@ object PointsRepo {
     fun installNotesProvider(provider: () -> Int) {
         // Turns a throwing operation into a Result instead of crashing
         // 将可能抛异常的操作转换为 Result，避免崩溃
-        runCatching { _notes.value = provider() }
+        runCatching { _notes.value = provider() }.onFailure {
+            // Keep the previous notes value when the provider throws
+            // provider 抛异常时保留上一次的音符数量
+            LogUtils.w("PointsRepo", "read notes from provider failed", it)
+        }
     }
 
     /**
@@ -94,7 +100,11 @@ object PointsRepo {
     fun refreshAchievementNotes(provider: () -> Int) {
         // Turns a throwing operation into a Result instead of crashing
         // 将可能抛异常的操作转换为 Result，避免崩溃
-        runCatching { _notes.value = provider() }
+        runCatching { _notes.value = provider() }.onFailure {
+            // Refresh failures are non-fatal: the UI keeps the last known value
+            // 刷新失败不影响主流程：界面继续显示上一次的数值
+            LogUtils.w("PointsRepo", "refresh notes via provider failed", it)
+        }
     }
 
     /**
@@ -110,6 +120,10 @@ object PointsRepo {
         // 将可能抛异常的操作转换为 Result，避免崩溃
         runCatching {
             _notes.value = PointsManager.getTotalPoints()
+        }.onFailure {
+            // Keep the previous value when the local points store cannot be read
+            // 本地积分存储读取失败时保留上一次的数值
+            LogUtils.w("PointsRepo", "read total points failed", it)
         }
     }
 
@@ -127,6 +141,10 @@ object PointsRepo {
         if (reward <= 0) return
         // Turns a throwing operation into a Result instead of crashing
         // 将可能抛异常的操作转换为 Result，避免崩溃
-        runCatching { sink(reward) }
+        runCatching { sink(reward) }.onFailure {
+            // The reward is already granted, so a failed sink only loses one notification update
+            // 奖励已发放完成，sink 失败只影响一次通知刷新
+            LogUtils.w("PointsRepo", "notify granted reward failed: $reward", it)
+        }
     }
 }

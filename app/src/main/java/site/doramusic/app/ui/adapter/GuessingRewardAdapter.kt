@@ -38,6 +38,7 @@ class GuessingRewardAdapter(
     R.layout.item_guessing_reward,
     data
 ) {
+
     /**
      * Converts the target.
      * 转换目标。
