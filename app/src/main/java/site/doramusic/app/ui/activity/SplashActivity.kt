@@ -45,6 +45,18 @@ import site.doramusic.app.util.PrefsManager
 class SplashActivity : BaseSkinActivity<ActivitySplashBinding>() {
 
     /**
+     * handler: drives the initialization polling loop; initialized to Handler(Looper.getMainLooper()); type Handler.
+     * 处理器：驱动初始化轮询循环；初始值为 Handler(Looper.getMainLooper())；类型为 Handler。
+     */
+    private val handler = Handler(Looper.getMainLooper())
+
+    /**
+     * is launched: prevents duplicate navigation to the main screen; initialized to false; type Boolean.
+     * 判断已跳转：防止重复进入主界面；初始值为 false；类型为 Boolean。
+     */
+    private var isLaunched = false
+
+    /**
      * Callback for set status bar.
      * 设置状态栏的回调。
      * @return the resulting fun
@@ -79,7 +91,18 @@ class SplashActivity : BaseSkinActivity<ActivitySplashBinding>() {
      * @return 返回函数
      */
     private fun launchMain() {
+        // Ignore late callbacks once the activity is finishing or already navigating
+        // 页面正在结束或已开始跳转时忽略迟到的回调
+        if (isLaunched || isFinishing || isDestroyed) {
+            return
+        }
         AuthManager.checkToken {
+            // The token check is asynchronous: re-check before touching the Activity
+            // Token 校验是异步的：操作 Activity 前再检查一次
+            if (isLaunched || isFinishing || isDestroyed) {
+                return@checkToken
+            }
+            isLaunched = true
             // Always follow the dark mode saved in the app
             // 始终以软件保存的暗色模式为准
             if (SPUtils.readBoolean(this@SplashActivity, PrefsManager.PREFS_DAY_NIGHT_MODE)) {
@@ -102,9 +125,13 @@ class SplashActivity : BaseSkinActivity<ActivitySplashBinding>() {
      * @return 返回函数
      */
     private fun splashLoading() {
-        val handler = Handler(Looper.getMainLooper())
         val runnable = object : Runnable {
             override fun run() {
+                // Stop polling when the page is no longer active
+                // 页面不再活跃时停止轮询
+                if (isFinishing || isDestroyed) {
+                    return
+                }
                 if (MusicApp.isAppInitialized) {
                     launchMain()
                 } else {
@@ -126,6 +153,9 @@ class SplashActivity : BaseSkinActivity<ActivitySplashBinding>() {
      * @return 返回函数
      */
     override fun onDestroy() {
+        // Remove pending polling callbacks so the destroyed Activity is not retained
+        // 移除待执行的轮询回调，避免已销毁的 Activity 被持有
+        handler.removeCallbacksAndMessages(null)
         super.onDestroy()
         MusicUtils.clearCache()
     }

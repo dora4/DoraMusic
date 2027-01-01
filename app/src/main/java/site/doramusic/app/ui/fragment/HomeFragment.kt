@@ -367,8 +367,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 override fun onButtonClick(eventType: String) {
                 }
             })
-        MediaManager.connectToMediaService(requireContext())
-        MediaManager.setPlaybackCompletionListener(this)
         defaultArtwork = BitmapFactory.decodeResource(
             resources,
             R.drawable.bottom_bar_cover_bg
@@ -379,6 +377,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
         musicPlay = UIMusicPlay(this, uiManager)
         musicTimer = MusicTimer(bottomBar.handler, musicPlay.handler)
         musicPlay.setMusicPlaybackTimer(musicTimer)
+        // Bind the service only after the pages exist, so an immediate connect callback can initialize the bottom bar
+        // 页面全部创建后再绑定服务，确保立即回调时底部控制条已完成初始化
+        MediaManager.connectToMediaService(requireContext())
+        MediaManager.setPlaybackCompletionListener(this)
         if (!prefsManager.isBannerClosed()) {
             loadAdvertisements(binding)
         }
@@ -422,17 +424,29 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
             // Branches by state or type to handle each case
             // 按状态或类型分支处理不同场景
             when (position) {
-                0 // My Music
+                // My Music
+                // 我的音乐
+                0
                     -> from = AppConfig.ROUTE_START_FROM_LOCAL
-                1 // artists
+                // artists
+                // 歌手
+                1
                     -> from = AppConfig.ROUTE_START_FROM_ARTIST
-                2 // albums
+                // albums
+                // 专辑
+                2
                     -> from = AppConfig.ROUTE_START_FROM_ALBUM
-                3 // folders
+                // folders
+                // 文件夹
+                3
                     -> from = AppConfig.ROUTE_START_FROM_FOLDER
-                4 // My Favorites
+                // My Favorites
+                // 我的收藏
+                4
                     -> from = AppConfig.ROUTE_START_FROM_FAVORITE
-                5 // recently played
+                // recently played
+                // 最近播放
+                5
                     -> from = AppConfig.ROUTE_START_FROM_LATEST
             }
             uiManager.setContentType(from)
@@ -675,6 +689,55 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 binding.tvAnnualCount.text = ctx.resources.getQuantityString(R.plurals.stat_song, year.totalCount, year.totalCount)
             }
         }
+    }
+
+    /**
+     * Releases page-scoped resources when the view hierarchy is destroyed.
+     * 视图层级销毁时释放页面级资源。
+     * Notes:
+     * 说明：
+     * - Clears the playback completion listener so MediaManager does not retain the destroyed Fragment.
+     * - 清空播放完成监听器，避免 MediaManager 继续持有已销毁的 Fragment。
+     * - Stops the playback timer and releases the player page, bottom bar and page manager.
+     * - 停止播放计时器，并释放播放页、底部控制条与页面管理器。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    override fun onDestroyView() {
+        // Detach from the service callback before the view is gone
+        // 在视图销毁前解除服务回调绑定
+        MediaManager.setPlaybackCompletionListener(null)
+        // Stop timer ticks that would otherwise post to dead handlers
+        // 停止计时器，避免继续向失效的 Handler 投递消息
+        if (::musicTimer.isInitialized) {
+            musicTimer.stopTimer()
+        }
+        // Release the player page, bottom bar and page manager in dependency order
+        // 按依赖顺序释放播放页、底部控制条与页面管理器
+        // Each field is checked first: the view may be destroyed before initData finishes
+        // 先判断字段是否已初始化：视图可能在 initData 完成前就被销毁
+        if (::musicPlay.isInitialized) {
+            musicPlay.dispose()
+        }
+        if (::bottomBar.isInitialized) {
+            bottomBar.dispose()
+        }
+        if (::uiManager.isInitialized) {
+            uiManager.dispose()
+        }
+        // Dismiss a tips dialog that may still be attached to the window
+        // 关闭可能仍附着在窗口上的提示弹窗
+        if (::tipDialog.isInitialized) {
+            runCatching {
+                if (tipDialog.isShowing) {
+                    tipDialog.dismiss()
+                }
+            }
+        }
+        // Detach the adapter so the RecyclerView does not hold the Fragment
+        // 解绑适配器，避免 RecyclerView 继续持有 Fragment
+        mBinding.rvHomeModule.adapter = null
+        super.onDestroyView()
     }
 
     /**

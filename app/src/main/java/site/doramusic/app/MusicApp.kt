@@ -138,7 +138,9 @@ class MusicApp : BaseApplication(), AppConfig {
                 // Turns a throwing operation into a Result instead of crashing
                 // 将可能抛异常的操作转换为 Result，避免崩溃
                 runCatching {
-                    withTimeout(1_000.milliseconds) { initializePayment() } // 1秒超时
+                    // 1-second timeout
+                    // 1 秒超时
+                    withTimeout(1_000.milliseconds) { initializePayment() }
                 }
             }
             val endTime = System.currentTimeMillis()
@@ -160,10 +162,18 @@ class MusicApp : BaseApplication(), AppConfig {
     private fun init() {
         val startTime = System.currentTimeMillis()
         LogUtils.d("init start time:$startTime")
-        initDatabase()    // initializes the SQLite database tables
-        initAuth()  // initializes the Dora Chat auth SDK
-        initHttpClient()   // initializes the network stack
-        initPlayerBackground()  // initializes the player background packs
+        // initializes the SQLite database tables
+        // 初始化 SQLite 数据库表
+        initDatabase()
+        // initializes the Dora Chat auth SDK
+        // 初始化 Dora Chat 鉴权 SDK
+        initAuth()
+        // initializes the network stack
+        // 初始化网络栈
+        initHttpClient()
+        // initializes the player background packs
+        // 初始化播放器背景包
+        initPlayerBackground()
         val endTime = System.currentTimeMillis()
         LogUtils.d("init end time:$endTime,cost ${(endTime - startTime) / 1000.0}s")
     }
@@ -307,24 +317,54 @@ class MusicApp : BaseApplication(), AppConfig {
      */
     private fun initDatabase() {
         Orm.init(this, OrmConfig.Builder()
-            .database(DB_NAME)      // custom database name
-            .version(DB_VERSION)    // increments starting at 1
+            // custom database name
+            // 自定义数据库名称
+            .database(DB_NAME)
+            // increments starting at 1
+            // 从 1 开始递增
+            .version(DB_VERSION)
             // The tables managed
             // 所管理的表
             .tables(
-                Music::class.java,  // songs
-                Artist::class.java, // Artists
-                Album::class.java,  // albums
-                Folder::class.java, // folders
-                Donation::class.java,  // donation records
-                DownloadTask::class.java,   // download task queue (currently unused)
-                DoraUserInfo::class.java, // user profile
-                GalleryCard::class.java,   // gallery card
-                UserPoints::class.java, // user points
-                PointsRecord::class.java,    // points change records
-                PlayRecord::class.java,  // playback records
-                CheckIn::class.java, // daily check-in
-                UserAchievement::class.java // user achievements
+                // songs
+                // 歌曲
+                Music::class.java,
+                // Artists
+                // 歌手
+                Artist::class.java,
+                // albums
+                // 专辑
+                Album::class.java,
+                // folders
+                // 文件夹
+                Folder::class.java,
+                // donation records
+                // 捐赠记录
+                Donation::class.java,
+                // download task queue (currently unused)
+                // 下载任务队列（当前未使用）
+                DownloadTask::class.java,
+                // user profile
+                // 用户资料
+                DoraUserInfo::class.java,
+                // gallery card
+                // 图鉴卡片
+                GalleryCard::class.java,
+                // user points
+                // 用户音符
+                UserPoints::class.java,
+                // points change records
+                // 音符变动记录
+                PointsRecord::class.java,
+                // playback records
+                // 播放记录
+                PlayRecord::class.java,
+                // daily check-in
+                // 每日签到
+                CheckIn::class.java,
+                // user achievements
+                // 用户成就
+                UserAchievement::class.java
             )
             .build())
     }

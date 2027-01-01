@@ -116,8 +116,25 @@ class LyricScroller {
      * @param listener listener that receives the result or state change
      * @param listener 接收结果或状态变化的监听器
      */
-    fun setLyricPlaybackListener(listener: LyricListener) {
+    fun setLyricPlaybackListener(listener: LyricListener?) {
         lyricListener = listener
+    }
+
+    /**
+     * Releases the listener and the parsed lyric lines held by the scroller.
+     * 释放滚动器持有的监听器与已解析歌词。
+     * Called when the player page is disposed so the detached views can be collected.
+     * 播放页释放时调用，使已分离的视图能够被回收。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    fun release() {
+        // Clear the callback first so later notifyTime calls do nothing
+        // 先清空回调，后续 notifyTime 调用不再产生任何动作
+        lyricListener = null
+        lines.clear()
+        indexOfCurrentSentence = -1
+        hasLocalLyric = false
     }
 
     /**
@@ -219,7 +236,9 @@ class LyricScroller {
     fun notifyTime(millisecond: Long) {
         if (hasLocalLyric && (lines.isNotEmpty())) {
             val newLyricIndex = seekSentenceIndex(millisecond)
-            if (newLyricIndex != -1 && newLyricIndex != indexOfCurrentSentence) { // when the found lyric is not the current sentence
+            // when the found lyric is not the current sentence
+            // 当找到的歌词不是当前句时
+            if (newLyricIndex != -1 && newLyricIndex != indexOfCurrentSentence) {
                 // Notify that the lyric has moved to another line!
                 // 告诉一声，歌词已经变成另外一句啦！
                 lyricListener?.onLyricSentenceChanged(newLyricIndex)
@@ -248,12 +267,16 @@ class LyricScroller {
      */
     private fun seekSentenceIndex(millisecond: Long): Int {
         var findStart = 0
-        if (indexOfCurrentSentence >= 0) { // if lyrics were already set, start from the current position
+        // if lyrics were already set, start from the current position
+        // 已设置过歌词时，从当前位置开始
+        if (indexOfCurrentSentence >= 0) {
             findStart = indexOfCurrentSentence
         }
         try {
             val lyricTime = lines[findStart].startTime
-            if (millisecond > lyricTime) { // when the requested time is after the current subtitle time
+            // when the requested time is after the current subtitle time
+            // 当请求时间在当前字幕时间之后时
+            if (millisecond > lyricTime) {
                 // If the start position is already the last sentence, return it directly.
                 // 如果开始位置经是最后一句了，直接返回最后一句。
                 if (findStart == (lines.size - 1)) {
@@ -270,7 +293,9 @@ class LyricScroller {
                 // The sentence before this lyric is the one we want.
                 // 这句歌词的前一句就是我们要找的了。
                 return newIndex - 1
-            } else if (millisecond < lyricTime) { // when the requested time is before the current subtitle time
+            // when the requested time is before the current subtitle time
+            // 当请求时间在当前字幕时间之前时
+            } else if (millisecond < lyricTime) {
                 // If the start position is already the first sentence, return it directly.
                 // 如果开始位置经是第一句了，直接返回第一句。
                 if (findStart == 0) {
@@ -287,7 +312,9 @@ class LyricScroller {
                 // That's the one.
                 // 就是它了。
                 return new_index
-            } else { // no need to look further
+            // no need to look further
+            // 无需继续查找
+            } else {
                 return findStart
             }
         } catch (e: IndexOutOfBoundsException) {
@@ -320,8 +347,12 @@ class LyricScroller {
         val timeLength: Int
         var index: Int
         val matcher = timePattern.matcher(line)
-        var lastIndex = -1 // index of the last time tag
-        var lastLength = -1 // length of the last time tag
+        // index of the last time tag
+        // 上一个时间标签的索引
+        var lastIndex = -1
+        // length of the last time tag
+        // 上一个时间标签的长度
+        var lastLength = -1
         // One text line may map to several timestamps, e.g. "[01:02.3][01:11:22.import site.doramusic.app.R;]In this bright spring sunshine"
         // 一行文本歌词可能对应多个时间戳，如“[01:02.3][01:11:22.import site.doramusic.app.R;]在这阳光明媚的春天里”
 // One line may hold several sentences, e.g. "[01:02.3]In this bright spring sunshine[01:02:22.33]my tears keep falling"
@@ -330,10 +361,14 @@ class LyricScroller {
             ArrayList()
         // Finds all timestamps in this line and stores them in times
         // 寻找出本行所有时间戳，存入times中
-        while (matcher.find()) { // matches the contents inside brackets, e.g. 01:02.3, 01:11:22.33
+        // matches the contents inside brackets, e.g. 01:02.3, 01:11:22.33
+        // 匹配中括号内的内容，例如 01:02.3、01:11:22.33
+        while (matcher.find()) {
             val s = matcher.group()
             index = line.indexOf("[$s]")
-            if (lastIndex != -1 && index - lastIndex > lastLength + 2) { // a larger value than last time means something else sits in between
+            // a larger value than last time means something else sits in between
+            // 比上一个时间大很多说明中间夹了其它内容
+            if (lastIndex != -1 && index - lastIndex > lastLength + 2) {
 // This is where segmentation starts
 // 这个时候就要分段了
                 content = trimBracket(
@@ -341,7 +376,9 @@ class LyricScroller {
                         lastIndex + lastLength + 2, index
                     )
                 )
-                for (string: String in times) { // stores one sentence per timestamp into the sentence list
+                // stores one sentence per timestamp into the sentence list
+                // 按时间戳逐句存入句子列表
+                for (string: String in times) {
                     val t = parseTime(string)
                     if (t != -1L) {
                         Log.i(
@@ -440,7 +477,9 @@ class LyricScroller {
         while (beforeDot.isNotEmpty()) {
             val colonPos = beforeDot.indexOf(":")
             try {
-                if (colonPos > 0) { // found the colon.
+                // found the colon.
+                // 找到了冒号。
+                if (colonPos > 0) {
                     intSeconds *= 60
                     intSeconds += Integer.valueOf(
                         beforeDot.substring(
@@ -449,24 +488,34 @@ class LyricScroller {
                         )
                     ).toLong()
                     beforeDot = beforeDot.substring(colonPos + 1)
-                } else if (colonPos < 0) { // not found: the remainder is treated as one value.
+                // not found: the remainder is treated as one value.
+                // 未找到：剩余部分整体当作一个值。
+                } else if (colonPos < 0) {
                     intSeconds *= 60
                     intSeconds += Integer.valueOf(beforeDot).toLong()
                     beforeDot = ""
-                } else { // the first character is the colon, impossible!
+                // the first character is the colon, impossible!
+                // 第一个字符就是冒号，不可能出现！
+                } else {
                     return -1
                 }
             } catch (e: NumberFormatException) {
                 return -1
             }
             ++counter
-            if (counter > 3) { // will not exceed hours, minutes and seconds.
+            // will not exceed hours, minutes and seconds.
+            // 不会超过时、分、秒三级。
+            if (counter > 3) {
                 return -1
             }
         }
         val totalTime = String.format("%d.%s", intSeconds, afterDot)
-        val doubleSeconds = java.lang.Double.valueOf(totalTime) // converts to decimal 83.45
-        return (doubleSeconds * 1000).toLong() // converts to milliseconds 8345
+        // converts to decimal 83.45
+        // 转换为小数 83.45
+        val doubleSeconds = java.lang.Double.valueOf(totalTime)
+        // converts to milliseconds 8345
+        // 换算为毫秒 8345
+        return (doubleSeconds * 1000).toLong()
     }
 
     /**

@@ -38,7 +38,9 @@ class ColorAdapter : BaseQuickAdapter<ColorPickerActivity
      * Used externally, cannot be private.
      * 外部要用，不能private。
      */
-    var selectedPosition = 0 // selected position
+    // selected position
+    // 选中位置
+    var selectedPosition = 0
 
     /**
      * Converts the target.

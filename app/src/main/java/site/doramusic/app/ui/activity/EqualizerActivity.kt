@@ -291,7 +291,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
             // Branches by state or type to handle each case
             // 按状态或类型分支处理不同场景
             when (checkedId) {
-                R.id.rb_equalizer_off   // Off
+                // Off
+                // 关闭
+                R.id.rb_equalizer_off
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_CLOSE_EQUALIZER)
@@ -302,7 +304,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     onUpdateDecibel(EQ_PRESET_OFF)
                     applyingPreset = false
                 }
-                R.id.rb_equalizer_custom  // Custom
+                // Custom
+                // 自定义
+                R.id.rb_equalizer_custom
                     -> {
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
                         mapOf("type" to "custom")
@@ -314,7 +318,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     binding.evEqualizer.resetState()
                     onUpdateDecibel(result)
                 }
-                R.id.rb_equalizer_pop // Pop
+                // Pop
+                // 流行
+                R.id.rb_equalizer_pop
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
@@ -327,7 +333,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     onUpdateDecibel(EQ_PRESET_POP)
                     applyingPreset = false
                 }
-                R.id.rb_equalizer_dance   // Dance
+                // Dance
+                // 舞曲
+                R.id.rb_equalizer_dance
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
@@ -340,7 +348,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     onUpdateDecibel(EQ_PRESET_DANCE)
                     applyingPreset = false
                 }
-                R.id.rb_equalizer_blues    // Blues
+                // Blues
+                // 蓝调
+                R.id.rb_equalizer_blues
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
@@ -353,7 +363,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     onUpdateDecibel(EQ_PRESET_BLUES)
                     applyingPreset = false
                 }
-                R.id.rb_equalizer_classical // Classical
+                // Classical
+                // 古典
+                R.id.rb_equalizer_classical
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
@@ -366,7 +378,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     onUpdateDecibel(EQ_PRESET_CLASSICAL)
                     applyingPreset = false
                 }
-                R.id.rb_equalizer_jazz    // Jazz
+                // Jazz
+                // 爵士
+                R.id.rb_equalizer_jazz
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
@@ -379,7 +393,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     onUpdateDecibel(EQ_PRESET_JAZZ)
                     applyingPreset = false
                 }
-                R.id.rb_equalizer_slow_rock    // Slow Rock
+                // Slow Rock
+                // 慢摇滚
+                R.id.rb_equalizer_slow_rock
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
@@ -392,7 +408,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     onUpdateDecibel(EQ_PRESET_SLOW_ROCK)
                     applyingPreset = false
                 }
-                R.id.rb_equalizer_electronic   // Electronic
+                // Electronic
+                // 电子
+                R.id.rb_equalizer_electronic
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
@@ -405,7 +423,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     onUpdateDecibel(EQ_PRESET_ELECTRONIC)
                     applyingPreset = false
                 }
-                R.id.rb_equalizer_rock   // Rock
+                // Rock
+                // 摇滚
+                R.id.rb_equalizer_rock
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,
@@ -418,7 +438,9 @@ class EqualizerActivity : BaseSkinActivity<ActivityEqualizerBinding>(),
                     onUpdateDecibel(EQ_PRESET_ROCK)
                     applyingPreset = false
                 }
-                R.id.rb_equalizer_country // Countryside
+                // Countryside
+                // 乡村
+                R.id.rb_equalizer_country
                     -> {
                     applyingPreset = true
                     TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_USE_EQUALIZER,

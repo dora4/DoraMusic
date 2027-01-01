@@ -98,6 +98,7 @@ class EarphoneReceiver : BroadcastReceiver() {
         } else if (BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED == action) {
             val adapter = BluetoothAdapter.getDefaultAdapter()
                 ?: // device has no Bluetooth, exiting
+                // 设备没有蓝牙，直接退出
                 return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && context is Activity &&
                 ActivityCompat.checkSelfPermission(context,

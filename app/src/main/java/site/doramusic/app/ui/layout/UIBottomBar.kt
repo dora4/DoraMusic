@@ -49,6 +49,7 @@ import io.reactivex.disposables.Disposable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import site.doramusic.app.R
 import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.AppConfig
@@ -149,7 +150,14 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * play mode control: type PlayModeControl by lazy.
      * 播放模式 control：类型为 PlayModeControl by lazy。
      */
-    private val playModeControl: PlayModeControl by lazy { PlayModeControl(manager.view.context) }
+    private val playModeControl: PlayModeControl by lazy {
+        PlayModeControl(manager.view.context).also { playModeControlRef = it }
+    }
+    /**
+     * play mode control ref: holds the lazy instance so dispose can release it only when created; initialized to null; type PlayModeControl?.
+     * 播放模式控制器引用：保存懒加载实例，仅在已创建时释放；初始值为 null；类型为 PlayModeControl?。
+     */
+    private var playModeControlRef: PlayModeControl? = null
     /**
      * bottom sheet dialog: volatile flag visible across threads; initialized to null; type BottomSheetDialog?.
      * bottom sheet 对话框：跨线程可见的 volatile 标志；初始值为 null；类型为 BottomSheetDialog?。
@@ -168,6 +176,11 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * 保存当前的作用域。
      */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /**
+     * is disposed: guards against releasing the bar twice; initialized to false; type Boolean.
+     * 判断已释放：防止控制条被重复释放；初始值为 false；类型为 Boolean。
+     */
+    private var isDisposed: Boolean = false
 
     /**
      * Adds disposable.
@@ -185,14 +198,41 @@ class UIBottomBar(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     }
 
     /**
-     * Disposes the target.
-     * 释放目标。
+     * Releases every resource held by the bottom control bar.
+     * 释放底部控制条持有的全部资源。
+     * Unsubscribes RxBus, removes progress messages, cancels the coroutine scope and closes the playlist sheet.
+     * 取消 RxBus 订阅、移除进度消息、取消协程作用域并关闭播放列表弹窗。
+     * Idempotent: repeated calls are ignored.
+     * 幂等：重复调用会被忽略。
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun dispose() {
+    override fun dispose() {
+        // Guard against a second release from another lifecycle path
+        // 防止来自另一条生命周期路径的重复释放
+        if (isDisposed) {
+            return
+        }
+        isDisposed = true
+        // Release RxBus subscriptions registered in init
+        // 释放 init 中注册的 RxBus 订阅
         disposable?.dispose()
         disposable = null
+        // Drop pending progress messages so no update touches detached views
+        // 清空待处理的进度消息，避免更新已分离的视图
+        handler.removeCallbacksAndMessages(null)
+        // Cancel in-flight tracking requests owned by this bar
+        // 取消该控制条持有的在途埋点请求
+        scope.cancel()
+        // Dismiss and detach the playlist sheet so its window and adapter are released
+        // 关闭并解绑播放列表弹窗，释放其窗口与适配器
+        runCatching { bottomSheetDialog?.dismiss() }
+        bottomSheetDialog = null
+        sheetAdapter = null
+        // Release the play mode helper only if it was actually created
+        // 仅在播放模式辅助类已创建时才释放
+        playModeControlRef?.dispose()
+        playModeControlRef = null
     }
 
     init {

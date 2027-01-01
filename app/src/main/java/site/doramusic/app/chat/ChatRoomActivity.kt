@@ -169,7 +169,9 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
      */
     override fun onDestroy() {
         super.onDestroy()
-        ChatWsManager.close() // fallback only, not part of the main logic
+        // fallback only, not part of the main logic
+        // 仅作兜底，不属于主逻辑
+        ChatWsManager.close()
     }
 
     /**
@@ -232,7 +234,9 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
                 ChannelMsgDispatcher.initializeMaxSequence(
                     uiList.maxOf { it.msgSeq }
                 )
-                lastMsgSeq = uiList.first().msgSeq // records the earliest entry
+                // records the earliest entry
+                // 记录最早的一条
+                lastMsgSeq = uiList.first().msgSeq
                 adapter.setList(uiList)
                 mBinding.recyclerView.scrollToPosition(adapter.itemCount - 1)
             } else {
@@ -302,7 +306,9 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
         ThemeSelector.applyViewThemeStyle(binding.titlebar)
         adapter = ChannelMsgAdapter(erc20)
         binding.recyclerView.layoutManager = LinearLayoutManager(this).apply {
-            stackFromEnd = true   // starts from the bottom like a chat
+            // starts from the bottom like a chat
+            // 像聊天一样从底部开始
+            stackFromEnd = true
         }
         binding.recyclerView.adapter = adapter
         binding.recyclerView.itemAnimator = null
@@ -406,10 +412,18 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
                     senderRole = msg.senderRole,
                     msgType = msg.msgType,
                     msgContent = msg.msgContent,
-                    recall = msg.recall, // only kept for logical completeness; if a push arrives the message was not recalled
-                    atUserIds = msg.atUserIds, // only kept for logical completeness, currently unused
-                    replyMsgId = msg.replyMsgId, // only kept for logical completeness, currently unused
-                    ts = msg.ts // the server timestamp wins
+                    // only kept for logical completeness; if a push arrives the message was not recalled
+                    // 仅为逻辑完整性保留；若收到推送说明消息未被撤回
+                    recall = msg.recall,
+                    // only kept for logical completeness, currently unused
+                    // 仅为逻辑完整性保留，当前未使用
+                    atUserIds = msg.atUserIds,
+                    // only kept for logical completeness, currently unused
+                    // 仅为逻辑完整性保留，当前未使用
+                    replyMsgId = msg.replyMsgId,
+                    // the server timestamp wins
+                    // 以服务端时间戳为准
+                    ts = msg.ts
                 )
                 runOnUiThread {
                     adapter.addData(uiMsg)
@@ -431,7 +445,9 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
                         chatType = 2,
                         sessionId = PRODUCT_NAME,
                         senderId = erc20,
-                        senderName = erc20,// taken from UserManager, not considered for now
+                        // taken from UserManager, not considered for now
+                        // 取自 UserManager，暂不考虑
+                        senderName = erc20,
                         senderAvatar = "", // taken from UserManager, not considered for now
                         senderRole = 0,
                         msgType = 0,

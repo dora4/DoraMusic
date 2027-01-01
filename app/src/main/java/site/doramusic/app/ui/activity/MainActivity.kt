@@ -59,7 +59,6 @@ import dora.widget.DoraDoubleButtonDialog
 import dora.widget.DoraLoadingDialog
 import dora.widget.DoraSingleButtonDialog
 import io.reactivex.android.schedulers.AndroidSchedulers
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import site.doramusic.app.BuildConfig
@@ -272,7 +271,9 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode == RESULT_OK) {
             if (requestCode == REQUEST_VPN_PERMISSION) {
-                CoroutineScope(Dispatchers.IO).launch {
+                // Launch inside lifecycleScope so the job is cancelled with the Activity
+                // 在 lifecycleScope 中启动，随 Activity 一起取消
+                lifecycleScope.launch(Dispatchers.IO) {
                     DoraFund.connectVPN(this@MainActivity, DORA_FUND_ACCESS_KEY,
                         DORA_FUND_SECRET_KEY)
                 }
@@ -289,7 +290,9 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return 返回函数
      */
     override fun onSaveInstanceState(outState: Bundle) {
-//        super.onSaveInstanceState(outState)
+        // Let the framework save the view hierarchy and fragment state
+        // 交给框架保存视图层级与 Fragment 状态
+        super.onSaveInstanceState(outState)
     }
 
     /**
@@ -1101,7 +1104,9 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return 返回函数
      */
     override fun unregisterBackListener(listener: OnBackListener) {
-        if (!backListeners.contains(listener)) {
+        // Remove only when present; otherwise nothing happens
+        // 仅在存在时移除，否则什么都不做
+        if (backListeners.contains(listener)) {
             backListeners.remove(listener)
         }
     }
@@ -1126,5 +1131,27 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
     override fun onPause() {
         AchievementUnlockPresenter.detach(this)
         super.onPause()
+    }
+
+    /**
+     * Releases subscriptions, listeners and pending callbacks before the Activity is destroyed.
+     * Activity 销毁前释放订阅、监听器与待执行回调。
+     * Notes:
+     * 说明：
+     * - BaseActivity only auto-disposes when isAutoDispose() is true; MainActivity registers RxBus subscriptions itself.
+     * - BaseActivity 仅在 isAutoDispose() 为 true 时自动释放；MainActivity 自行注册了 RxBus 订阅。
+     * - Manual cleanup keeps a recreated Activity from receiving stale callbacks and leaks.
+     * - 手动清理可避免重建后的 Activity 收到过期回调并造成内存泄漏。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    override fun onDestroy() {
+        // Release subscriptions collected through addDisposable
+        // 释放通过 addDisposable 收集的订阅
+        dispose()
+        // Drop page back listeners held by the Activity
+        // 清空 Activity 持有的页面返回监听器
+        backListeners.clear()
+        super.onDestroy()
     }
 }

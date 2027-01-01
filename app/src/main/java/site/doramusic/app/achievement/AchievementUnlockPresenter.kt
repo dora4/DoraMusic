@@ -170,6 +170,9 @@ object AchievementUnlockPresenter {
         host = WeakReference(activity)
         attachedAt = System.currentTimeMillis()
         refreshClaimableAchievements()
+        // Remove a pending delayed show from a previous attach to avoid duplicate dialogs
+        // 移除上一次 attach 遗留的延迟展示任务，避免重复弹窗
+        main.removeCallbacksAndMessages(null)
         // Cold-start guard: avoids fighting the entry animation for focus right after the page opens
         // 冷启动保护：避免刚进页面就和入场动画抢焦点
         main.postDelayed({ tryShow() }, BOOT_DELAY_MS)

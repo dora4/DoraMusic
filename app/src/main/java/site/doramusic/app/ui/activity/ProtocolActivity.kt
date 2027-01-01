@@ -89,9 +89,12 @@ class ProtocolActivity : BaseSkinActivity<ActivityProtocolBinding>() {
      * @return 返回函数
      */
     override fun onDestroy() {
-        super.onDestroy()
+        // Destroy the WebView and drop its container before the activity goes away
+        // 在 Activity 销毁前销毁 WebView 并移除其容器
         mBinding.webViewContainer.removeAllViews()
         webView?.destroy()
+        webView = null
+        super.onDestroy()
     }
 
     /**

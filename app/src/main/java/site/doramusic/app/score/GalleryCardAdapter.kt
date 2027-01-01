@@ -31,7 +31,9 @@ import site.doramusic.app.R
  */
 class GalleryCardAdapter(
     private val cards: MutableList<GalleryCard>,
-    private val getCardImage: (Int) -> Int,   // gets the front image from card.number
+    // gets the front image from card.number
+    // 根据 card.number 获取正面图片
+    private val getCardImage: (Int) -> Int,
     private val onCardDraw: (GalleryCard, DoraPokerView) -> Unit
 ) : RecyclerView.Adapter<GalleryCardAdapter.CardViewHolder>() {
 

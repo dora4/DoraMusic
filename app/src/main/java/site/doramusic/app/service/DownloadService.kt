@@ -114,43 +114,6 @@ class DownloadService : Service() {
         // Fetch all tasks from the database
         // 从数据库中获取所有的任务
         downloadTaskList = DaoFactory.getDao(DownloadTask::class.java).selectAll().toMutableList()
-    }
-
-    /**
-     * Callback for bind.
-     * 绑定的回调。
-     * Notes:
-     * 说明：
-     * - Talks to the system or other components via Intent or broadcast.
-     * - 通过 Intent 或广播与系统及其他组件通信。
-     * @param intent intent (Intent?)
-     * @param intent Intent 参数（类型 Intent?）
-     * @return the resulting i binder
-     * @return 返回i binder
-     */
-    override fun onBind(intent: Intent?): IBinder {
-        return TaskBuilder()
-    }
-
-    /**
-     * Callback for start command.
-     * 启动 command的回调。
-     * Notes:
-     * 说明：
-     * - Publishes an event to subscribers.
-     * - 向订阅方发布事件。
-     * - Talks to the system or other components via Intent or broadcast.
-     * - 通过 Intent 或广播与系统及其他组件通信。
-     * @param intent intent (Intent?)
-     * @param intent Intent 参数（类型 Intent?）
-     * @param flags flags collection
-     * @param flags flags集合
-     * @param startId start ID (Int)
-     * @param startId 启动 ID（Int）
-     * @return the resulting int
-     * @return 返回int
-     */
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Accepts the created DownloadTask
         // 接受创建的DownloadTask
         val disposable: Disposable = RxBus.getInstance()
@@ -198,6 +161,45 @@ class DownloadService : Service() {
         // Registers a reactive subscription that must be disposed on destroy
         // 注册响应式订阅，销毁时必须统一释放
         addDisposable(deleteDisposable)
+    }
+
+    /**
+     * Callback for bind.
+     * 绑定的回调。
+     * Notes:
+     * 说明：
+     * - Talks to the system or other components via Intent or broadcast.
+     * - 通过 Intent 或广播与系统及其他组件通信。
+     * @param intent intent (Intent?)
+     * @param intent Intent 参数（类型 Intent?）
+     * @return the resulting i binder
+     * @return 返回i binder
+     */
+    override fun onBind(intent: Intent?): IBinder {
+        return TaskBuilder()
+    }
+
+    /**
+     * Callback for start command.
+     * 启动 command的回调。
+     * Notes:
+     * 说明：
+     * - Publishes an event to subscribers.
+     * - 向订阅方发布事件。
+     * - Talks to the system or other components via Intent or broadcast.
+     * - 通过 Intent 或广播与系统及其他组件通信。
+     * @param intent intent (Intent?)
+     * @param intent Intent 参数（类型 Intent?）
+     * @param flags flags collection
+     * @param flags flags集合
+     * @param startId start ID (Int)
+     * @param startId 启动 ID（Int）
+     * @return the resulting int
+     * @return 返回int
+     */
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Subscriptions are registered once in onCreate; repeated start commands must not duplicate them
+        // 订阅在 onCreate 中只注册一次，重复的 start 命令不得重复注册
         return super.onStartCommand(intent, flags, startId)
     }
 
@@ -657,9 +659,14 @@ class DownloadService : Service() {
      * @return 返回函数
      */
     override fun onDestroy() {
+        // Release subscriptions, pending handler messages and the worker thread pool before destruction
+        // 销毁前释放订阅、待处理的 Handler 消息与工作线程池
+        disposable?.dispose()
+        disposable = null
+        handler.removeCallbacksAndMessages(null)
+        singleExecutor.shutdownNow()
+        downloadTaskList = null
+        downloadListener = null
         super.onDestroy()
-        if (disposable != null) {
-            disposable!!.dispose()
-        }
     }
 }

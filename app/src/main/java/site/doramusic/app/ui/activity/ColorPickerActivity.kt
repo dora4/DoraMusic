@@ -214,14 +214,18 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
         val skinThemeColor = ThemeSelector.getThemeColor(this)
         colorDrawable = skinThemeColor.toDrawable()
         colorAdapter.setOnItemClickListener { _, _, position ->
-            if (position > 0) { // preset color
+            // preset color
+            // 预设颜色
+            if (position > 0) {
                 val color = colors[position].backgroundColor
                 colorDrawable.color = color
                 // Preview
                 // 预览
                 mBinding.statusbarColorPicker.setBackgroundColor(color)
                 mBinding.titlebarColorPicker.setBackgroundColor(color)
-            } else {    // custom color
+            // custom color
+            // 自定义颜色
+            } else {
                 // Preview
                 // 预览
                 mBinding.statusbarColorPicker.setBackgroundColor(selectColor)

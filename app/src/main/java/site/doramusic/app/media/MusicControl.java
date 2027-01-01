@@ -182,14 +182,20 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         this.mContext = context;
         this.mAudioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         this.mPrefsManager = new PrefsManager(context);
-        this.mPlayMode = MPM_PLAYLIST_LOOP;    // default: list loop
-        this.mPlayState = MPS_NO_FILE;  // default: no audio file playing
+        // default: list loop
+        // 默认：列表循环
+        this.mPlayMode = MPM_PLAYLIST_LOOP;
+        // default: no audio file playing
+        // 默认：没有正在播放的音频文件
+        this.mPlayState = MPS_NO_FILE;
         this.mCurPlayIndex = -1;
         this.mPlaylist = new ArrayList<>();
         this.mDao = DaoFactory.INSTANCE.getDao(Music.class);
         this.mMediaPlayer = new MediaPlayerProxy();
         this.mMediaPlayer.setAudioCacheEnabled(true);
-        this.mMediaPlayer.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK); // 播放音频的时候加锁，防止CPU休眠
+        // Hold a partial wake lock while playing so the CPU does not sleep
+        // 播放音频的时候加锁，防止CPU休眠
+        this.mMediaPlayer.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK);
         AudioAttributes attrs = new AudioAttributes.Builder()
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build();
@@ -289,7 +295,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
             bassBoost = new BassBoost(0, audioSessionId);
             if (bassBoost.getStrengthSupported()) {
                 BassBoost.Settings settings = new BassBoost.Settings();
-                settings.strength = (short) Math.max(0, Math.min(1000, strength)); // clamp the range
+                // clamp the range
+                // 限制取值范围
+                settings.strength = (short) Math.max(0, Math.min(1000, strength));
                 bassBoost.setProperties(settings);
             }
             bassBoost.setEnabled(true);
@@ -917,7 +925,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                     }
                 });
                 String localProxyUrl = mMediaPlayer.getLocalURLAndSetRemoteSocketAddress(url);
-                mPlaylist.add(mCurPlayIndex, music);    // insert at the current playback position
+                // insert at the current playback position
+                // 插入到当前播放位置
+                mPlaylist.add(mCurPlayIndex, music);
                 mCurPlayIndex = Math.max(mCurPlayIndex, 0);
                 mCurMusic = music;
                 mMediaPlayer.startProxy();
@@ -1371,15 +1381,21 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         // Switch to previous: settlement happens inside prepare
         // 切上一首：结算由 prepare 内部完成
         switch (mPlayMode) {
-            case AppConfig.MPM_PLAYLIST_LOOP:    // list loop
+            // list loop
+            // 列表循环
+            case AppConfig.MPM_PLAYLIST_LOOP:
                 return moveLeft();
-            case AppConfig.MPM_SEQUENTIAL_PLAYBACK:    // sequential
+            // sequential
+            // 顺序播放
+            case AppConfig.MPM_SEQUENTIAL_PLAYBACK:
                 if (mCurPlayIndex != 0) {
                     return moveLeft();
                 } else {
                     return prepare(mCurPlayIndex) && replay();
                 }
-            case AppConfig.MPM_SHUFFLE_PLAYBACK:   // shuffle
+            // shuffle
+            // 随机播放
+            case AppConfig.MPM_SHUFFLE_PLAYBACK:
                 int index = getRandomIndex();
                 if (index != -1) {
                     mCurPlayIndex = index;
@@ -1390,7 +1406,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                     return replay();
                 }
                 return false;
-            case MPM_SINGLE_TRACK_LOOP:  // single repeat
+            // single repeat
+            // 单曲循环
+            case MPM_SINGLE_TRACK_LOOP:
                 return prepare(mCurPlayIndex) && replay();
             default:
                 return false;
@@ -1411,15 +1429,21 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         // Switch to next: settlement happens inside prepare
         // 切下一首：结算由 prepare 内部完成
         switch (mPlayMode) {
-            case MPM_PLAYLIST_LOOP:    // list loop
+            // list loop
+            // 列表循环
+            case MPM_PLAYLIST_LOOP:
                 return moveRight();
-            case AppConfig.MPM_SEQUENTIAL_PLAYBACK:    // sequential
+            // sequential
+            // 顺序播放
+            case AppConfig.MPM_SEQUENTIAL_PLAYBACK:
                 if (mCurPlayIndex != mPlaylist.size() - 1) {
                     return moveRight();
                 } else {
                     return prepare(mCurPlayIndex) && replay();
                 }
-            case AppConfig.MPM_SHUFFLE_PLAYBACK:   // shuffle
+            // shuffle
+            // 随机播放
+            case AppConfig.MPM_SHUFFLE_PLAYBACK:
                 int index = getRandomIndex();
                 if (index != -1) {
                     mCurPlayIndex = index;
@@ -1430,7 +1454,9 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
                     return replay();
                 }
                 return false;
-            case MPM_SINGLE_TRACK_LOOP:  // single repeat
+            // single repeat
+            // 单曲循环
+            case MPM_SINGLE_TRACK_LOOP:
                 return prepare(mCurPlayIndex) && replay();
             default:
                 return false;
@@ -1603,6 +1629,15 @@ public class MusicControl implements MediaPlayer.OnCompletionListener, AppConfig
         releaseEffects();
         mMediaPlayer.stop();
         mMediaPlayer.release();
+        // Give the audio focus back so other apps can resume playback
+        // 归还音频焦点，让其它应用可以恢复播放
+        mAudioManager.abandonAudioFocus(audioFocusListener);
+        // Reset playback state so a recycled controller never reports stale values
+        // 重置播放状态，避免控制器被回收后仍返回过期数据
+        mPlayState = MPS_INVALID;
+        mPlaying = false;
+        mCurMusic = null;
+        mPendingProgress = 0;
         mCurPlayIndex = -1;
         mPlaylist.clear();
     }

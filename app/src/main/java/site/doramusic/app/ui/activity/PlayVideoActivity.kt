@@ -164,10 +164,10 @@ class PlayVideoActivity : BaseActivity<ActivityPlayVideoBinding>() {
      * @return 返回函数
      */
     override fun onDestroy() {
-        super.onDestroy()
-        // Release the player
-        // 释放播放器
+        // Release the player before the activity is destroyed so its threads stop in time
+        // 在 Activity 销毁前释放播放器，及时停止其内部线程
         player?.release()
         player = null
+        super.onDestroy()
     }
 }

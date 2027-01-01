@@ -56,6 +56,7 @@ import io.reactivex.disposables.Disposable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import site.doramusic.app.R
 import site.doramusic.app.achievement.AchHelper
 import site.doramusic.app.conf.AppConfig
@@ -305,8 +306,13 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * 播放模式 control：类型为 PlayModeControl by lazy。
      */
     private val playModeControl: PlayModeControl by lazy {
-        PlayModeControl(manager.view.context)
+        PlayModeControl(manager.view.context).also { playModeControlRef = it }
     }
+    /**
+     * play mode control ref: holds the lazy instance so dispose can release it only when created; initialized to null; type PlayModeControl?.
+     * 播放模式控制器引用：保存懒加载实例，仅在已创建时释放；初始值为 null；类型为 PlayModeControl?。
+     */
+    private var playModeControlRef: PlayModeControl? = null
     /**
      * default artwork: type Bitmap.
      * 默认封面图：类型为 Bitmap。
@@ -317,6 +323,11 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * 保存当前的作用域。
      */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /**
+     * is disposed: guards against releasing the page twice; initialized to false; type Boolean.
+     * 判断已释放：防止页面被重复释放；初始值为 false；类型为 Boolean。
+     */
+    private var isDisposed: Boolean = false
 
     /**
      * is opened: initialized to slidingView.isOpened; type Boolean get().
@@ -361,13 +372,46 @@ class UIMusicPlay(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     }
 
     /**
-     * Disposes the target.
-     * 释放目标。
+     * Releases every resource held by the player page.
+     * 释放播放页持有的全部资源。
+     * Unsubscribes RxBus, removes handler callbacks, cancels the coroutine scope, detaches lyric callbacks and clears animations.
+     * 取消 RxBus 订阅、移除 Handler 回调、取消协程作用域、解绑歌词回调并清理动画。
+     * Idempotent: repeated calls are ignored.
+     * 幂等：重复调用会被忽略。
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun dispose() {
+    override fun dispose() {
+        // Guard against a second release from another lifecycle path
+        // 防止来自另一条生命周期路径的重复释放
+        if (isDisposed) {
+            return
+        }
+        isDisposed = true
+        // Release RxBus subscriptions registered in init
+        // 释放 init 中注册的 RxBus 订阅
         disposable?.dispose()
+        disposable = null
+        // Remove pending progress refreshes and the volume panel auto-hide callback
+        // 移除待执行的进度刷新与音量面板自动隐藏回调
+        handler.removeCallbacksAndMessages(null)
+        volumeHandler.removeCallbacksAndMessages(null)
+        // Cancel in-flight tracking requests owned by this page
+        // 取消该页面持有的在途埋点请求
+        scope.cancel()
+        // Detach lyrics callbacks so the detached views are no longer referenced
+        // 解绑歌词回调，不再引用已分离的视图
+        lyricScroller.release()
+        // Clear the pager listener to break the reference to the indicator callback
+        // 清理分页监听，断开对指示器回调的引用
+        viewPager.clearOnPageChangeListeners()
+        // Stop fade animations so animators do not keep touching detached views
+        // 停止淡入淡出动画，避免动画器继续操作已分离的视图
+        llMusicPlayVolume.clearAnimation()
+        // Release the play mode helper only if it was actually created
+        // 仅在播放模式辅助类已创建时才释放
+        playModeControlRef?.dispose()
+        playModeControlRef = null
     }
 
     /**

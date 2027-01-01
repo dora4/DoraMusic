@@ -316,7 +316,9 @@ class SlidingView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         if (event.action == MotionEvent.ACTION_DOWN && handleId != 0) {
             val view = findViewById<View>(handleId)
             val rect = getRectOnScreen(view)
-            return if (rect.contains(x, y)) { // taps on the drawer widget are left to the system
+            // taps on the drawer widget are left to the system
+            // 抽屉控件的点击事件交给系统处理
+            return if (rect.contains(x, y)) {
                 super.dispatchTouchEvent(event)
             } else {
                 false

@@ -193,10 +193,12 @@ class PlayerBgSelectActivity :
      * @return 返回函数
      */
     override fun onDestroy() {
-        super.onDestroy()
+        // Release the tab strategy before the activity is destroyed
+        // 在 Activity 销毁前释放 Tab 策略
         if (::tabStrategy.isInitialized) {
             tabStrategy.release()
         }
+        super.onDestroy()
     }
 
     /**

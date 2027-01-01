@@ -47,6 +47,12 @@ class SysMsgWsManager {
      * 处理器：被 getMainLooper、postDelayed 使用；初始值为 Handler(Looper.getMainLooper())。
      */
     private val handler = Handler(Looper.getMainLooper())
+    /**
+     * closed: set on close() so late failure callbacks do not schedule another reconnect; initialized to false; type Boolean.
+     * 已关闭：close() 时置位，避免延迟的失败回调再次触发重连；初始值为 false；类型为 Boolean。
+     */
+    @Volatile
+    private var closed = false
 
     /**
      * Handles connect.
@@ -63,6 +69,9 @@ class SysMsgWsManager {
      * @param url 资源的远程链接地址
      */
     fun connect(url: String) {
+        // Reopening resets the closed flag
+        // 重新连接时重置关闭标记
+        closed = false
         val client = OkHttpClient.Builder()
             .pingInterval(30, TimeUnit.SECONDS)
             .build()
@@ -92,6 +101,11 @@ class SysMsgWsManager {
             }
 
             override fun onFailure(ws: WebSocket, t: Throwable, r: Response?) {
+                // Do not reconnect after the owner closed the manager
+                // 管理器已关闭后不再重连
+                if (closed) {
+                    return
+                }
                 LogUtils.e("ws断开，5 秒后重连\n${t.toString()}")
                 handler.postDelayed({ connect(url) }, 5000)
             }
@@ -103,6 +117,11 @@ class SysMsgWsManager {
      * 关闭当前目标。
      */
     fun close() {
+        // Mark closed and drop pending reconnect callbacks before closing the socket
+        // 关闭连接前先标记已关闭并移除待执行的重连回调
+        closed = true
+        handler.removeCallbacksAndMessages(null)
         webSocket?.close(1000, "ws close")
+        webSocket = null
     }
 }

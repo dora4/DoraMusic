@@ -52,6 +52,11 @@ object MediaManager : IMediaService.Stub(), AppConfig {
      * on 完成监听器：被 onConnectCompletion 使用；初始值为 null；类型为 MusicControl.OnConnectCompletionListener?。
      */
     private var onCompletionListener: MusicControl.OnConnectCompletionListener? = null
+    /**
+     * Tracks whether the service is currently bound, preventing duplicate bind / unbind calls.
+     * 标记当前是否已绑定服务，避免重复 bind / unbind。
+     */
+    private var isBound: Boolean = false
 
     init {
         this.serviceConnection = object : ServiceConnection {
@@ -70,18 +75,45 @@ object MediaManager : IMediaService.Stub(), AppConfig {
                 // Flag that the audio service disconnected
                 // 音频服务断开的标志
                 LogUtils.i("MediaManager:disconnected")
+                // Drop the stale proxy so later calls do not hit a dead binder
+                // 丢弃失效的代理，避免后续调用打到已死亡的 Binder
+                mediaService = null
+            }
+
+            override fun onBindingDied(name: ComponentName) {
+                // The service process restarted: drop the proxy and allow a rebuild
+                // 服务进程已重启：丢弃代理并允许重新绑定
+                LogUtils.i("MediaManager:bindingDied")
+                mediaService = null
+                isBound = false
+            }
+
+            override fun onNullBinding(name: ComponentName) {
+                // The service returned a null binder: nothing can be bound
+                // 服务返回了空 Binder：无法建立连接
+                LogUtils.i("MediaManager:nullBinding")
+                mediaService = null
+                isBound = false
             }
         }
     }
 
     /**
-     * Sets on completion listener.
-     * 设置on 完成监听器。
-     * @param l parameter of type MusicControl.OnConnectCompletionListener
-     * @param l 类型为 MusicControl.OnConnectCompletionListener 的参数
+     * Sets or clears the playback completion listener.
+     * 设置或清除播放连接完成监听器。
+     * Pass null when the host page is destroyed so the Activity or Fragment can be collected.
+     * 宿主页面销毁时传入 null，使 Activity 或 Fragment 能被回收。
+     * @param l parameter of type MusicControl.OnConnectCompletionListener, null clears it
+     * @param l 类型为 MusicControl.OnConnectCompletionListener 的参数，传 null 表示清除
      */
-    fun setPlaybackCompletionListener(l: MusicControl.OnConnectCompletionListener) {
+    fun setPlaybackCompletionListener(l: MusicControl.OnConnectCompletionListener?) {
         onCompletionListener = l
+        // Already connected: replay the callback so a recreated page still receives the service
+        // 已连接：立即回放回调，使重建后的页面仍能拿到服务
+        val service = mediaService
+        if (l != null && service != null) {
+            l.onConnectCompletion(service)
+        }
     }
 
     /**
@@ -99,9 +131,22 @@ object MediaManager : IMediaService.Stub(), AppConfig {
      * @param context Android 上下文，用于访问资源与系统服务
      */
     fun connectToMediaService(context: Context) {
+        // Binding twice would leak the first ServiceConnection, so bind only once
+        // 重复绑定会泄漏第一个 ServiceConnection，因此只绑定一次
+        if (isBound) {
+            return
+        }
+        val appContext = context.applicationContext ?: context
         val intent = Intent(AppConfig.MEDIA_SERVICE)
-        intent.setClass(context, MediaService::class.java)
-        context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
+        intent.setClass(appContext, MediaService::class.java)
+        try {
+            isBound = appContext.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
+        } catch (e: SecurityException) {
+            // Binding was rejected by the system: stay disconnected instead of crashing
+            // 系统拒绝绑定时保持未连接状态，而不是崩溃
+            isBound = false
+            e.printStackTrace()
+        }
     }
 
     /**
@@ -117,8 +162,21 @@ object MediaManager : IMediaService.Stub(), AppConfig {
      * @param context Android 上下文，用于访问资源与系统服务
      */
     fun disconnectMediaService(context: Context) {
-        context.unbindService(serviceConnection)
-        context.stopService(Intent(AppConfig.MEDIA_SERVICE))
+        val appContext = context.applicationContext ?: context
+        // Only unbind when a binding actually exists, otherwise the system throws IllegalArgumentException
+        // 仅在确实已绑定时才解绑，否则系统会抛出 IllegalArgumentException
+        if (isBound) {
+            try {
+                appContext.unbindService(serviceConnection)
+            } catch (e: IllegalArgumentException) {
+                // Already unbound by the system: ignore and continue the cleanup
+                // 系统已自动解绑：忽略异常并继续清理
+                e.printStackTrace()
+            }
+            isBound = false
+        }
+        mediaService = null
+        appContext.stopService(Intent(AppConfig.MEDIA_SERVICE))
     }
 
     /**

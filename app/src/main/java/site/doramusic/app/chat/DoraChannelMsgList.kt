@@ -22,6 +22,8 @@ package site.doramusic.app.chat
  */
 data class DoraChannelMsgList(
     val list: List<DoraChannelMsg>,
-    val nextCursor: Long?,   // next page cursor
+    // next page cursor
+    // 下一页游标
+    val nextCursor: Long?,
     val hasMore: Boolean
 )

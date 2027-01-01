@@ -25,9 +25,15 @@ import site.doramusic.app.achievement.data.UserAchievement
  * 单条成就的 UI 展示模型：把状态、进度、品质、奖励等转换为 View 可直接绑定的字段，并定义三种卡片视觉态。
  */
 enum class CardStyle {
-    NORMAL,     // in progress: shows the progress bar
-    READY,      // claimable: primary-color stroke + Claim button
-    CLAIMED,    // claimed: dimmed + Claimed label
+    // in progress: shows the progress bar
+    // 进行中：展示进度条
+    NORMAL,
+    // claimable: primary-color stroke + Claim button
+    // 可领取：主题色描边 + 领取按钮
+    READY,
+    // claimed: dimmed + Claimed label
+    // 已领取：置灰 + 已领取标签
+    CLAIMED,
 }
 
 /**

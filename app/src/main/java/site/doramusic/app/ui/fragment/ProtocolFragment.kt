@@ -189,7 +189,9 @@ class ProtocolFragment : DialogFragment(), View.OnClickListener {
     ) {
         try {
             super.show(manager, tag)
-        } catch (e: Exception) { //do nothing
+        // do nothing
+        // 不做任何处理
+        } catch (e: Exception) {
         }
     }
 

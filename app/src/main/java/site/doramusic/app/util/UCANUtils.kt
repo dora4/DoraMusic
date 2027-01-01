@@ -64,8 +64,12 @@ object UCANUtils {
         val headerJson = JSONObject()
             .put("alg", "EdDSA")
             .put("typ", "JWT").toString()
-        val now = System.currentTimeMillis() / 1000 // unit: seconds
-        val expirationSeconds = 3600 // 3600 seconds, 1 hour
+        // unit: seconds
+        // 单位：秒
+        val now = System.currentTimeMillis() / 1000
+        // 3600 seconds, 1 hour
+        // 3600 秒，即 1 小时
+        val expirationSeconds = 3600
         val uploadPermission = JSONObject()
             .put("with", "ipfs://*")  // allows uploading any IPFS resource
             .put("can", "upload")

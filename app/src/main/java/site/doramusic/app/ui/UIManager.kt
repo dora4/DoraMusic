@@ -46,10 +46,25 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 val view: View) : AppConfig, OnBackListener {
 
     /**
-     * factory: used by getView; type UIFactory.
-     * 工厂：被 getView 使用；类型为 UIFactory。
+     * factory: current page factory, cleared after dispose; initialized to null; type UIFactory?.
+     * 工厂：当前页面工厂，释放后置空；初始值为 null；类型为 UIFactory?。
      */
-    private lateinit var factory: UIFactory
+    private var factory: UIFactory? = null
+    /**
+     * main page listener: registered in init and removed in dispose; type ViewPager.OnPageChangeListener.
+     * 主分页监听器：init 中注册、dispose 中移除；类型为 ViewPager.OnPageChangeListener。
+     */
+    private val mainPageListener: ViewPager.OnPageChangeListener = OnPageChangeListenerMain()
+    /**
+     * secondary page listener: registered in init and removed in dispose; type ViewPager.OnPageChangeListener.
+     * 次分页监听器：init 中注册、dispose 中移除；类型为 ViewPager.OnPageChangeListener。
+     */
+    private val secondaryPageListener: ViewPager.OnPageChangeListener = OnPageChangeListenerSecondary()
+    /**
+     * is disposed: guards against releasing twice; initialized to false; type Boolean.
+     * 判断已释放：防止重复释放；初始值为 false；类型为 Boolean。
+     */
+    private var isDisposed: Boolean = false
     /**
      * main view pager: used by setCurrentItem, removeAllViews; type ViewPager.
      * main 视图分页：被 setCurrentItem、removeAllViews 使用；类型为 ViewPager。
@@ -144,7 +159,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
      * @param type type discriminator
      * @param type 类型标识
      */
-    fun setContentType(type: Int) { // the passed view and type can be handled separately here
+    // the passed view and type can be handled separately here
+    // 此处可对传入的 view 与 type 分别处理
+    fun setContentType(type: Int) {
         setContentType(type, null)
     }
 
@@ -161,6 +178,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
      * @param table 表（OrmTable?）
      */
     fun setContentType(type: Int, table: OrmTable?) {
+        // Release the previous page before building a new one, preventing duplicate Rx subscriptions and leaked views
+        // 构建新页面前先释放上一个页面，避免 Rx 订阅重复注册与视图泄漏
+        releaseFactory()
         (view.context as IBackNavigator).registerBackListener(this)
         val transView = inflater.inflate(
                 R.layout.view_vp_trans, null) as LinearLayout
@@ -168,8 +188,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
         // 按状态或类型分支处理不同场景
         when (type) {
             AppConfig.ROUTE_START_FROM_LOCAL -> {
-                factory = UIViewMusic(drawer, this)
-                val contentView = factory.getView(AppConfig.ROUTE_START_FROM_LOCAL)
+                val pageFactory = UIViewMusic(drawer, this)
+                factory = pageFactory
+                val contentView = pageFactory.getView(AppConfig.ROUTE_START_FROM_LOCAL)
                 mainViewPager.visibility = View.VISIBLE
                 mainViews.clear()
                 mainViewPager.removeAllViews()
@@ -179,8 +200,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 mainViewPager.setCurrentItem(PAGE_SECONDARY, true)
             }
             AppConfig.ROUTE_START_FROM_FAVORITE -> {
-                factory = UIViewMusic(drawer, this)
-                val contentView = factory.getView(AppConfig.ROUTE_START_FROM_FAVORITE)
+                val pageFactory = UIViewMusic(drawer, this)
+                factory = pageFactory
+                val contentView = pageFactory.getView(AppConfig.ROUTE_START_FROM_FAVORITE)
                 mainViewPager.visibility = View.VISIBLE
                 mainViews.clear()
                 mainViewPager.removeAllViews()
@@ -190,8 +212,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 mainViewPager.setCurrentItem(PAGE_SECONDARY, true)
             }
             AppConfig.ROUTE_START_FROM_LATEST -> {
-                factory = UIViewMusic(drawer, this)
-                val contentView = factory.getView(AppConfig.ROUTE_START_FROM_LATEST)
+                val pageFactory = UIViewMusic(drawer, this)
+                factory = pageFactory
+                val contentView = pageFactory.getView(AppConfig.ROUTE_START_FROM_LATEST)
                 mainViewPager.visibility = View.VISIBLE
                 mainViews.clear()
                 mainViewPager.removeAllViews()
@@ -201,8 +224,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 mainViewPager.setCurrentItem(PAGE_SECONDARY, true)
             }
             AppConfig.ROUTE_START_FROM_FOLDER -> {
-                factory = UIViewFolder(drawer, this)
-                val contentView = factory.getView(AppConfig.ROUTE_START_FROM_FOLDER)
+                val pageFactory = UIViewFolder(drawer, this)
+                factory = pageFactory
+                val contentView = pageFactory.getView(AppConfig.ROUTE_START_FROM_FOLDER)
                 mainViewPager.visibility = View.VISIBLE
                 mainViews.clear()
                 mainViewPager.removeAllViews()
@@ -212,8 +236,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 mainViewPager.setCurrentItem(PAGE_SECONDARY, true)
             }
             AppConfig.ROUTE_START_FROM_ARTIST -> {
-                factory = UIViewArtist(drawer, this)
-                val contentView = factory.getView(AppConfig.ROUTE_START_FROM_ARTIST)
+                val pageFactory = UIViewArtist(drawer, this)
+                factory = pageFactory
+                val contentView = pageFactory.getView(AppConfig.ROUTE_START_FROM_ARTIST)
                 mainViewPager.visibility = View.VISIBLE
                 mainViews.clear()
                 mainViewPager.removeAllViews()
@@ -223,8 +248,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 mainViewPager.setCurrentItem(PAGE_SECONDARY, true)
             }
             AppConfig.ROUTE_START_FROM_ALBUM -> {
-                factory = UIViewAlbum(drawer, this)
-                val contentView = factory.getView(AppConfig.ROUTE_START_FROM_ALBUM)
+                val pageFactory = UIViewAlbum(drawer, this)
+                factory = pageFactory
+                val contentView = pageFactory.getView(AppConfig.ROUTE_START_FROM_ALBUM)
                 mainViewPager.visibility = View.VISIBLE
                 mainViews.clear()
                 mainViewPager.removeAllViews()
@@ -234,8 +260,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 mainViewPager.setCurrentItem(PAGE_SECONDARY, true)
             }
             AppConfig.ROUTE_FOLDER_TO_LOCAL -> {
-                factory = UIViewMusic(drawer, this)
-                val contentView = factory.getView(AppConfig.ROUTE_START_FROM_FOLDER, table)
+                val pageFactory = UIViewMusic(drawer, this)
+                factory = pageFactory
+                val contentView = pageFactory.getView(AppConfig.ROUTE_START_FROM_FOLDER, table)
                 secondaryViewPager.visibility = View.VISIBLE
                 secondaryViews.clear()
                 secondaryViewPager.removeAllViews()
@@ -245,8 +272,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 secondaryViewPager.setCurrentItem(PAGE_SECONDARY, true)
             }
             AppConfig.ROUTE_ARTIST_TO_LOCAL -> {
-                factory = UIViewMusic(drawer, this)
-                val contentView = factory.getView(AppConfig.ROUTE_START_FROM_ARTIST, table)
+                val pageFactory = UIViewMusic(drawer, this)
+                factory = pageFactory
+                val contentView = pageFactory.getView(AppConfig.ROUTE_START_FROM_ARTIST, table)
                 secondaryViewPager.visibility = View.VISIBLE
                 secondaryViews.clear()
                 secondaryViewPager.removeAllViews()
@@ -256,8 +284,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 secondaryViewPager.setCurrentItem(PAGE_SECONDARY, true)
             }
             AppConfig.ROUTE_ALBUM_TO_LOCAL -> {
-                factory = UIViewMusic(drawer, this)
-                val contentView = factory.getView(AppConfig.ROUTE_START_FROM_ALBUM, table)
+                val pageFactory = UIViewMusic(drawer, this)
+                factory = pageFactory
+                val contentView = pageFactory.getView(AppConfig.ROUTE_START_FROM_ALBUM, table)
                 secondaryViewPager.visibility = View.VISIBLE
                 secondaryViews.clear()
                 secondaryViewPager.removeAllViews()
@@ -281,6 +310,50 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
         } else if (mainViewPager.isShown) {
             mainViewPager.setCurrentItem(PAGE_MAIN, true)
         }
+    }
+
+    /**
+     * Releases the current page factory and its Rx subscriptions, handlers and scopes.
+     * 释放当前页面工厂及其 Rx 订阅、Handler 与协程作用域。
+     * Safe to call when no page has been created yet.
+     * 尚未创建页面时调用也是安全的。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    private fun releaseFactory() {
+        factory?.dispose()
+        factory = null
+    }
+
+    /**
+     * Releases all resources held by the manager when the host page is destroyed.
+     * 宿主页面销毁时释放管理器持有的全部资源。
+     * Disposes the active page, removes page listeners, clears the pagers and unregisters the back listener.
+     * 释放活动页面、移除分页监听、清空分页容器并注销返回监听。
+     * Idempotent: repeated calls are ignored.
+     * 幂等：重复调用会被忽略。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    fun dispose() {
+        if (isDisposed) {
+            return
+        }
+        isDisposed = true
+        // Release the page created by setContentType first
+        // 先释放 setContentType 创建的页面
+        releaseFactory()
+        // Detach listeners so the destroyed view tree is not referenced again
+        // 解绑监听器，避免再次引用已销毁的视图树
+        mainViewPager.removeOnPageChangeListener(mainPageListener)
+        secondaryViewPager.removeOnPageChangeListener(secondaryPageListener)
+        mainViewPager.adapter = null
+        secondaryViewPager.adapter = null
+        mainViewPager.removeAllViews()
+        secondaryViewPager.removeAllViews()
+        mainViews.clear()
+        secondaryViews.clear()
+        (view.context as? IBackNavigator)?.unregisterBackListener(this)
     }
 
     /**
@@ -359,8 +432,8 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
         secondaryViewPager = findViewById(R.id.vp_home_secondary) as ViewPager
         mainViews = ArrayList()
         secondaryViews = ArrayList()
-        mainViewPager.addOnPageChangeListener(OnPageChangeListenerMain())
-        secondaryViewPager.addOnPageChangeListener(OnPageChangeListenerSecondary())
+        mainViewPager.addOnPageChangeListener(mainPageListener)
+        secondaryViewPager.addOnPageChangeListener(secondaryPageListener)
     }
 
     /**
@@ -392,6 +465,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
                 (view.context as MainActivity).unregisterBackListener(this@UIManager)
                 mainViewPager.removeAllViews()
                 mainViewPager.visibility = View.INVISIBLE
+                // The page returned to home and was detached: release its subscriptions
+                // 页面已返回首页并从容器移除：释放其订阅
+                releaseFactory()
             }
         }
 
@@ -455,6 +531,9 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
             if (onPageScrolled == 0 && state == 0) {
                 secondaryViewPager.removeAllViews()
                 secondaryViewPager.visibility = View.INVISIBLE
+                // The secondary page was detached: release its subscriptions
+                // 次级页面已从容器移除：释放其订阅
+                releaseFactory()
             }
         }
 
