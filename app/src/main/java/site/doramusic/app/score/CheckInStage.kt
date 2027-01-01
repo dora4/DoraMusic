@@ -44,6 +44,7 @@ enum class CheckInStage(
     val base: Int,
     val kMax: Double
 ) {
+
     /**
      * First stage 0 min, nominal base 10 (lower bound), k=0 so no random part
      * 第一阶段 0 分钟，名义基数 10（下界），k=0 故无随机部分

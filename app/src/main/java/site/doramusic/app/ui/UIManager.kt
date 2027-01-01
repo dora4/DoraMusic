@@ -50,46 +50,55 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
      * 工厂：当前页面工厂，释放后置空；初始值为 null；类型为 UIFactory?。
      */
     private var factory: UIFactory? = null
+
     /**
      * main page listener: registered in init and removed in dispose; type ViewPager.OnPageChangeListener.
      * 主分页监听器：init 中注册、dispose 中移除；类型为 ViewPager.OnPageChangeListener。
      */
     private val mainPageListener: ViewPager.OnPageChangeListener = OnPageChangeListenerMain()
+
     /**
      * secondary page listener: registered in init and removed in dispose; type ViewPager.OnPageChangeListener.
      * 次分页监听器：init 中注册、dispose 中移除；类型为 ViewPager.OnPageChangeListener。
      */
     private val secondaryPageListener: ViewPager.OnPageChangeListener = OnPageChangeListenerSecondary()
+
     /**
      * is disposed: guards against releasing twice; initialized to false; type Boolean.
      * 判断已释放：防止重复释放；初始值为 false；类型为 Boolean。
      */
     private var isDisposed: Boolean = false
+
     /**
      * main view pager: used by setCurrentItem, removeAllViews; type ViewPager.
      * main 视图分页：被 setCurrentItem、removeAllViews 使用；类型为 ViewPager。
      */
     private lateinit var mainViewPager: ViewPager
+
     /**
      * secondary view pager: used by setCurrentItem; type ViewPager.
      * secondary 视图分页：被 setCurrentItem 使用；类型为 ViewPager。
      */
     private lateinit var secondaryViewPager: ViewPager
+
     /**
      * main views: used by clear, add; initialized to arrayListOf(); type ArrayList<View>.
      * main views：被 clear、add 使用；初始值为 arrayListOf()；类型为 ArrayList<View>。
      */
     private var mainViews: ArrayList<View> = arrayListOf()
+
     /**
      * secondary views: initialized to arrayListOf(); type ArrayList<View>.
      * secondary views：初始值为 arrayListOf()；类型为 ArrayList<View>。
      */
     private var secondaryViews: ArrayList<View> = arrayListOf()
+
     /**
      * inflater: used by from, inflate; initialized to LayoutInflater.from(view.context); type LayoutInflater.
      * inflater：被 from、inflate 使用；初始值为 LayoutInflater.from(view.context)；类型为 LayoutInflater。
      */
     val inflater: LayoutInflater = LayoutInflater.from(view.context)
+
     /**
      * is local: initialized to mainViewPager.currentItem == 0; type Boolean get().
      * 判断本地：初始值为 mainViewPager.currentItem == 0；类型为 Boolean get()。
@@ -110,6 +119,7 @@ class UIManager(private var drawer: IPlayerLyricDrawer,
      * 主要成员：PAGE_MAIN、PAGE_SECONDARY。
      */
     companion object {
+        
         /**
          * page main: immutable constant; initialized to 0.
          * page main：不可变常量；初始值为 0。

@@ -40,6 +40,7 @@ data class AchievementState(
     val rows: Map<String, UserAchievement> = emptyMap(),
     val highlightKey: String? = null,
 ) {
+
     /** Entries to show in the current category ("All" applies no filter) */
     /** 当前分类要显示的条目（「全部」不筛选） */
     val visibleItems: List<AchieveItemVM>
@@ -60,6 +61,7 @@ data class AchievementState(
      * 主要成员：initial。
      */
     companion object {
+
         /**
          * Handles initial.
          * 处理initial。

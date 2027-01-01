@@ -50,11 +50,13 @@ public class Folder implements OrmTable, Parcelable, Sort {
      * 列 ID：被 putInt、getInt 使用；不可变常量；初始值为 "_id"。
      */
     public static final String COLUMN_ID = "_id";
+
     /**
      * column folder name: used by putString, getString; immutable constant; initialized to "folder_name".
      * 列文件夹名称：被 putString、getString 使用；不可变常量；初始值为 "folder_name"。
      */
     public static final String COLUMN_FOLDER_NAME = "folder_name";
+
     /**
      * column folder path: used by putString, getString; immutable constant; initialized to "folder_path".
      * 列文件夹路径：被 putString、getString 使用；不可变常量；初始值为 "folder_path"。

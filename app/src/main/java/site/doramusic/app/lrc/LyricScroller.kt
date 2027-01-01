@@ -13,6 +13,7 @@
 package site.doramusic.app.lrc
 
 import android.util.Log
+import dora.util.LogUtils
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileInputStream
@@ -36,33 +37,39 @@ class LyricScroller {
      * 句子集合。
      */
     private val lines: ArrayList<LyricLine> = ArrayList()
+
     /**
      * lyric listener: initialized to null; type LyricListener?.
      * 歌词监听器：初始值为 null；类型为 LyricListener?。
      */
     private var lyricListener: LyricListener? = null
+
     /**
      * Whether local lyrics exist.
      * 是否有本地歌词。
      */
     private var hasLocalLyric = false
+
     /**
      * Index of the currently playing lyric sentence in the sentence list.
      * 当前正在播放的歌词句子的在句子集合中的索引号。
      */
     private var indexOfCurrentSentence = -1
+
     /**
      * A cached regex that captures the content inside [] without the brackets.
      * 用于缓存的一个正则表达式对象，识别[]中的内容，不包括中括号。
      */
     private val bracketPattern = Pattern
-        .compile("(?<=\\[).*?(?=\\])")
+        .compile("(?<=\\[).*?(?=])")
+
     /**
      * Holds the current time pattern.
      * 保存当前的time pattern。
      */
     private val timePattern = Pattern
-        .compile("(?<=\\[)(\\d{2}:\\d{2}\\.?\\d{0,3})(?=\\])")
+        .compile("(?<=\\[)(\\d{2}:\\d{2}\\.?\\d{0,3})(?=])")
+
     /**
      * charset: initialized to "utf-8".
      * charset：初始值为 "utf-8"。
@@ -79,6 +86,7 @@ class LyricScroller {
      * 主要成员：onLyricLoaded、onLyricSentenceChanged。
      */
     interface LyricListener {
+
         /**
          * Called when lyrics are loaded.
          * 歌词载入时调用。
@@ -200,8 +208,9 @@ class LyricScroller {
                         .duringTime = Int.MAX_VALUE.toLong()
                     fr.close()
                 } catch (e: Exception) {
-                    e.printStackTrace()
-                } finally {
+                    // Keep the lyrics parsed so far: a truncated or locked file still shows partial lines
+                    // 保留已解析的歌词：文件被截断或被占用时仍可显示已读到的部分
+                    LogUtils.e("LyricScroller", "read local lyric file failed", e)
                 }
             } else {
                 Log.i(TAG, "歌词文件不存在")
@@ -318,7 +327,9 @@ class LyricScroller {
                 return findStart
             }
         } catch (e: IndexOutOfBoundsException) {
-            e.printStackTrace()
+            // Lyrics were replaced between two frames; the old index is no longer valid, so restart from line 0
+            // 两帧之间歌词已被替换，旧索引失效，因此从第 0 行重新开始
+            LogUtils.w("LyricScroller", "lyric line index out of bounds after reload, return 0", e)
             Log.i(TAG, "新的歌词载入了，所以产生了越界错误，不用理会，返回0")
             return 0
         }
@@ -500,6 +511,9 @@ class LyricScroller {
                     return -1
                 }
             } catch (e: NumberFormatException) {
+                // Malformed timestamp in this line: skip the line instead of failing the whole lyric
+                // 该行时间戳格式错误：跳过这一行，而不是让整首歌词解析失败
+                LogUtils.w("LyricScroller", "invalid lyric timestamp: $beforeDot", e)
                 return -1
             }
             ++counter

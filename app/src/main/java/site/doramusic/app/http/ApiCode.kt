@@ -23,6 +23,7 @@ package site.doramusic.app.http
  * 主要成员：SUCCESS。
  */
 interface ApiCode {
+
     /**
      * Companion object — Configuration constants.
      * 伴生对象 — 配置常量。
@@ -32,6 +33,7 @@ interface ApiCode {
      * 主要成员：SUCCESS。
      */
     companion object {
+        
         /**
          * success: immutable constant; initialized to "000000".
          * 成功：不可变常量；初始值为 "000000"。

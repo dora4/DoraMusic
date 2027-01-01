@@ -20,7 +20,6 @@ import android.graphics.Bitmap
 import android.os.IBinder
 import android.os.RemoteException
 import dora.util.LogUtils
-
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.db.Music
 
@@ -42,16 +41,19 @@ object MediaManager : IMediaService.Stub(), AppConfig {
      * 媒体服务：被 onConnectCompletion、play、playById、playByPath 使用；初始值为 null；类型为 IMediaService?。
      */
     private var mediaService: IMediaService? = null
+
     /**
      * service connection: used by bindService, unbindService; type ServiceConnection.
      * 服务连接：被 bindService、unbindService 使用；类型为 ServiceConnection。
      */
     private val serviceConnection: ServiceConnection
+
     /**
      * on completion listener: used by onConnectCompletion; initialized to null; type MusicControl.OnConnectCompletionListener?.
      * on 完成监听器：被 onConnectCompletion 使用；初始值为 null；类型为 MusicControl.OnConnectCompletionListener?。
      */
     private var onCompletionListener: MusicControl.OnConnectCompletionListener? = null
+    
     /**
      * Tracks whether the service is currently bound, preventing duplicate bind / unbind calls.
      * 标记当前是否已绑定服务，避免重复 bind / unbind。
@@ -145,7 +147,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
             // Binding was rejected by the system: stay disconnected instead of crashing
             // 系统拒绝绑定时保持未连接状态，而不是崩溃
             isBound = false
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "connectToMediaService failed", e)
         }
     }
 
@@ -171,7 +175,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
             } catch (e: IllegalArgumentException) {
                 // Already unbound by the system: ignore and continue the cleanup
                 // 系统已自动解绑：忽略异常并继续清理
-                e.printStackTrace()
+                // Log the failed remote call with its stack trace, then keep the existing fallback
+                // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+                LogUtils.e("MediaManager", "disconnectMediaService failed", e)
             }
             isBound = false
         }
@@ -199,7 +205,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.play(pos) ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "play failed", e)
         }
         return false
     }
@@ -224,7 +232,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.playById(id) ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "playById failed", e)
         }
         return false
     }
@@ -249,7 +259,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.playByPath(path)
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "playByPath failed", e)
         }
     }
 
@@ -275,7 +287,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.playByUrl(music, url)
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "playByUrl failed", e)
         }
     }
 
@@ -297,7 +311,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.replay() ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "replay failed", e)
         }
         return false
     }
@@ -320,7 +336,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.pause() ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "pause failed", e)
         }
         return false
     }
@@ -343,7 +361,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.resume() ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "resume failed", e)
         }
         return false
     }
@@ -366,7 +386,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.prev() ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "prev failed", e)
         }
         return false
     }
@@ -389,7 +411,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.next() ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "next failed", e)
         }
         return false
     }
@@ -412,7 +436,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.stop() ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "stop failed", e)
         }
     }
 
@@ -434,7 +460,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.duration() ?: 0
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "duration failed", e)
         }
         return 0
     }
@@ -459,7 +487,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.setCurMusic(music) ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "setCurMusic failed", e)
         }
     }
 
@@ -481,7 +511,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.position() ?: 0
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "position failed", e)
         }
         return 0
     }
@@ -504,7 +536,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.pendingProgress() ?: 0
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "pendingProgress failed", e)
         }
         return 0
     }
@@ -529,7 +563,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.seekTo(progress) ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "seekTo failed", e)
         }
         return false
     }
@@ -554,7 +590,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.setSeeking(seeking)
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "setSeeking failed", e)
         }
     }
 
@@ -576,7 +614,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.isSeeking() ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "isSeeking failed", e)
         }
         return false
     }
@@ -601,7 +641,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.refreshPlaylist(playlist)
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "refreshPlaylist failed", e)
         }
     }
 
@@ -625,7 +667,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         return try {
             mediaService?.removeFromPlaylist(music) ?: false
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "removeFromPlaylist failed", e)
             false
         }
     }
@@ -650,7 +694,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.setBassBoost(strength)
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "setBassBoost failed", e)
         }
     }
 
@@ -674,7 +720,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.setEqualizer(bandLevels)
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "setEqualizer failed", e)
         }
     }
 
@@ -696,7 +744,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.equalizerFreq
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "getEqualizerFreq failed", e)
         }
         return null
     }
@@ -719,7 +769,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.playState ?: 0
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "getPlayState failed", e)
         }
         return 0
     }
@@ -742,7 +794,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.playMode ?: -1
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "getPlayMode failed", e)
         }
         return 0
     }
@@ -767,7 +821,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.playMode = mode
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "setPlayMode failed", e)
         }
     }
 
@@ -787,7 +843,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.curMusicId ?: -1
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "getCurMusicId failed", e)
         }
         return -1
     }
@@ -810,7 +868,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.loadCurMusic(music) ?: false
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "loadCurMusic failed", e)
         }
         return false
     }
@@ -833,7 +893,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.curMusic
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "getCurMusic failed", e)
         }
         return null
     }
@@ -854,7 +916,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             return mediaService?.playlist ?: arrayListOf()
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "getPlaylist failed", e)
         }
         return arrayListOf()
     }
@@ -893,7 +957,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.updateNotification(bitmap, title, name)
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "updateNotification failed", e)
         }
     }
 
@@ -917,7 +983,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.updateFavorite(favorite)
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "updateFavorite failed", e)
         }
     }
 
@@ -939,7 +1007,9 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         try {
             mediaService?.cancelNotification()
         } catch (e: RemoteException) {
-            e.printStackTrace()
+            // Log the failed remote call with its stack trace, then keep the existing fallback
+            // 记录远程调用失败及堆栈，随后沿用已有的降级返回
+            LogUtils.e("MediaManager", "cancelNotification failed", e)
         }
     }
 }

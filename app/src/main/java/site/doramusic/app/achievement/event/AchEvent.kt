@@ -62,6 +62,7 @@ enum class AchieveEvent(val source: String) {
      * 主要成员：ofSource、normalized、event、realPayload。
      */
     companion object {
+
         /**
          * String -> event; an unknown source builds a bare event, and dispatch by source still hits the registry.
          * 字符串 → 事件；未知 source 直接构造一个「裸事件」，靠 source 分发仍能命中注册表。

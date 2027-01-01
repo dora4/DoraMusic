@@ -56,6 +56,7 @@ class GalleryCardAdapter(
      * 关键行为：更新视图或列表渲染。
      */
     inner class CardViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+
         /**
          * poker view: used by findViewById, setFrontImage, setBackImage, reset; initialized to itemView.findViewById(R.id.pokerView); type DoraPokerView.
          * poker 视图：被 findViewById、setFrontImage、setBackImage、reset 使用；初始值为 itemView.findViewById(R.id.pokerView)；类型为 DoraPokerView。
@@ -80,9 +81,7 @@ class GalleryCardAdapter(
                 pokerView.setFrontImage(getCardImage(card.number))
                 pokerView.setBackImage(R.drawable.card_back)
             }
-
             pokerView.reset()
-
             pokerView.setOnClickListener {
                 // Flip back to the reverse, then out to the front
                 // 翻回背面再翻出正面

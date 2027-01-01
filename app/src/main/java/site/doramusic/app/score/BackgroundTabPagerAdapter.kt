@@ -28,6 +28,7 @@ class BackgroundTabPagerAdapter(
     fa: FragmentActivity,
     private val fragments: List<Fragment>
 ) : FragmentStateAdapter(fa) {
+
     /**
      * Returns item count.
      * 返回条目数量。
@@ -35,6 +36,7 @@ class BackgroundTabPagerAdapter(
      * @return 返回int
      */
     override fun getItemCount(): Int = fragments.size
+
     /**
      * Creates fragment.
      * 创建Fragment。

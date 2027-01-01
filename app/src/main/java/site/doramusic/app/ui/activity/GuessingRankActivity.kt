@@ -45,11 +45,13 @@ class GuessingRankActivity : BaseSkinActivity<ActivityGuessingRankBinding>() {
      * win Fragment：被 add、show、hide 使用；初始值为 null；类型为 GuessingRankWinFragment?。
      */
     private var winFragment: GuessingRankWinFragment? = null
+
     /**
      * profit fragment: used by add, show, hide; initialized to null; type GuessingRankProfitFragment?.
      * profit Fragment：被 add、show、hide 使用；初始值为 null；类型为 GuessingRankProfitFragment?。
      */
     private var profitFragment: GuessingRankProfitFragment? = null
+    
     /**
      * bet fragment: used by add, show, hide; initialized to null; type GuessingRankBetFragment?.
      * 下注 Fragment：被 add、show、hide 使用；初始值为 null；类型为 GuessingRankBetFragment?。

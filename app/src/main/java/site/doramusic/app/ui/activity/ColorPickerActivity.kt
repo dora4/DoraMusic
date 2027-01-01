@@ -64,26 +64,31 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
      * 颜色 drawable：类型为 ColorDrawable。
      */
     private lateinit var colorDrawable: ColorDrawable
+
     /**
      * color adapter: type ColorAdapter.
      * 颜色适配器：类型为 ColorAdapter。
      */
     private lateinit var colorAdapter: ColorAdapter
+
     /**
      * colors: initialized to arrayListOf(); type MutableList<ColorData>.
      * colors：初始值为 arrayListOf()；类型为 MutableList<ColorData>。
      */
     private var colors: MutableList<ColorData> = arrayListOf()
+
     /**
      * preferences manager: used by saveSkinColor, getSkinType, getSkinColor; type PrefsManager.
      * 偏好设置管理器：被 saveSkinColor、getSkinType、getSkinColor 使用；类型为 PrefsManager。
      */
     private lateinit var prefsManager: PrefsManager
+
     /**
      * custom color: used by setTint; type ColorData.
      * custom 颜色：被 setTint 使用；类型为 ColorData。
      */
     private lateinit var customColor: ColorData
+
     /**
      * select color: used by saveSkinColor, getColor, getSkinColor, setTint; initialized to Color.BLACK; type Int.
      * 选择颜色：被 saveSkinColor、getColor、getSkinColor、setTint 使用；初始值为 Color.BLACK；类型为 Int。
@@ -148,6 +153,7 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
         binding.titlebarColorPicker.addMenuButton(R.drawable.ic_save,
             resources.getDimension(R.dimen.title_bar_icon_size).toInt())
         binding.titlebarColorPicker.setOnIconClickListener(object : DoraTitleBar.OnIconClickListener {
+
             override fun onIconBackClick(icon: AppCompatImageView) {
             }
 
@@ -203,7 +209,6 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
                 ContextCompat.getString(this, R.string.color_name_gold), getDrawable(R.drawable.shape_color_gold),
                 ContextCompat.getColor(this, R.color.skin_theme_color_gold))
             )
-
         colorAdapter = ColorAdapter()
         colorAdapter.setList(colors)
         binding.rvColorPicker.layoutManager = LinearLayoutManager(this,
@@ -235,6 +240,7 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
             colorAdapter.notifyDataSetChanged()
         }
         binding.colorRingView.setOnColorSelectListener(object : OnColorSelectListener {
+
             override fun onColorSelecting(color: Int) {
             }
 
@@ -252,9 +258,7 @@ class ColorPickerActivity : BaseSkinActivity<ActivityColorPickerBinding>() {
             }
         })
     }
-
-
-
+    
     /**
      * Change the skin.
      * 更换皮肤。

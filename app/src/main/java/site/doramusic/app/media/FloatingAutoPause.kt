@@ -58,45 +58,43 @@ class FloatingAutoPause : BaseFloatingWindowService() {
      * 主要成员：ACTION_START、ACTION_UPDATE、ACTION_STOP、ACTION_PLAY、EXTRA_DURATION、MAX_DURATION、STEP_DURATION。
      */
     companion object {
+
         /**
          * action start: immutable constant.
          * 操作启动：不可变常量。
          */
-        const val ACTION_START =
-            "site.doramusic.app.action.FLOATING_AUTO_PAUSE_START"
+        const val ACTION_START = "site.doramusic.app.action.FLOATING_AUTO_PAUSE_START"
 
         /**
          * action update: immutable constant.
          * 操作更新：不可变常量。
          */
-        const val ACTION_UPDATE =
-            "site.doramusic.app.action.FLOATING_AUTO_PAUSE_UPDATE"
+        const val ACTION_UPDATE = "site.doramusic.app.action.FLOATING_AUTO_PAUSE_UPDATE"
 
         /**
          * action stop: immutable constant.
          * 操作停止：不可变常量。
          */
-        const val ACTION_STOP =
-            "site.doramusic.app.action.FLOATING_AUTO_PAUSE_STOP"
+        const val ACTION_STOP = "site.doramusic.app.action.FLOATING_AUTO_PAUSE_STOP"
 
         /**
          * action play: immutable constant.
          * 操作播放：不可变常量。
          */
-        const val ACTION_PLAY =
-            "site.doramusic.app.action.FLOATING_AUTO_PAUSE_PLAY"
+        const val ACTION_PLAY = "site.doramusic.app.action.FLOATING_AUTO_PAUSE_PLAY"
 
         /**
          * extra duration: immutable constant.
          * extra 时长：不可变常量。
          */
-        const val EXTRA_DURATION =
-            "site.doramusic.app.extra.AUTO_PAUSE_DURATION"
+        const val EXTRA_DURATION = "site.doramusic.app.extra.AUTO_PAUSE_DURATION"
+
         /**
          * max duration: immutable constant; initialized to 2 * 60 * 60 * 1000L.
          * 最大时长：不可变常量；初始值为 2 * 60 * 60 * 1000L。
          */
         private const val MAX_DURATION = 2 * 60 * 60 * 1000L
+
         /**
          * step duration: immutable constant; initialized to 15 * 60 * 1000L.
          * step 时长：不可变常量；初始值为 15 * 60 * 1000L。

@@ -36,6 +36,7 @@ abstract class BaseSortItemAdapter<T : Sort> : BaseQuickAdapter<T, BaseViewHolde
      * comparator：被 sortWith 使用；类型为 PinyinComparator。
      */
     private var comparator: PinyinComparator
+
     /**
      * need sort: initialized to true.
      * need 排序：初始值为 true。

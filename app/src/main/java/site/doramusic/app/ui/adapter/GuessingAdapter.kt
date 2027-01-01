@@ -68,15 +68,13 @@ class GuessingAdapter(private val token: String,
      * The backend response is authoritative in the end.
      * 最终应该以后端返回为准。
      */
-    private val selectedOptionCache =
-        mutableMapOf<Long, Long>()
+    private val selectedOptionCache = mutableMapOf<Long, Long>()
 
     /**
      * Prevents duplicate clicks.
      * 防重复点击。
      */
-    private val bettingSet =
-        mutableSetOf<Long>()
+    private val bettingSet = mutableSetOf<Long>()
 
     /**
      * Converts the target.
@@ -385,7 +383,9 @@ class GuessingAdapter(private val token: String,
                     )
                 }
             } catch (e: Exception) {
-                LogUtils.e(e)
+                // Betting failed: log the stack, notify the user and still finish the pending state in finally
+                // 竞猜下注失败：记录堆栈并提示用户，仍由 finally 结束等待状态
+                LogUtils.e("GuessingAdapter", "place bet failed", e)
                 ToastUtils.showShort(
                     context.getString(R.string.failed_to_bet)
                 )

@@ -62,21 +62,25 @@ class ChatRoomActivity : BaseSkinActivity<ActivityChatRoomBinding>() {
      * erc20：被 getStringExtra 使用；类型为 String。
      */
     private lateinit var erc20: String
+
     /**
      * adapter: used by setData; type ChannelMsgAdapter.
      * 适配器：被 setData 使用；类型为 ChannelMsgAdapter。
      */
     private lateinit var adapter: ChannelMsgAdapter
+
     /**
      * loading history: initialized to false.
      * loading history：初始值为 false。
      */
     private var loadingHistory = false
+
     /**
      * no more history: initialized to false.
      * no more history：初始值为 false。
      */
     private var noMoreHistory = false
+
     /**
      * last message seq: initialized to null; type Long?.
      * 最后一个消息 seq：初始值为 null；类型为 Long?。

@@ -206,6 +206,7 @@
     <string name="please_turn_on_nfc">Activa el NFC primero</string>
     <string name="not_an_ndef_tag">No es una etiqueta NDEF</string>
     <string name="failed_to_read_tag">Error al leer la etiqueta</string>
+    <string name="failed_to_open_link">No se puede abrir el enlace de descarga</string>
     <string name="bg_name_system_1">Hoja</string>
     <string name="bg_name_system_2">Pétalo</string>
     <string name="bg_name_system_3">Violeta</string>

@@ -41,6 +41,7 @@ import dora.db.dao.DaoFactory
 import dora.db.exception.OrmTaskException
 import dora.db.table.OrmTable
 import dora.firebase.SpmUtils
+import dora.util.LogUtils
 import dora.util.RxBus
 import dora.util.ToastUtils
 import dora.widget.DoraBottomDialog
@@ -101,72 +102,87 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * 从：初始值为 0；类型为 Int。
      */
     private var from: Int = 0
+
     /**
      * table: initialized to null; type OrmTable?.
      * 表：初始值为 null；类型为 OrmTable?。
      */
     private var table: OrmTable? = null
+
     /**
      * status bar music: type View.
      * 状态栏歌曲：类型为 View。
      */
     private lateinit var statusBarMusic: View
+
     /**
      * title bar: type DoraTitleBar.
      * 标题栏：类型为 DoraTitleBar。
      */
     private lateinit var titleBar: DoraTitleBar
+
     /**
      * rv music: type RecyclerView.
      * rv 歌曲：类型为 RecyclerView。
      */
     private lateinit var rvMusic: RecyclerView
+
     /**
      * adapter: used by notifyDataSetChanged, getItem; type MusicItemAdapter.
      * 适配器：被 notifyDataSetChanged、getItem 使用；类型为 MusicItemAdapter。
      */
     private lateinit var adapter: MusicItemAdapter
+
     /**
      * lv music: type DoraLetterView.
      * lv 歌曲：类型为 DoraLetterView。
      */
     private lateinit var lvMusic: DoraLetterView
+
     /**
      * tv music dialog: type TextView.
      * tv 歌曲对话框：类型为 TextView。
      */
     private lateinit var tvMusicDialog: TextView
+
     /**
      * et music filter: type AppCompatEditText.
      * et 歌曲过滤：类型为 AppCompatEditText。
      */
     private lateinit var etMusicFilter: AppCompatEditText
+
     /**
      * tv music filter clear: type TextView.
      * tv 歌曲过滤清空：类型为 TextView。
      */
     private lateinit var tvMusicFilterClear: TextView
+
     /** The unfiltered full song list, restored when the filter is cleared */
     /** 未经过滤的完整歌曲列表，清除筛选时恢复使用 */
     private var allMusics: MutableList<Music> = mutableListOf()
+
     /** Whether the current list needs pinyin sorting (false for recently played) */
     /** 当前列表是否需要按拼音排序（最近播放为 false） */
     private var listNeedSort: Boolean = true
+
     /**
      * music dao: used by getDao; initialized to DaoFactory.getDao(Music::class.java).
      * 歌曲 DAO：被 getDao 使用；初始值为 DaoFactory.getDao(Music::class.java)。
      */
     private val musicDao = DaoFactory.getDao(Music::class.java)
+
     /**
      * loading dialog: type DoraLoadingDialog by lazy.
      * loading 对话框：类型为 DoraLoadingDialog by lazy。
      */
     private val loadingDialog: DoraLoadingDialog by lazy { DoraLoadingDialog(manager.view.context) }
+
     /**
      * scope: used by report.
      * 作用域：被 report 使用。
      */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    
     /**
      * is disposed: guards against releasing the page twice; initialized to false; type Boolean.
      * 判断已释放：防止页面被重复释放；初始值为 false；类型为 Boolean。
@@ -224,6 +240,10 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
             if (loadingDialog.isShowing) {
                 loadingDialog.dismiss()
             }
+        }.onFailure {
+            // The dialog window may already be detached; log it and finish the remaining cleanup
+            // 弹窗窗口可能已分离；记录日志并继续完成其余清理
+            LogUtils.w("UIViewMusic", "dismiss loading dialog failed", it)
         }
     }
 
@@ -406,6 +426,9 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
                 // 删数据库
                 MusicScanner.deleteMusicFile(activity, music)
             } catch (e: Exception) {
+                // Removing the song can fail when the file is locked or the database write fails; keep the item in the list
+                // 文件被占用或数据库写入失败时移除会出错；此时保留列表项，不要误删 UI 数据
+                LogUtils.e("UIViewMusic", "remove music failed: ${music.musicName}", e)
                 false
             }
             // Switches back to the main thread to update UI state

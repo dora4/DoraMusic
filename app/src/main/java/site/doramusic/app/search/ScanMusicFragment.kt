@@ -30,6 +30,7 @@ import dora.BaseFragment
 import dora.brvah.decoration.DividerItemDecoration
 import dora.db.dao.DaoFactory
 import dora.util.IntentUtils
+import dora.util.LogUtils
 import dora.util.PermissionHelper
 import dora.util.RxBus
 import dora.widget.DoraRadarView
@@ -83,36 +84,43 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
      * radar 视图：类型为 DoraRadarView。
      */
     private lateinit var radarView: DoraRadarView
+
     /**
      * et search: type EditText.
      * et 搜索：类型为 EditText。
      */
     private lateinit var etSearch: EditText
+
     /**
      * tv status: type TextView.
      * tv 状态：类型为 TextView。
      */
     private lateinit var tvStatus: TextView
+
     /**
      * tv selected: type TextView.
      * tv 选中的：类型为 TextView。
      */
     private lateinit var tvSelected: TextView
+
     /**
      * tv add: type TextView.
      * tv add：类型为 TextView。
      */
     private lateinit var tvAdd: TextView
+
     /**
      * tv select all: type TextView.
      * tv 选择全部：类型为 TextView。
      */
     private lateinit var tvSelectAll: TextView
+
     /**
      * recycler view: type RecyclerView.
      * recycler 视图：类型为 RecyclerView。
      */
     private lateinit var recyclerView: RecyclerView
+    
     /**
      * adapter: type MusicResultAdapter.
      * 适配器：类型为 MusicResultAdapter。
@@ -567,6 +575,9 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
                     kotlinx.coroutines.delay(remainTime)
                 }
                 if (!isAdded) return@launch
+                // Log the unexpected scan failure while keeping the user-facing error hint below
+                // 记录非预期的扫描失败，同时保留下方的用户提示
+                LogUtils.e("ScanMusicFragment", "scan local music failed", e)
                 radarView.stop()
                 radarView.visibility = View.GONE
                 mBinding.btnScan.isEnabled = true
@@ -896,6 +907,9 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
                 requireActivity().finish()
             } catch (e: Exception) {
                 if (!isAdded) return@launch
+                // Adding scanned songs failed: log it and let the user retry from the current selection
+                // 添加扫描到的歌曲失败：记录日志，用户可基于当前选择重试
+                LogUtils.e("ScanMusicFragment", "add selected music failed", e)
                 showShortToast(
                     getString(R.string.scan_music_error_template, e.message ?: getString(R.string.unknown_error))
                 )

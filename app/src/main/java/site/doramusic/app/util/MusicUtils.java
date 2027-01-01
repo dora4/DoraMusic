@@ -25,6 +25,8 @@ import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.HashMap;
 
+import dora.util.LogUtils;
+
 /**
  * MusicUtils — Media playback.
  * MusicUtils — 媒体播放。
@@ -42,16 +44,19 @@ public class MusicUtils {
      * Bitmap options 缓存：被 Options 使用；不可变常量；初始值为 new BitmapFactory.Options()。
      */
     private static final BitmapFactory.Options sBitmapOptionsCache = new BitmapFactory.Options();
+
     /**
      * bitmap options: used by Options; immutable constant; initialized to new BitmapFactory.Options().
      * Bitmap options：被 Options 使用；不可变常量；初始值为 new BitmapFactory.Options()。
      */
     private static final BitmapFactory.Options sBitmapOptions = new BitmapFactory.Options();
+
     /**
      * art cache: used by get, put; immutable constant; initialized to new HashMap<>().
      * 封面缓存：被 get、put 使用；不可变常量；初始值为 new HashMap<>()。
      */
     private static final HashMap<Long, Bitmap> sArtCache = new HashMap<>();
+
     /**
      * artwork URI: immutable constant.
      * 封面图 URI：不可变常量。
@@ -70,7 +75,6 @@ public class MusicUtils {
         // （后续缩放）
         sBitmapOptionsCache.inPreferredConfig = Bitmap.Config.RGB_565;
         sBitmapOptionsCache.inDither = false;
-
         sBitmapOptions.inPreferredConfig = Bitmap.Config.RGB_565;
         sBitmapOptions.inDither = false;
     }
@@ -248,24 +252,13 @@ public class MusicUtils {
                 }
             }
             return b;
-        } catch (IOException ignore) {
+        } catch (IOException e) {
+            // The artwork file is optional: log why it could not be read and let the caller use the default icon
+            // 专辑封面属于可选资源：记录读取失败原因，由调用方使用默认图标
+            LogUtils.w("MusicUtils", "load album artwork failed: album_id=" + album_id, e);
         }
         return null;
     }
-
-
-    /**
-     * Get album art for specified album. You should not pass in the album id
-     * 获取指定专辑的封面图，不应直接传入专辑 ID
-     * for the "unknown" album here (use -1 instead) This method always returns
-     * 此处为“未知”专辑预留（改用 -1）；该方法始终返回
-     * the default album art icon when no album art is found.
-     * 未找到专辑封面时使用的默认封面图标。
-     */
-    /*
-     * public static Bitmap getArtwork(Context context, long song_id, long
-     * album_id) { return getArtwork(context, song_id, album_id, true); }
-     */
 
     /**
      * Get album art for specified album. You should not pass in the album id
@@ -354,7 +347,6 @@ public class MusicUtils {
         }
         return result;
     }
-
 
     /**
      * Returns duration.

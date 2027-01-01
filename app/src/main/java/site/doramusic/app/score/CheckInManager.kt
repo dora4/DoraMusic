@@ -20,6 +20,7 @@ import dora.db.builder.WhereBuilder
 import dora.db.dao.DaoFactory
 import dora.db.dao.OrmDao
 import dora.util.GlobalContext
+import dora.util.LogUtils
 import dora.util.SPUtils
 import org.json.JSONObject
 import site.doramusic.app.util.MusicTimer
@@ -84,16 +85,19 @@ object CheckInManager {
      * 检查 in DAO：被 getDao 使用；初始值为 DaoFactory.getDao(CheckIn::class.java)；类型为 OrmDao<CheckIn>。
      */
     private val checkInDao: OrmDao<CheckIn> = DaoFactory.getDao(CheckIn::class.java)
+
     /**
      * date format: used by format, currentTimeMillis.
      * date 格式化：被 format、currentTimeMillis 使用。
      */
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+
     /**
      * io executor: used by newSingleThreadExecutor; initialized to Executors.newSingleThreadExecutor().
      * io executor：被 newSingleThreadExecutor 使用；初始值为 Executors.newSingleThreadExecutor()。
      */
     private val ioExecutor = Executors.newSingleThreadExecutor()
+
     /**
      * main handler: used by getMainLooper; initialized to Handler(Looper.getMainLooper()).
      * main 处理器：被 getMainLooper 使用；初始值为 Handler(Looper.getMainLooper())。
@@ -249,6 +253,9 @@ object CheckInManager {
                     mainHandler.post { callback.onCheckIn(record, isNew) }
                 }
             } catch (e: Exception) {
+                // Notify the caller and log the stack so a failed background check-in is traceable
+                // 通知调用方并记录堆栈，便于追踪后台签到失败
+                LogUtils.e("CheckInManager", "background check-in failed", e)
                 if (callback != null) mainHandler.post { callback.onCheckInError(e) }
             }
         }
@@ -368,6 +375,9 @@ object CheckInManager {
                 PointsManager.addPoints(PointsSource.DAILY_LOGIN.desc, reward, date)
             }
         } catch (e: Exception) {
+            // The unique date constraint may reject a duplicate insert; re-query before giving up
+            // 唯一日期约束可能拒绝重复插入；先重新查询再决定是否上抛
+            LogUtils.w("CheckInManager", "insert check-in record failed, checking for existing record", e)
             val again = queryByPlayDate(date)
             if (again != null) return again to false
             throw e

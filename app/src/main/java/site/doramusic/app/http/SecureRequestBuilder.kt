@@ -30,6 +30,7 @@ object SecureRequestBuilder {
      * aes 键长度：不可变常量；初始值为 16。
      */
     const val AES_KEY_LENGTH = 16
+
     /**
      * rsa public: used by encryptByPublic; immutable constant.
      * rsa public：被 encryptByPublic 使用；不可变常量。

@@ -70,6 +70,7 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
      * 主要成员：EXTRA_FOCUS_KEY。
      */
     companion object {
+
         /**
          * extra focus key: immutable constant; initialized to "extra_focus_key".
          * extra 音频焦点键：不可变常量；初始值为 "extra_focus_key"。
@@ -82,11 +83,13 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
      * vm：被 getStringExtra、setHighlight 使用；类型为 AchievementViewModel by viewModels()。
      */
     private val vm: AchievementViewModel by viewModels()
+
     /**
      * adapter: type AchievementAdapter.
      * 适配器：类型为 AchievementAdapter。
      */
     private lateinit var adapter: AchievementAdapter
+
     /**
      * list: type RecyclerView.
      * 列表：类型为 RecyclerView。
@@ -104,11 +107,13 @@ class AchievementCenterActivity : BaseSkinActivity<ActivityAchievementCenterBind
      * accent：被 getThemeColor、setTabTextSelectedColor、setIndicatorColor 使用；初始值为 0；类型为 Int。
      */
     private var accent: Int = 0
+
     /**
      * current category: initialized to AchCat.ALL; type String.
      * 当前 category：初始值为 AchCat.ALL；类型为 String。
      */
     private var currentCategory: String = AchCat.ALL
+
     /**
      * tab keys: used by getOrNull; initialized to emptyList(); type List<String>.
      * 标签 keys：被 getOrNull 使用；初始值为 emptyList()；类型为 List<String>。

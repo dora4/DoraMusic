@@ -48,11 +48,13 @@ class PlayVideoActivity : BaseActivity<ActivityPlayVideoBinding>() {
      * 播放器：被 Builder、build、setMediaItem、addListener 使用；初始值为 null；类型为 ExoPlayer?。
      */
     private var player: ExoPlayer? = null
+
     /**
      * video title: used by getStringExtra; initialized to null; type String?.
      * video 标题：被 getStringExtra 使用；初始值为 null；类型为 String?。
      */
     private var videoTitle: String? = null
+
     /**
      * video URL: used by getStringExtra, isNullOrEmpty, fromUri, parse; initialized to null; type String?.
      * video URL：被 getStringExtra、isNullOrEmpty、fromUri、parse 使用；初始值为 null；类型为 String?。

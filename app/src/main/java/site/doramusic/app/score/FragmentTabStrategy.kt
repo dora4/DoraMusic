@@ -37,16 +37,19 @@ class FragmentTabStrategy(
      * 标签栏：被 setOnTabSelectListener 使用；初始值为 null；类型为 DoraTabBar?。
      */
     private var tabBar: DoraTabBar? = null
+
     /**
      * container: initialized to null; type FrameLayout?.
      * container：初始值为 null；类型为 FrameLayout?。
      */
     private var container: FrameLayout? = null
+
     /**
      * fragments: used by notifyDataSetChanged; initialized to emptyList(); type List<BackgroundListFragment>.
      * fragments：被 notifyDataSetChanged 使用；初始值为 emptyList()；类型为 List<BackgroundListFragment>。
      */
     private var fragments: List<BackgroundListFragment> = emptyList()
+
     /**
      * current position: initialized to -1.
      * 当前 pos：初始值为 -1。

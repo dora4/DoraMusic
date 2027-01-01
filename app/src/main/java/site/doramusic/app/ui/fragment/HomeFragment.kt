@@ -131,61 +131,73 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * 偏好设置管理器：类型为 PrefsManager。
      */
     private lateinit var prefsManager: PrefsManager
+
     /**
      * UI manager: type UIManager.
      * 界面管理器：类型为 UIManager。
      */
     private lateinit var uiManager: UIManager
+
     /**
      * bottom bar: type UIBottomBar.
      * bottom 栏：类型为 UIBottomBar。
      */
     private lateinit var bottomBar: UIBottomBar
+
     /**
      * music play: type UIMusicPlay.
      * 歌曲播放：类型为 UIMusicPlay。
      */
     private lateinit var musicPlay: UIMusicPlay
+
     /**
      * music timer: type MusicTimer.
      * 歌曲计时器：类型为 MusicTimer。
      */
     private lateinit var musicTimer: MusicTimer
+
     /**
      * default artwork: type Bitmap.
      * 默认封面图：类型为 Bitmap。
      */
     private lateinit var defaultArtwork: Bitmap
+
     /**
      * music dao: type OrmDao<Music>.
      * 歌曲 DAO：类型为 OrmDao<Music>。
      */
     private lateinit var musicDao: OrmDao<Music>
+
     /**
      * artist dao: type OrmDao<Artist>.
      * 歌手 DAO：类型为 OrmDao<Artist>。
      */
     private lateinit var artistDao: OrmDao<Artist>
+
     /**
      * album dao: type OrmDao<Album>.
      * 专辑 DAO：类型为 OrmDao<Album>。
      */
     private lateinit var albumDao: OrmDao<Album>
+
     /**
      * folder dao: type OrmDao<Folder>.
      * 文件夹 DAO：类型为 OrmDao<Folder>。
      */
     private lateinit var folderDao: OrmDao<Folder>
+
     /**
      * adapter: initialized to HomeAdapter().
      * 适配器：初始值为 HomeAdapter()。
      */
     private val adapter = HomeAdapter()
+
     /**
      * sys message list: used by clear, addAll; initialized to mutableListOf<DoraSysMsg>().
      * sys 消息列表：被 clear、addAll 使用；初始值为 mutableListOf<DoraSysMsg>()。
      */
     private val sysMsgList = mutableListOf<DoraSysMsg>()
+
     /**
      * tip dialog: type DoraSingleButtonDialog.
      * tip 对话框：类型为 DoraSingleButtonDialog。
@@ -223,6 +235,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      * 主要成员：EVENT_TYPE_SHOW_SYS_MSG_CONTENT。
      */
     companion object {
+        
         /**
          * event type show sys message content: immutable constant; initialized to "show_sys_msg_content".
          * 事件类型显示 sys 消息内容：不可变常量；初始值为 "show_sys_msg_content"。
@@ -732,6 +745,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 if (tipDialog.isShowing) {
                     tipDialog.dismiss()
                 }
+            }.onFailure {
+                // The window may already be gone with the view; log it and keep tearing down the fragment
+                // 窗口可能已随视图移除；记录日志并继续销毁 Fragment
+                LogUtils.w("HomeFragment", "dismiss tip dialog failed", it)
             }
         }
         // Detach the adapter so the RecyclerView does not hold the Fragment
@@ -770,6 +787,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 initializeGuestSession()
             }?.data
         } catch (e: Exception) {
+            // Guest session is optional: show why it failed and continue without it
+            // 游客会话属于可选功能：提示失败原因，并继续在无会话状态下运行
+            LogUtils.e("HomeFragment", "initialize guest session failed", e)
             showShortToast(e.toString())
             null
         }
@@ -1131,9 +1151,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 MusicUtils.getCachedArtwork(context, music.albumId.toLong(), defaultArtwork)
             MediaManager.updateNotification(bitmap, music.musicName, music.artist)
         } catch (e: UnsupportedOperationException) {
+            // Fall back to the default artwork when the albumart URI cannot be opened on this device
+            // 当前设备无法打开 albumart URI 时回退使用默认封面
             MediaManager.updateNotification(defaultArtwork, music.musicName, music.artist)
-            LogUtils.e(e.toString())
-            // java.lang.UnsupportedOperationException: Unknown or unsupported URL: content://media/external/audio/albumart/-840129354
+            LogUtils.w("HomeFragment", "update notification artwork failed: albumId=${music.albumId}", e)
         }
     }
 
@@ -1163,9 +1184,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
                 musicPlay.loadRotatingCoverImage(defaultArtwork)
             }
         } catch (e: UnsupportedOperationException) {
+            // Fall back to the default cover so the rotating disc keeps rendering
+            // 回退使用默认封面，保证旋转唱片继续显示
             musicPlay.loadRotatingCoverImage(defaultArtwork)
-            LogUtils.e(e.toString())
-            // java.lang.UnsupportedOperationException: Unknown or unsupported URL: content://media/external/audio/albumart/-840129354
+            LogUtils.w("HomeFragment", "load rotating album artwork failed: albumId=${music.albumId}", e)
         }
     }
 
@@ -1290,7 +1312,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
             }
             try {
                 MediaManager.setEqualizer(decibels)
-            } catch (ignore : RuntimeException) {
+            } catch (e: RuntimeException) {
+                // The audio service may not be bound yet: keep the saved values and retry on the next start
+                // 音频服务可能尚未绑定：保留已保存的数值，下次启动时重试
+                LogUtils.w("HomeFragment", "apply saved equalizer settings failed", e)
             }
         }
     }

@@ -56,11 +56,13 @@ class BrowserActivity : BaseSkinActivity<ActivityBrowserBinding>() {
      * 标题：被 getStringExtra 使用；初始值为 null；类型为 String?。
      */
     private var title: String? = null
+
     /**
      * URL: used by getStringExtra, go; initialized to null; type String?.
      * URL：被 getStringExtra、go 使用；初始值为 null；类型为 String?。
      */
     private var url: String? = null
+
     /**
      * agent web: used by with; initialized to null; type AgentWeb?.
      * agent web：被 with 使用；初始值为 null；类型为 AgentWeb?。

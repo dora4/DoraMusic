@@ -147,7 +147,10 @@ class FeedbackActivity : BaseSkinActivity<ActivityFeedbackBinding>() {
                                 showLongToast(getString(R.string.failed_to_feedback))
                             }
                         } catch (e: Exception) {
-                            LogUtils.e(e.toString())
+                            // Submission failed: log the stack and keep the editor open so the text is not lost
+                            // 提交失败：记录堆栈并保留编辑页，避免用户输入丢失
+                            LogUtils.e("FeedbackActivity", "submit feedback failed", e)
+                            showLongToast(getString(R.string.failed_to_feedback))
                         }
                     }
                 }

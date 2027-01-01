@@ -49,6 +49,7 @@ import dora.skin.SkinManager
 import dora.pay.DoraFund
 import dora.util.ApkUtils
 import dora.util.IntentUtils
+import dora.util.LogUtils
 import dora.util.NetUtils
 import dora.util.PermissionHelper
 import dora.util.RxBus
@@ -117,36 +118,43 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * 记录上次点击的时间，用于连续点击返回键的处理。
      */
     private var lastTime: Long = 0
+
     /**
      * home fragment: type HomeFragment.
      * home Fragment：类型为 HomeFragment。
      */
     private lateinit var homeFragment: HomeFragment
+
     /**
      * drawer header: type RelativeLayout.
      * 抽屉 header：类型为 RelativeLayout。
      */
     private lateinit var drawerHeader: RelativeLayout
+
     /**
      * back listeners: initialized to ArrayList(); type MutableList<OnBackListener>.
      * back listeners：初始值为 ArrayList()；类型为 MutableList<OnBackListener>。
      */
     private val backListeners: MutableList<OnBackListener> = ArrayList()
+
     /**
      * preferences manager: type PrefsManager.
      * 偏好设置管理器：类型为 PrefsManager。
      */
     private lateinit var prefsManager: PrefsManager
+
     /**
      * erc 20 addr view: initialized to null; type TextView?.
      * erc20 addr 视图：初始值为 null；类型为 TextView?。
      */
     private var erc20AddrView: TextView? = null
+
     /**
      * points view: initialized to null; type TextView?.
      * 音符视图：初始值为 null；类型为 TextView?。
      */
     private var pointsView: TextView? = null
+
     /**
      * helper: type PermissionHelper.
      * 辅助类：类型为 PermissionHelper。
@@ -222,6 +230,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * 主要成员：REQUEST_VPN_PERMISSION、EVENT_TYPE_SCAN_PROMPT、EVENT_TYPE_SIGN_OUT、EVENT_TYPE_SHOW_UPDATE_INFO。
      */
     companion object {
+
         /**
          * request VPN permission: immutable constant; initialized to 1.
          * 请求 VPN permission：不可变常量；初始值为 1。
@@ -398,7 +407,11 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                 try {
                                     startActivity(intent)
-                                } catch (ignore: ActivityNotFoundException) {
+                                } catch (e: ActivityNotFoundException) {
+                                    // No browser or app can handle the download link: tell the user instead of ignoring the tap
+                                    // 没有浏览器或应用能处理下载链接：提示用户，而不是让点击毫无反应
+                                    LogUtils.w("MainActivity", "open update download link failed: ${appInfo.downloadUrl}", e)
+                                    showShortToast(getString(R.string.failed_to_open_link))
                                 }
                             }
                         }
@@ -572,7 +585,6 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                 .onEvent(AchieveEvent.SIGN_STREAK, record.streakDays)
             AchievementEngine.get(this)
                 .onEvent(AchieveEvent.SIGN_TOTAL_DAYS, total)
-
             TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_DAILY_CHECK_IN,
                 mapOf(
                     "points" to record.totalPoints,
@@ -631,6 +643,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
         // 禁用手势滑动打开
         mBinding.dlMain.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         mBinding.dlMain.addDrawerListener(object : DrawerLayout.DrawerListener {
+
             override fun onDrawerSlide(drawerView: android.view.View, slideOffset: Float) {
                 // Scrolling
                 // 滑动中
@@ -679,6 +692,7 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
             if (user != null) {
                 val skinThemeColor = ThemeSelector.getThemeColor(this)
                 DoraDoubleButtonDialog(this, listener = object : DoraDoubleButtonDialog.DialogListener {
+
                     override fun onConfirm(eventType: String) {
                         if (eventType == EVENT_TYPE_SIGN_OUT) {
                             TrackAnalysis.report(lifecycleScope, EventType.EVENT_TYPE_SIGN_OUT)
@@ -689,7 +703,6 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
 
                     override fun onCancel(eventType: String) {
                     }
-
                 }).show(EVENT_TYPE_SIGN_OUT, getString(R.string.are_you_sure_sign_out)) {
                     themeColor(skinThemeColor)
                 }
@@ -743,6 +756,9 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                                 showLongToast("加入聊天室失败")
                             }
                         } catch (e: Exception) {
+                            // Joining the chat room failed: log for diagnosis and keep the current screen
+                            // 加入聊天室失败：记录日志便于排查，并停留在当前页面
+                            LogUtils.e("MainActivity", "join chat room failed", e)
                             showLongToast(e.toString())
                         }
                     }
@@ -828,6 +844,9 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                         showShortToast(getString(R.string.uploaded_successfully))
                     }
                 } catch (e: Exception) {
+                    // Saving the uploaded metadata failed: report it and keep the uploaded file untouched
+                    // 保存上传歌曲元数据失败：提示用户，已上传的文件保持不变
+                    LogUtils.e("MainActivity", "save uploaded music metadata failed", e)
                     showShortToast(e.toString())
                 }
             }

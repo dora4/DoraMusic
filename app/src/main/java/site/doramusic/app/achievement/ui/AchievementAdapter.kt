@@ -48,6 +48,7 @@ interface AchievementAdapterCallback {
      * @param vm 类型为 AchieveItemVM 的参数
      */
     fun onClaim(vm: AchieveItemVM)
+
     /**
      * Callback for detail.
      * 详情的回调。
@@ -55,6 +56,7 @@ interface AchievementAdapterCallback {
      * @param vm 类型为 AchieveItemVM 的参数
      */
     fun onDetail(vm: AchieveItemVM)
+
     /**
      * Callback for share.
      * 分享的回调。

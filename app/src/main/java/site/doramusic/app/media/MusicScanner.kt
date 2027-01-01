@@ -22,6 +22,7 @@ import dora.db.builder.QueryBuilder
 import dora.db.builder.WhereBuilder
 import dora.db.dao.DaoFactory
 import dora.db.table.TableManager
+import dora.util.LogUtils
 import dora.util.PinyinUtils
 import dora.util.TextUtils
 import io.reactivex.Observable
@@ -286,7 +287,10 @@ object MusicScanner : AppConfig {
              */
             try {
                 recreateTables()
-            } catch (ignored: Exception) {
+            } catch (e: Exception) {
+                // Keep scanning with the existing schema; a failed rebuild is reported and the insert step may recover it
+                // 继续使用现有表结构扫描；重建失败会被记录，插入步骤仍可尝试恢复
+                LogUtils.e("MusicScanner", "recreate library tables failed, continue with existing schema", e)
             }
             var musics: List<Music> = emptyList()
             /**
@@ -1113,9 +1117,10 @@ object MusicScanner : AppConfig {
                         music.duration = 0
                         try {
                             music.duration = MusicUtils.getDuration(filePath)
-                        } catch (ignored: Exception) {
+                        } catch (e: Exception) {
                             // Keep 0, the song is still included in the scan results
                             // 保留 0，歌曲依然加入扫描结果
+                            LogUtils.w("MusicScanner", "read duration failed, keep 0: $filePath", e)
                         }
                     }
                     // Folder
@@ -1141,9 +1146,10 @@ object MusicScanner : AppConfig {
                             music.artist
                         )
                     list.add(music)
-                } catch (ignore: Exception) {
+                } catch (e: Exception) {
                     // A single song failing does not affect other songs
                     // 单首歌曲失败，不影响其他歌曲
+                    LogUtils.w("MusicScanner", "skip malformed song row from MediaStore", e)
                 }
             }
         }

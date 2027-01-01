@@ -49,11 +49,13 @@ class SlidingView @JvmOverloads constructor(context: Context, attrs: AttributeSe
      * 处理 ID：初始值为 0。
      */
     private var handleId = 0
+
     /**
      * touchable IDs: initialized to null; type IntArray?.
      * touchable ids：初始值为 null；类型为 IntArray?。
      */
     private var touchableIds: IntArray? = null
+
     /**
      * on sliding view click listener: initialized to null; type OnSlidingViewClickListener?.
      * on sliding 视图点击监听器：初始值为 null；类型为 OnSlidingViewClickListener?。
@@ -79,6 +81,7 @@ class SlidingView @JvmOverloads constructor(context: Context, attrs: AttributeSe
      * 主要成员：onClick。
      */
     interface OnSlidingViewClickListener {
+        
         /**
          * Callback for click.
          * 点击的回调。

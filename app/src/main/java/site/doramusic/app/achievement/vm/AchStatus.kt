@@ -21,16 +21,19 @@ package site.doramusic.app.achievement.vm
  * 主要成员：ONGOING、CLAIMABLE、CLAIMED。
  */
 object AchStatus {
+
     /**
      * ongoing: immutable constant; initialized to 0.
      * ongoing：不可变常量；初始值为 0。
      */
     const val ONGOING = 0
+
     /**
      * claimable: immutable constant; initialized to 1.
      * 可领取：不可变常量；初始值为 1。
      */
     const val CLAIMABLE = 1
+
     /**
      * claimed: immutable constant; initialized to 2.
      * 已领取：不可变常量；初始值为 2。

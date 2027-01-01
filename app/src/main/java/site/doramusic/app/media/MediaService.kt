@@ -74,36 +74,43 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
      * 音乐播放流程控制。
      */
     private lateinit var mc: MusicControl
+
     /**
      * binder: initialized to null; type IBinder?.
      * binder：初始值为 null；类型为 IBinder?。
      */
     private var binder: IBinder? = null
+
     /**
      * Update the notification bar.
      * 更新通知栏。
      */
     private var notificationManager: NotificationManager? = null
+
     /**
      * preferences manager: initialized to null; type PrefsManager?.
      * 偏好设置管理器：初始值为 null；类型为 PrefsManager?。
      */
     private var prefsManager: PrefsManager? = null
+
     /**
      * simple player: used by playByRawId, close; initialized to null; type SimpleAudioPlayer?.
      * simple 播放器：被 playByRawId、close 使用；初始值为 null；类型为 SimpleAudioPlayer?。
      */
     private var simplePlayer: SimpleAudioPlayer? = null
+
     /**
      * remote views: initialized to null; type RemoteViews?.
      * 远程 views：初始值为 null；类型为 RemoteViews?。
      */
     private var remoteViews: RemoteViews? = null
+
     /**
      * detector: used by setOnShakeListener, start; type ShakeDetector.
      * detector：被 setOnShakeListener、start 使用；类型为 ShakeDetector。
      */
     private lateinit var detector: ShakeDetector
+    
     /**
      * handler: used by getMainLooper, removeCallbacks, postDelayed; initialized to Handler(Looper.getMainLooper()); type Handler.
      * 处理器：被 getMainLooper、removeCallbacks、postDelayed 使用；初始值为 Handler(Looper.getMainLooper())；类型为 Handler。

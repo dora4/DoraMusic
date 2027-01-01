@@ -16,6 +16,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import dora.util.LogUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,6 +57,7 @@ object AchievementUnlockPresenter {
      * boot 延时 ms：被 postDelayed、currentTimeMillis 使用；不可变常量；初始值为 800L。
      */
     private const val BOOT_DELAY_MS = 800L
+
     /**
      * max pending: used by removeFirst; immutable constant; initialized to 8.
      * 最大待处理：被 removeFirst 使用；不可变常量；初始值为 8。
@@ -67,6 +69,7 @@ object AchievementUnlockPresenter {
      * main：被 getMainLooper、postDelayed、removeCallbacksAndMessages 使用；初始值为 Handler(Looper.getMainLooper())。
      */
     private val main = Handler(Looper.getMainLooper())
+
     /**
      * Holds the current scope.
      * 保存当前的作用域。
@@ -78,12 +81,14 @@ object AchievementUnlockPresenter {
      * host：被 get 使用；初始值为 null；类型为 WeakReference<Activity>?。
      */
     private var host: WeakReference<Activity>? = null
+
     /**
      * dialog: used by dismiss; initialized to null; type AchievementQueueDialog?.
      * 对话框：被 dismiss 使用；初始值为 null；类型为 AchievementQueueDialog?。
      */
     @SuppressLint("StaticFieldLeak")
     private var dialog: AchievementQueueDialog? = null
+
     /**
      * attached at: used by currentTimeMillis; initialized to 0L.
      * attached at：被 currentTimeMillis 使用；初始值为 0L。
@@ -101,6 +106,7 @@ object AchievementUnlockPresenter {
      * 可领取：被 asStateFlow 使用；初始值为 MutableStateFlow(0)。
      */
     private val _claimable = MutableStateFlow(0)
+
     /**
      * claimable: used by asStateFlow; initialized to _claimable.asStateFlow(); type StateFlow<Int>.
      * 可领取：被 asStateFlow 使用；初始值为 _claimable.asStateFlow()；类型为 StateFlow<Int>。
@@ -124,6 +130,10 @@ object AchievementUnlockPresenter {
             scope.launch {
                 AchievementUnlockBus.events.collect { onToast(it) }
             }
+        }.onFailure {
+            // A missing Main dispatcher means no unlock toast can be shown; keep the app alive and log it
+            // 缺少 Main 调度器时无法展示解锁提示；保证应用不崩溃并记录原因
+            LogUtils.w("AchievementUnlockPresenter", "start unlock toast collector failed", it)
         }
     }
 
@@ -147,7 +157,13 @@ object AchievementUnlockPresenter {
      * - 对数值做安全边界钳制。
      */
     fun refreshClaimableAchievements() {
-        provider?.let { runCatching { _claimable.value = it() } }
+        provider?.let {
+            runCatching { _claimable.value = it() }.onFailure { error ->
+                // The badge count stays at its previous value when the provider fails
+                // provider 失败时徽标数量保持上一次的值
+                LogUtils.w("AchievementUnlockPresenter", "refresh claimable count failed", error)
+            }
+        }
     }
 
     /**

@@ -50,31 +50,37 @@ class AchievementCardView @JvmOverloads constructor(
      * badge：被 bind 使用；类型为 RarityBadgeView。
      */
     private val badge: RarityBadgeView
+
     /**
      * tv name: type TextView.
      * tv 名称：类型为 TextView。
      */
     private val tvName: TextView
+
     /**
      * tv desc: type TextView.
      * tv 描述：类型为 TextView。
      */
     private val tvDesc: TextView
+
     /**
      * tv progress: used by getString; type TextView.
      * tv 进度：被 getString 使用；类型为 TextView。
      */
     private val tvProgress: TextView
+
     /**
      * tv gain: used by setTextColor; type TextView.
      * tv gain：被 setTextColor 使用；类型为 TextView。
      */
     private val tvGain: TextView
+
     /**
      * bar: used by valueOf; type ProgressBar.
      * 栏：被 valueOf 使用；类型为 ProgressBar。
      */
     private val bar: ProgressBar
+
     /**
      * button claim: used by getString, setTextColor, setBackgroundResource; type TextView.
      * 按钮领取：被 getString、setTextColor、setBackgroundResource 使用；类型为 TextView。

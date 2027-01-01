@@ -50,6 +50,7 @@ class RarityBadgeView @JvmOverloads constructor(
      * 背景 paint：被 drawRoundRect 使用；初始值为 Paint(Paint.ANTI_ALIAS_FLAG)。
      */
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
     /**
      * label background paint: initialized to Paint(Paint.ANTI_ALIAS_FLAG).apply.
      * label 背景 paint：初始值为 Paint(Paint.ANTI_ALIAS_FLAG).apply。
@@ -57,6 +58,7 @@ class RarityBadgeView @JvmOverloads constructor(
     private val labelBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.achv_rarity_label_bg)
     }
+
     /**
      * label paint: used by measureText; initialized to Paint(Paint.ANTI_ALIAS_FLAG).apply.
      * label paint：被 measureText 使用；初始值为 Paint(Paint.ANTI_ALIAS_FLAG).apply。
@@ -73,21 +75,25 @@ class RarityBadgeView @JvmOverloads constructor(
      * density：初始值为 resources.displayMetrics.density。
      */
     private val density = resources.displayMetrics.density
+
     /**
      * badge size: used by toInt, set; initialized to 44f * density.
      * badge 大小：被 toInt、set 使用；初始值为 44f * density。
      */
     private val badgeSize = 44f * density
+
     /**
      * label h: used by toInt; initialized to 11f * density.
      * label h：被 toInt 使用；初始值为 11f * density。
      */
     private val labelH = 11f * density
+
     /**
      * corner: used by drawRoundRect; initialized to 6f * density.
      * corner：被 drawRoundRect 使用；初始值为 6f * density。
      */
     private val corner = 6f * density
+
     /**
      * rect: used by set, drawRoundRect; initialized to RectF().
      * rect：被 set、drawRoundRect 使用；初始值为 RectF()。
@@ -99,26 +105,31 @@ class RarityBadgeView @JvmOverloads constructor(
      * gradient：初始值为 null；类型为 LinearGradient?。
      */
     private var gradient: LinearGradient? = null
+
     /**
      * icon: used by getDrawable, mutate; initialized to null; type Drawable?.
      * icon：被 getDrawable、mutate 使用；初始值为 null；类型为 Drawable?。
      */
     private var icon: Drawable? = null
+
     /**
      * rarity: initialized to Rarity.BRONZE; type Rarity.
      * 品质：初始值为 Rarity.BRONZE；类型为 Rarity。
      */
     private var rarity: Rarity = Rarity.BRONZE
+
     /**
      * label: used by measureText; initialized to Rarity.BRONZE.label; type String.
      * label：被 measureText 使用；初始值为 Rarity.BRONZE.label；类型为 String。
      */
     private var label: String = Rarity.BRONZE.label
+
     /**
      * dimmed: initialized to false.
      * dimmed：初始值为 false。
      */
     private var dimmed = false
+
     /** Whether to draw the quality text label; the unlock dialog hides it per the design and keeps only the icon badge */
     /** 是否绘制品质文字标签；解锁弹窗按设计稿隐藏，仅保留图标徽章 */
     private var showLabel = true

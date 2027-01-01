@@ -56,6 +56,7 @@ data class UserAchievement(
      * 判断已领取：初始值为 status == STATUS_CLAIMED；类型为 Boolean get()。
      */
     val isClaimed: Boolean get() = status == STATUS_CLAIMED
+
     /**
      * is claimable: initialized to status == STATUS_CLAIMABLE; type Boolean get().
      * 判断可领取：初始值为 status == STATUS_CLAIMABLE；类型为 Boolean get()。
@@ -71,16 +72,19 @@ data class UserAchievement(
      * 主要成员：STATUS_ONGOING、STATUS_CLAIMABLE、STATUS_CLAIMED。
      */
     companion object {
+
         /**
          * status ongoing: immutable constant; initialized to 0.
          * 状态 ongoing：不可变常量；初始值为 0。
          */
         const val STATUS_ONGOING = 0
+
         /**
          * status claimable: immutable constant; initialized to 1.
          * 状态可领取：不可变常量；初始值为 1。
          */
         const val STATUS_CLAIMABLE = 1
+
         /**
          * status claimed: immutable constant; initialized to 2.
          * 状态已领取：不可变常量；初始值为 2。
@@ -101,9 +105,7 @@ data class UserAchievement(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-
         other as UserAchievement
-
         if (id != other.id) return false
         if (key != other.key) return false
         if (progress != other.progress) return false
@@ -112,7 +114,6 @@ data class UserAchievement(
         if (claimedAt != other.claimedAt) return false
         if (isUpgradeRecreated != other.isUpgradeRecreated) return false
         if (!migrations.contentEquals(other.migrations)) return false
-
         return true
     }
 

@@ -18,6 +18,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import site.doramusic.app.conf.AppConfig
 import androidx.core.content.edit
+import dora.util.LogUtils
 
 /**
  * Persistence of achievement state rows (UserAchievement). If you use dora.db, just swap this file for a DAO:
@@ -60,6 +61,10 @@ fun AchievementDataSource.readRows(): Map<String, UserAchievement> {
             if (ua.key.isNotEmpty()) map[ua.key] = ua
         }
         map
+    }.onFailure {
+        // Corrupted saved rows are treated as empty; log the parse error so the bad payload can be diagnosed
+        // 损坏的存档按空数据兜底；记录解析错误以便定位坏数据
+        LogUtils.e("AchievementRowStore", "parse saved achievement rows failed", it)
     }.getOrDefault(emptyMap())
 }
 

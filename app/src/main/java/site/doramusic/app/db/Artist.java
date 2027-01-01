@@ -48,11 +48,13 @@ public class Artist implements OrmTable, Parcelable, Sort {
      * 列 ID：被 putInt、getInt 使用；不可变常量；初始值为 "_id"。
      */
     public static final String COLUMN_ID = "_id";
+
     /**
      * column artist name: used by putString, getString; immutable constant; initialized to "artist_name".
      * 列歌手名称：被 putString、getString 使用；不可变常量；初始值为 "artist_name"。
      */
     public static final String COLUMN_ARTIST_NAME = "artist_name";
+
     /**
      * column number of tracks: used by putInt, getInt; immutable constant; initialized to "number_of_tracks".
      * 列 number 的 tracks：被 putInt、getInt 使用；不可变常量；初始值为 "number_of_tracks"。
@@ -101,13 +103,13 @@ public class Artist implements OrmTable, Parcelable, Sort {
         return 0;
     }
 
-
     /**
      * Creates a new Artist instance.
      * 创建新的 Artist 实例。
      */
     public Artist() {
     }
+
     /**
      * Writes to parcel.
      * 写入转为 Parcel。

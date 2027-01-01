@@ -60,6 +60,7 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
      * 图鉴 ID：被 getStringExtra 使用；类型为 String。
      */
     private lateinit var galleryId: String
+
     /**
      * gallery name: used by getStringExtra; type String.
      * 图鉴名称：被 getStringExtra 使用；类型为 String。

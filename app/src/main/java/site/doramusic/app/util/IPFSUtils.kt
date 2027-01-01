@@ -62,8 +62,8 @@ object IPFSUtils {
             .addHeader("Authorization", "Bearer $ucanToken")
             .post(requestBody)
             .build()
-
         client.newCall(request).enqueue(object : Callback {
+
             override fun onFailure(call: Call, e: IOException) {
                 onError(e.message ?: "Upload failed")
             }

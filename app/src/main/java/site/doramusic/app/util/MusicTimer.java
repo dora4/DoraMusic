@@ -97,16 +97,19 @@ public class MusicTimer {
      * 解锁 bg1 最小：不可变常量；初始值为 1。
      */
     private static final int UNLOCK_BG1_MIN = 1;
+
     /**
      * unlock background 2 min: immutable constant; initialized to 10.
      * 解锁 bg2 最小：不可变常量；初始值为 10。
      */
     private static final int UNLOCK_BG2_MIN = 10;
+
     /**
      * unlock background 3 min: immutable constant; initialized to 60.
      * 解锁 bg3 最小：不可变常量；初始值为 60。
      */
     private static final int UNLOCK_BG3_MIN = 60;
+
     /**
      * unlock background 4 min: immutable constant; initialized to 120.
      * 解锁 bg4 最小：不可变常量；初始值为 120。
@@ -118,16 +121,19 @@ public class MusicTimer {
      * system 背景 1：不可变常量；初始值为 "system_bg_1"。
      */
     public static final String SYSTEM_BACKGROUND_1 = "system_bg_1";
+
     /**
      * system background 2: immutable constant; initialized to "system_bg_2".
      * system 背景 2：不可变常量；初始值为 "system_bg_2"。
      */
     public static final String SYSTEM_BACKGROUND_2 = "system_bg_2";
+
     /**
      * system background 3: immutable constant; initialized to "system_bg_3".
      * system 背景 3：不可变常量；初始值为 "system_bg_3"。
      */
     public static final String SYSTEM_BACKGROUND_3 = "system_bg_3";
+
     /**
      * system background 4: immutable constant; initialized to "system_bg_4".
      * system 背景 4：不可变常量；初始值为 "system_bg_4"。
@@ -139,16 +145,19 @@ public class MusicTimer {
      * 保存当前的处理器。
      */
     private final Handler[] mHandler;
+
     /**
      * timer: used by schedule.
      * 计时器：被 schedule 使用。
      */
     private final Timer mTimer;
+
     /**
      * timer task: used by schedule, cancel.
      * 计时器任务：被 schedule、cancel 使用。
      */
     private TimerTask mTimerTask;
+
     /**
      * Holds the current what.
      * 保存当前的what。
@@ -160,6 +169,7 @@ public class MusicTimer {
      * 计时器启动：初始值为 false。
      */
     private boolean mTimerStart = false;
+
     /**
      * play duration: initialized to 0L.
      * 播放时长：初始值为 0L。
@@ -276,6 +286,7 @@ public class MusicTimer {
      * 关键行为：读写本地持久化偏好设置；驱动音频播放器或播放服务。
      */
     class MusicTimerTask extends TimerTask {
+        
         /**
          * Handles run.
          * 处理run。

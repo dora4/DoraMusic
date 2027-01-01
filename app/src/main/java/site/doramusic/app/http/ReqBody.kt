@@ -31,21 +31,25 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * 关键行为：解析或构造 JSON 数据。
  */
 data class ReqBody(
+
     /**
      * Specifies the security mode name, e.g. ENC.
      * 指定安全模式的名称，如ENC。
      */
     val mode: String = "",
+
     /**
      * AES key encrypted with the RSA public key.
      * RSA公钥加密后的AES Key。
      */
     val key: String = "",
+
     /**
      * Data being transferred, may be encrypted with a dynamic AES key.
      * 传输的数据，可使用动态AES Key进行加密。
      */
     val data: String = "",
+
     /**
      * Client signature, required only in ENC_SIGN mode.
      * 客户端签名，ENC_SIGN模式下，才需要传这个参数。

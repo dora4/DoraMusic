@@ -12,6 +12,7 @@
  */
 package site.doramusic.app.achievement.engine
 
+import dora.util.LogUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,11 +56,13 @@ class DebouncedFlush(
      * 作用域：被 cancel 使用。
      */
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
     /**
      * lock: initialized to Any().
      * 锁：初始值为 Any()。
      */
     private val lock = Any()
+
     /**
      * exec lock: initialized to Mutex().
      * exec 锁：初始值为 Mutex()。
@@ -71,6 +74,7 @@ class DebouncedFlush(
      * 协程任务：被 cancel 使用；初始值为 null；类型为 Job?。
      */
     private var job: Job? = null
+
     /**
      * first at: initialized to 0L.
      * 首个 at：初始值为 0L。
@@ -175,7 +179,11 @@ class DebouncedFlush(
      */
     private suspend fun exec() {
         execLock.withLock {
-            runCatching { block() }
+            runCatching { block() }.onFailure {
+                // The pending flag has already been cleared, so a failed flush is logged instead of retried immediately
+                // 待刷盘标记已清除，因此刷盘失败时记录日志，而不是立即重试
+                LogUtils.e("DebouncedFlush", "flush pending data failed", it)
+            }
         }
     }
 }

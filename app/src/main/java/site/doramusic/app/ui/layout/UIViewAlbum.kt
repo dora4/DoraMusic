@@ -52,31 +52,37 @@ class UIViewAlbum(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * 状态栏专辑：被 findViewById、LayoutParams、applyViewTheme 使用；类型为 View。
      */
     private lateinit var statusBarAlbum: View
+
     /**
      * title bar: used by findViewById, applyViewTheme, setOnIconClickListener; type DoraTitleBar.
      * 标题栏：被 findViewById、applyViewTheme、setOnIconClickListener 使用；类型为 DoraTitleBar。
      */
     private lateinit var titleBar: DoraTitleBar
+
     /**
      * rv album: used by findViewById, addItemDecoration; type RecyclerView.
      * rv 专辑：被 findViewById、addItemDecoration 使用；类型为 RecyclerView。
      */
     private lateinit var rvAlbum: RecyclerView
+
     /**
      * adapter: used by getItem; type AlbumItemAdapter.
      * 适配器：被 getItem 使用；类型为 AlbumItemAdapter。
      */
     private lateinit var adapter: AlbumItemAdapter
+
     /**
      * lv album: used by findViewById, setOnLetterChangeListener; type DoraLetterView.
      * lv 专辑：被 findViewById、setOnLetterChangeListener 使用；类型为 DoraLetterView。
      */
     private lateinit var lvAlbum: DoraLetterView
+
     /**
      * tv album dialog: used by findViewById; type TextView.
      * tv 专辑对话框：被 findViewById 使用；类型为 TextView。
      */
     private lateinit var tvAlbumDialog: TextView
+    
     /**
      * album dao: used by getDao, selectAll; initialized to DaoFactory.getDao(Album::class.java).
      * 专辑 DAO：被 getDao、selectAll 使用；初始值为 DaoFactory.getDao(Album::class.java)。

@@ -42,6 +42,7 @@ abstract class BaseTabActivity : BaseActivity<ActivityPlayerBgSelectBinding>() {
      * 主要成员：MODE_VIEWPAGER2、MODE_DVIEW_TAB。
      */
     companion object {
+
         /**
          * mode viewpager 2: immutable constant; initialized to 0.
          * 模式 viewpager2：不可变常量；初始值为 0。

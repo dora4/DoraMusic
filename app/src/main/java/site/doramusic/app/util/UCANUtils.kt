@@ -86,14 +86,11 @@ object UCANUtils {
             .put("nbf", now) // effective time
             .put("ucv", "0.7.0") // UCAN version
             .toString().trimIndent()
-
         val header = base64UrlEncode(headerJson.toByteArray())
         val payload = base64UrlEncode(payloadJson.toByteArray())
         val signingInput = "$header.$payload"
-
         val signature = signEd25519(privateKeyBytes, signingInput.toByteArray())
         val encodedSignature = base64UrlEncode(signature)
-
         return "$signingInput.$encodedSignature"
     }
 

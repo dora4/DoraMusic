@@ -17,7 +17,6 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
 import dora.util.LogUtils
-
 import java.io.IOException
 
 /**
@@ -233,11 +232,15 @@ class SimpleAudioPlayer(private val context: Context) {
                 isPlaying = false
             }
         } catch (e: IllegalArgumentException) {
+            // Invalid or unsupported URL: release the half-built player before surfacing the failure
+            // URL 无效或不受支持：先释放构建到一半的播放器，再记录失败
+            LogUtils.e("SimpleAudioPlayer", "playByUrl rejected by player: $url", e)
             releaseMediaPlayer()
-            LogUtils.e("playByUrl error: ${e.message}")
         } catch (e: IOException) {
+            // Network or codec source failed to open
+            // 网络或解码数据源打开失败
+            LogUtils.e("SimpleAudioPlayer", "playByUrl IO error: $url", e)
             releaseMediaPlayer()
-            LogUtils.e("playByUrl error: ${e.message}")
         }
     }
 
@@ -277,13 +280,19 @@ class SimpleAudioPlayer(private val context: Context) {
                 isPlaying = false
             }
         } catch (e: SecurityException) {
-            LogUtils.e("playByUri permission denied: ${e.message}")
+            // App lacks read permission for this URI
+            // 应用没有该 URI 的读取权限
+            LogUtils.e("SimpleAudioPlayer", "playByUri permission denied: $uri", e)
             releaseMediaPlayer()
         } catch (e: IOException) {
-            LogUtils.e("playByUri IO error: ${e.message}")
+            // URI source failed to open
+            // URI 数据源打开失败
+            LogUtils.e("SimpleAudioPlayer", "playByUri IO error: $uri", e)
             releaseMediaPlayer()
         } catch (e: Exception) {
-            LogUtils.e("playByUri error: ${e.message}")
+            // Catch unexpected player failures so the caller does not crash
+            // 捕获播放器的非预期失败，避免调用方崩溃
+            LogUtils.e("SimpleAudioPlayer", "playByUri failed: $uri", e)
             releaseMediaPlayer()
         }
     }
@@ -325,7 +334,9 @@ class SimpleAudioPlayer(private val context: Context) {
                 isPlaying = false
             }
         } catch (e: Exception) {
-            LogUtils.e("playByRawId error: ${e.message}")
+            // Raw resource missing or unsupported
+            // raw 资源不存在或格式不支持
+            LogUtils.e("SimpleAudioPlayer", "playByRawId failed: $rawId", e)
             releaseMediaPlayer()
         }
     }
@@ -372,7 +383,9 @@ class SimpleAudioPlayer(private val context: Context) {
                 }
             }
         } catch (e: Exception) {
-            LogUtils.e("pause error: ${e.message}")
+            // Pause may race with completion; keep the current state and only log
+            // 暂停可能与播放完成竞争，保持当前状态并仅记录日志
+            LogUtils.e("SimpleAudioPlayer", "pause failed", e)
         }
     }
 
@@ -404,7 +417,9 @@ class SimpleAudioPlayer(private val context: Context) {
                 }
             }
         } catch (e: IllegalStateException) {
-            LogUtils.e("resume failed: ${e.message}")
+            // Player was released or reset between the state check and start()
+            // 在状态检查与 start() 之间，播放器被释放或重置
+            LogUtils.e("SimpleAudioPlayer", "resume failed", e)
         }
     }
 
@@ -433,18 +448,27 @@ class SimpleAudioPlayer(private val context: Context) {
     private fun releaseMediaPlayer() {
         try {
             mediaPlayer?.stop()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // stop() throws when the player is already idle or released
+            // 播放器已处于空闲或已释放状态时 stop() 会抛异常
+            LogUtils.w("SimpleAudioPlayer", "stop before release failed", e)
         }
 
         try {
             mediaPlayer?.release()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // Release errors leave nothing else to clean up; the reference is dropped below
+            // 释放失败也无其他可清理的内容，下面直接丢弃引用
+            LogUtils.w("SimpleAudioPlayer", "release player failed", e)
         }
         // Give the audio focus back so other apps can resume playback
         // 归还音频焦点，让其它应用可以恢复播放
         try {
             audioManager.abandonAudioFocus(audioFocusListener)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // Focus request may already be gone; playback is still cleaned up
+            // 焦点请求可能已失效，播放器资源仍会完成清理
+            LogUtils.w("SimpleAudioPlayer", "abandon audio focus failed", e)
         }
         mediaPlayer = null
         state = State.IDLE

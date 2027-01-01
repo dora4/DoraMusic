@@ -62,21 +62,25 @@ class PlayerBgSelectActivity :
      * 图鉴背景 Fragment：被 toMutableList 使用；类型为 BackgroundListFragment。
      */
     private lateinit var galleryBgFragment: BackgroundListFragment
+
     /**
      * mall background fragment: used by toMutableList; type BackgroundListFragment.
      * mall 背景 Fragment：被 toMutableList 使用；类型为 BackgroundListFragment。
      */
     private lateinit var mallBgFragment: BackgroundListFragment
+
     /**
      * system background fragment: used by toMutableList; type BackgroundListFragment.
      * system 背景 Fragment：被 toMutableList 使用；类型为 BackgroundListFragment。
      */
     private lateinit var systemBgFragment: BackgroundListFragment
+
     /**
      * tab strategy: type TabRenderStrategy.
      * 标签 strategy：类型为 TabRenderStrategy。
      */
     private lateinit var tabStrategy: TabRenderStrategy
+
     /**
      * selected background: used by getSelectedBgId; initialized to PlayerBgManager.DEFAULT_BACKGROUND; type String.
      * 选中的背景：被 getSelectedBgId 使用；初始值为 PlayerBgManager.DEFAULT_BACKGROUND；类型为 String。

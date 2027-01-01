@@ -34,6 +34,7 @@ object PlayerBgManager {
      * 键选中的背景：被 readString、writeString 使用；不可变常量；初始值为 "selected_background"。
      */
     const val KEY_SELECTED_BACKGROUND = "selected_background"
+
     /**
      * key old gallery background: used by readString, remove; immutable constant.
      * 键 old 图鉴背景：被 readString、remove 使用；不可变常量。
@@ -42,6 +43,7 @@ object PlayerBgManager {
     // legacy key
     // 老 key
     const val KEY_OLD_GALLERY_BACKGROUND = GalleryBackgroundManager.KEY_SELECTED_GALLERY_BACKGROUND
+    
     /**
      * default background: used by readString; immutable constant; initialized to "default".
      * 默认背景：被 readString 使用；不可变常量；初始值为 "default"。

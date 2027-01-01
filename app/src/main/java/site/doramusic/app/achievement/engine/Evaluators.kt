@@ -30,11 +30,13 @@ import site.doramusic.app.achievement.data.ExploreFlags
  * 主要成员：ds、priority、supports、eval、SOURCE。
  */
 class PlayMinutesEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 10; type Int get().
      * 优先级：初始值为 10；类型为 Int get()。
      */
     override val priority: Int get() = 10
+
     /**
      * Handles supports.
      * 处理supports。
@@ -44,6 +46,7 @@ class PlayMinutesEvaluator(private val ds: AchievementDataSource) : ProgressEval
      * @return 返回函数
      */
     override fun supports(source: String) = source == SOURCE
+
     /**
      * Handles eval.
      * 处理eval。
@@ -62,6 +65,7 @@ class PlayMinutesEvaluator(private val ds: AchievementDataSource) : ProgressEval
      * Main members: SOURCE.
      * 主要成员：SOURCE。
      */
+
     /**
      * source: immutable constant; initialized to "PLAY_MINUTES".
      * 数据源：不可变常量；初始值为 "PLAY_MINUTES"。
@@ -78,11 +82,13 @@ class PlayMinutesEvaluator(private val ds: AchievementDataSource) : ProgressEval
  * 主要成员：ds、priority、supports、eval、SOURCE。
  */
 class PlayCountEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 10; type Int get().
      * 优先级：初始值为 10；类型为 Int get()。
      */
     override val priority: Int get() = 10
+
     /**
      * Handles supports.
      * 处理supports。
@@ -92,6 +98,7 @@ class PlayCountEvaluator(private val ds: AchievementDataSource) : ProgressEvalua
      * @return 返回函数
      */
     override fun supports(source: String) = source == SOURCE
+
     /**
      * Handles eval.
      * 处理eval。
@@ -110,6 +117,7 @@ class PlayCountEvaluator(private val ds: AchievementDataSource) : ProgressEvalua
      * Main members: SOURCE.
      * 主要成员：SOURCE。
      */
+
     /**
      * source: immutable constant; initialized to "PLAY_COUNT".
      * 数据源：不可变常量；初始值为 "PLAY_COUNT"。
@@ -131,11 +139,13 @@ class PlayCountEvaluator(private val ds: AchievementDataSource) : ProgressEvalua
  * 主要成员：ds、priority、supports、eval、SOURCE。
  */
 class PlayedSongsEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 10; type Int get().
      * 优先级：初始值为 10；类型为 Int get()。
      */
     override val priority: Int get() = 10
+
     /**
      * Handles supports.
      * 处理supports。
@@ -145,6 +155,7 @@ class PlayedSongsEvaluator(private val ds: AchievementDataSource) : ProgressEval
      * @return 返回函数
      */
     override fun supports(source: String) = source == SOURCE
+
     /**
      * Handles eval.
      * 处理eval。
@@ -163,6 +174,7 @@ class PlayedSongsEvaluator(private val ds: AchievementDataSource) : ProgressEval
      * Main members: SOURCE.
      * 主要成员：SOURCE。
      */
+
     /**
      * source: immutable constant; initialized to "PLAYED_SONGS".
      * 数据源：不可变常量；初始值为 "PLAYED_SONGS"。
@@ -179,11 +191,13 @@ class PlayedSongsEvaluator(private val ds: AchievementDataSource) : ProgressEval
  * 主要成员：ds、priority、supports、eval、SOURCE。
  */
 class SignStreakEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 10; type Int get().
      * 优先级：初始值为 10；类型为 Int get()。
      */
     override val priority: Int get() = 10
+
     /**
      * Handles supports.
      * 处理supports。
@@ -193,6 +207,7 @@ class SignStreakEvaluator(private val ds: AchievementDataSource) : ProgressEvalu
      * @return 返回函数
      */
     override fun supports(source: String) = source == SOURCE
+
     /**
      * Handles eval.
      * 处理eval。
@@ -211,6 +226,7 @@ class SignStreakEvaluator(private val ds: AchievementDataSource) : ProgressEvalu
      * Main members: SOURCE.
      * 主要成员：SOURCE。
      */
+
     /**
      * source: immutable constant; initialized to "SIGN_STREAK".
      * 数据源：不可变常量；初始值为 "SIGN_STREAK"。
@@ -227,11 +243,13 @@ class SignStreakEvaluator(private val ds: AchievementDataSource) : ProgressEvalu
  * 主要成员：ds、priority、supports、eval、SOURCE。
  */
 class SignTotalDaysEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 10; type Int get().
      * 优先级：初始值为 10；类型为 Int get()。
      */
     override val priority: Int get() = 10
+
     /**
      * Handles supports.
      * 处理supports。
@@ -241,6 +259,7 @@ class SignTotalDaysEvaluator(private val ds: AchievementDataSource) : ProgressEv
      * @return 返回函数
      */
     override fun supports(source: String) = source == SOURCE
+
     /**
      * Handles eval.
      * 处理eval。
@@ -259,6 +278,7 @@ class SignTotalDaysEvaluator(private val ds: AchievementDataSource) : ProgressEv
      * Main members: SOURCE.
      * 主要成员：SOURCE。
      */
+
     /**
      * source: immutable constant; initialized to "SIGN_TOTAL_DAYS".
      * 数据源：不可变常量；初始值为 "SIGN_TOTAL_DAYS"。
@@ -275,11 +295,13 @@ class SignTotalDaysEvaluator(private val ds: AchievementDataSource) : ProgressEv
  * 主要成员：ds、priority、supports、eval、SOURCE。
  */
 class GalleryDoneEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 10; type Int get().
      * 优先级：初始值为 10；类型为 Int get()。
      */
     override val priority: Int get() = 10
+
     /**
      * Handles supports.
      * 处理supports。
@@ -289,6 +311,7 @@ class GalleryDoneEvaluator(private val ds: AchievementDataSource) : ProgressEval
      * @return 返回函数
      */
     override fun supports(source: String) = source == SOURCE
+
     /**
      * Handles eval.
      * 处理eval。
@@ -307,6 +330,7 @@ class GalleryDoneEvaluator(private val ds: AchievementDataSource) : ProgressEval
      * Main members: SOURCE.
      * 主要成员：SOURCE。
      */
+
     /**
      * source: immutable constant; initialized to "GALLERY_DONE_COUNT".
      * 数据源：不可变常量；初始值为 "GALLERY_DONE_COUNT"。
@@ -323,11 +347,13 @@ class GalleryDoneEvaluator(private val ds: AchievementDataSource) : ProgressEval
  * 主要成员：ds、priority、supports、eval、SOURCE。
  */
 class GalleryCounterEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 20; type Int get().
      * 优先级：初始值为 20；类型为 Int get()。
      */
     override val priority: Int get() = 20
+
     /**
      * Handles supports.
      * 处理supports。
@@ -337,6 +363,7 @@ class GalleryCounterEvaluator(private val ds: AchievementDataSource) : ProgressE
      * @return 返回函数
      */
     override fun supports(source: String) = source == SOURCE
+
     /**
      * Handles eval.
      * 处理eval。
@@ -355,6 +382,7 @@ class GalleryCounterEvaluator(private val ds: AchievementDataSource) : ProgressE
      * Main members: SOURCE.
      * 主要成员：SOURCE。
      */
+
     /**
      * source: immutable constant; initialized to "GALLERY_SINGLE_MAX".
      * 数据源：不可变常量；初始值为 "GALLERY_SINGLE_MAX"。
@@ -371,11 +399,13 @@ class GalleryCounterEvaluator(private val ds: AchievementDataSource) : ProgressE
  * 主要成员：ds、priority、supports、eval、SOURCE。
  */
 class GachaCountEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 10; type Int get().
      * 优先级：初始值为 10；类型为 Int get()。
      */
     override val priority: Int get() = 10
+
     /**
      * Handles supports.
      * 处理supports。
@@ -385,6 +415,7 @@ class GachaCountEvaluator(private val ds: AchievementDataSource) : ProgressEvalu
      * @return 返回函数
      */
     override fun supports(source: String) = source == SOURCE
+
     /**
      * Handles eval.
      * 处理eval。
@@ -403,6 +434,7 @@ class GachaCountEvaluator(private val ds: AchievementDataSource) : ProgressEvalu
      * Main members: SOURCE.
      * 主要成员：SOURCE。
      */
+
     /**
      * source: immutable constant; initialized to "GALLERY_DRAW_COUNT".
      * 数据源：不可变常量；初始值为 "GALLERY_DRAW_COUNT"。
@@ -419,11 +451,13 @@ class GachaCountEvaluator(private val ds: AchievementDataSource) : ProgressEvalu
  * 主要成员：ds、priority、supports、eval、FULLY_PLAYED、SKIPPED。
  */
 class SongCounterEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 10; type Int get().
      * 优先级：初始值为 10；类型为 Int get()。
      */
     override val priority: Int get() = 10
+
     /**
      * Handles supports.
      * 处理supports。
@@ -433,6 +467,7 @@ class SongCounterEvaluator(private val ds: AchievementDataSource) : ProgressEval
      * @return 返回函数
      */
     override fun supports(source: String) = source == FULLY_PLAYED || source == SKIPPED
+
     /**
      * Handles eval.
      * 处理eval。
@@ -456,11 +491,13 @@ class SongCounterEvaluator(private val ds: AchievementDataSource) : ProgressEval
      * 主要成员：FULLY_PLAYED、SKIPPED。
      */
     companion object {
+
         /**
          * fully played: immutable constant; initialized to "FULLY_PLAYED".
          * fully played：不可变常量；初始值为 "FULLY_PLAYED"。
          */
         const val FULLY_PLAYED = "FULLY_PLAYED"
+
         /**
          * skipped: immutable constant; initialized to "SKIPPED".
          * skipped：不可变常量；初始值为 "SKIPPED"。
@@ -481,11 +518,13 @@ class SongCounterEvaluator(private val ds: AchievementDataSource) : ProgressEval
  * 主要成员：ds、priority、supports、eval。
  */
 class ExploreFlagEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 10; type Int get().
      * 优先级：初始值为 10；类型为 Int get()。
      */
     override val priority: Int get() = 10
+
     /**
      * Handles supports.
      * 处理supports。
@@ -495,6 +534,7 @@ class ExploreFlagEvaluator(private val ds: AchievementDataSource) : ProgressEval
      * @return 返回函数
      */
     override fun supports(source: String) = ExploreFlags.isFlag(source)
+
     /**
      * Handles eval.
      * 处理eval。
@@ -521,11 +561,13 @@ class ExploreFlagEvaluator(private val ds: AchievementDataSource) : ProgressEval
  * 主要成员：ds、priority、supports、eval。
  */
 class ExploreCounterEvaluator(private val ds: AchievementDataSource) : ProgressEvaluator {
+
     /**
      * priority: initialized to 20; type Int get().
      * 优先级：初始值为 20；类型为 Int get()。
      */
     override val priority: Int get() = 20
+
     /**
      * Handles supports.
      * 处理supports。
@@ -535,6 +577,7 @@ class ExploreCounterEvaluator(private val ds: AchievementDataSource) : ProgressE
      * @return 返回函数
      */
     override fun supports(source: String) = ExploreFlags.isCount(source)
+
     /**
      * Handles eval.
      * 处理eval。
@@ -555,11 +598,13 @@ class ExploreCounterEvaluator(private val ds: AchievementDataSource) : ProgressE
  * 主要成员：priority、supports、eval。
  */
 class UnknownEvaluator : ProgressEvaluator {
+
     /**
      * priority: initialized to Int.MIN_VALUE; type Int get().
      * 优先级：初始值为 Int.MIN_VALUE；类型为 Int get()。
      */
     override val priority: Int get() = Int.MIN_VALUE
+
     /**
      * Handles supports.
      * 处理supports。
@@ -569,6 +614,7 @@ class UnknownEvaluator : ProgressEvaluator {
      * @return 返回函数
      */
     override fun supports(source: String) = true
+
     /**
      * Handles eval.
      * 处理eval。

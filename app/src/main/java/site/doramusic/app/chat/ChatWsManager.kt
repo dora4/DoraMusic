@@ -63,16 +63,19 @@ object ChatWsManager {
      * web 套接字：被 newWebSocket 使用；初始值为 null；类型为 WebSocket?。
      */
     private var webSocket: WebSocket? = null
+
     /**
      * handler: used by getMainLooper; initialized to Handler(Looper.getMainLooper()).
      * 处理器：被 getMainLooper 使用；初始值为 Handler(Looper.getMainLooper())。
      */
     private val handler = Handler(Looper.getMainLooper())
+
     /**
      * gson: used by fromJson; initialized to Gson().
      * gson：被 fromJson 使用；初始值为 Gson()。
      */
     private val gson = Gson()
+    
     /**
      * WebSocket URL: initialized to null; type String?.
      * WebSocket URL：初始值为 null；类型为 String?。
@@ -144,7 +147,9 @@ object ChatWsManager {
                         "channel_msg" -> handleChatMessage(packet)
                     }
                 } catch (e: Exception) {
-                    LogUtils.e("chat ws parse error: $text\n${e}")
+                    // Malformed packet from the server: keep the socket alive and log the raw payload for diagnosis
+                    // 服务端下发的包格式异常：保持连接不断开，并记录原始负载便于排查
+                    LogUtils.e("ChatWsManager", "parse chat ws message failed: $text", e)
                 }
             }
 
@@ -158,7 +163,9 @@ object ChatWsManager {
             }
 
             override fun onFailure(ws: WebSocket, t: Throwable, r: Response?) {
-                LogUtils.e("chat ws 断开，5 秒后重连\n${t}")
+                // A broken connection is expected on mobile networks: log the cause and schedule the reconnect below
+                // 移动网络下连接断开属于正常情况：记录原因，下方继续安排重连
+                LogUtils.w("ChatWsManager", "chat ws disconnected, reconnect in 5s", t)
                 // Critical section: shared state is read and written here to avoid races
                 // 临界区：此处读写共享状态，避免多线程竞争
                 synchronized(lock) {

@@ -30,6 +30,8 @@ import dora.pay.EVMChains
 import dora.util.LogUtils
 import dora.util.ThreadUtils
 import dora.util.ToastUtils
+import io.reactivex.exceptions.UndeliverableException
+import io.reactivex.plugins.RxJavaPlugins
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -128,6 +130,7 @@ class MusicApp : BaseApplication(), AppConfig {
      */
     override fun onCreate() {
         super.onCreate()
+        initRxErrorHandler()
         init()
         // Lazy loading
         // 懒加载
@@ -141,11 +144,35 @@ class MusicApp : BaseApplication(), AppConfig {
                     // 1-second timeout
                     // 1 秒超时
                     withTimeout(1_000.milliseconds) { initializePayment() }
+                }.onFailure {
+                    // Payment initialization is lazy and retried on first use; log why the warm-up failed
+                    // 支付初始化是懒加载的，首次使用时会重试；此处记录预热失败原因
+                    LogUtils.e("MusicApp", "initializePayment warm-up failed", it)
                 }
             }
             val endTime = System.currentTimeMillis()
             LogUtils.d("initPay end time:$endTime,cost ${(endTime - startTime) / 1000.0}s")
             isAppInitialized = true
+        }
+    }
+
+    /**
+     * Installs the RxJava error handler so exceptions from disposed or error-less subscribers do not crash the app.
+     * 安装 RxJava 全局错误处理，避免已释放或未提供 onError 的订阅方抛出异常导致崩溃。
+     */
+    private fun initRxErrorHandler() {
+        RxJavaPlugins.setErrorHandler { throwable ->
+            // Unwrap RxJava's wrapper when an event cannot be delivered to a disposed observer
+            // 事件无法投递给已释放的观察者时，拆开 RxJava 的外层包装
+            val error = if (throwable is UndeliverableException) throwable.cause ?: throwable else throwable
+            if (error is VirtualMachineError) {
+                // Fatal VM errors (such as OutOfMemoryError) must keep propagating
+                // 虚拟机级致命错误（例如 OutOfMemoryError）必须继续向上抛出
+                throw error
+            }
+            // Log the real cause with its stack trace and keep the process alive
+            // 记录真实原因及堆栈，并保持进程继续运行
+            LogUtils.e("MusicApp", "undeliverable RxJava exception", error)
         }
     }
 

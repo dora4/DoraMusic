@@ -35,6 +35,7 @@ import site.doramusic.app.track.EventType
 import site.doramusic.app.track.TrackAnalysis
 import java.nio.charset.StandardCharsets
 import androidx.core.net.toUri
+import dora.util.LogUtils
 import site.doramusic.app.R
 
 /**
@@ -55,11 +56,13 @@ class ProxyPlayActivity : Activity() {
      * nfc 适配器：被 getDefaultAdapter、enableForegroundDispatch、disableForegroundDispatch 使用；初始值为 null；类型为 NfcAdapter?。
      */
     private var nfcAdapter: NfcAdapter? = null
+
     /**
      * pending intent: used by getActivity, enableForegroundDispatch; type PendingIntent.
      * 待处理 Intent：被 getActivity、enableForegroundDispatch 使用；类型为 PendingIntent。
      */
     private lateinit var pendingIntent: PendingIntent
+    
     /**
      * has NFC support: initialized to false.
      * 判断是否具有 nfc support：初始值为 false。
@@ -283,6 +286,9 @@ class ProxyPlayActivity : Activity() {
                 }
             }
         } catch (e: Exception) {
+            // Malformed intent data: tell the user the link could not be parsed and log the cause
+            // Intent 数据格式错误：提示用户链接无法解析，并记录原因
+            LogUtils.e("ProxyPlayActivity", "handle intent failed: $intent", e)
             Toast.makeText(this, getString(R.string.failed_to_read_tag), Toast.LENGTH_SHORT).show()
         }
     }

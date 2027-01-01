@@ -39,6 +39,7 @@ class DonationAdapter : BaseQuickAdapter<Donation, BaseViewHolder>(R.layout.item
      * date 格式化：被 getDefault、format 使用。
      */
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+
     /**
      * decimal format: used by format; initialized to DecimalFormat("#.########").
      * decimal 格式化：被 format 使用；初始值为 DecimalFormat("#.########")。

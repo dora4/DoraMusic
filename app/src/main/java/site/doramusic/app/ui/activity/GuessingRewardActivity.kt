@@ -73,6 +73,7 @@ class GuessingRewardActivity :
      * 令牌：被 getStringExtra 使用；类型为 String。
      */
     private lateinit var token: String
+
     /**
      * user ID: used by getStringExtra; type String.
      * 用户 ID：被 getStringExtra 使用；类型为 String。
@@ -179,7 +180,9 @@ class GuessingRewardActivity :
                 }
                 adapter.notifyDataSetChanged()
             } catch (e: Exception) {
-                LogUtils.e(e)
+                // Loading rewards failed: log the stack and show the error text to the user
+                // 加载奖品列表失败：记录堆栈并向用户展示错误信息
+                LogUtils.e("GuessingRewardActivity", "load reward list failed", e)
                 ToastUtils.showShort(
                     e.message
                 )
@@ -236,7 +239,9 @@ class GuessingRewardActivity :
                     ToastUtils.showShort(getString(R.string.failed_to_claim))
                 }
             } catch (e: Exception) {
-                LogUtils.e(e)
+                // Claiming failed: log the stack and keep the item claimable for a retry
+                // 领取失败：记录堆栈，条目保持可再次领取状态
+                LogUtils.e("GuessingRewardActivity", "claim reward failed", e)
                 ToastUtils.showShort(e.message)
             }
         }

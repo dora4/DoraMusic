@@ -50,6 +50,7 @@ class AchievementDataSource private constructor(
      * @return 返回int
      */
     fun totalPlayMinutes(): Int = store.getInt(AppConfig.KEY_TOTAL_PLAY_MINUTES, 0)
+
     /**
      * Plays count.
      * 播放数量。
@@ -57,6 +58,7 @@ class AchievementDataSource private constructor(
      * @return 返回int
      */
     fun playCount(): Int = store.getInt(AppConfig.KEY_PLAY_COUNT, 0)
+
     /**
      * Handles sign streak.
      * 处理签名连续。
@@ -64,6 +66,7 @@ class AchievementDataSource private constructor(
      * @return 返回int
      */
     fun signStreak(): Int = store.getInt(AppConfig.KEY_SIGN_STREAK, 0)
+
     /**
      * Handles sign total days.
      * 处理签名总计 days。
@@ -71,6 +74,7 @@ class AchievementDataSource private constructor(
      * @return 返回int
      */
     fun signTotalDays(): Int = store.getInt(AppConfig.KEY_SIGN_TOTAL, 0)
+
     /**
      * Handles fully played songs.
      * 处理fully played songs。
@@ -78,6 +82,7 @@ class AchievementDataSource private constructor(
      * @return 返回int
      */
     fun fullyPlayedSongs(): Int = store.getInt(AppConfig.KEY_FULLY_PLAYED, 0)
+
     /**
      * Handles skipped songs.
      * 处理skipped songs。
@@ -85,6 +90,7 @@ class AchievementDataSource private constructor(
      * @return 返回int
      */
     fun skippedSongs(): Int = store.getInt(AppConfig.KEY_SKIPPED, 0)
+
     /**
      * Handles total draw count.
      * 处理总计抽卡数量。
@@ -92,6 +98,7 @@ class AchievementDataSource private constructor(
      * @return 返回int
      */
     fun totalDrawCount(): Int = store.getInt(AppConfig.KEY_DRAW_COUNT, 0)
+
     /**
      * Handles completed gallery count.
      * 处理已完成图鉴数量。
