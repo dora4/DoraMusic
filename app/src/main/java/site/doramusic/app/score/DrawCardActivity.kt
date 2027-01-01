@@ -270,14 +270,18 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
             GalleryCard(
                 number = number,
                 galleryId = galleryId,
-                isDrawn = ownCard != null,  // if the database already has it, mark it as drawn
+                // if the database already has it, mark it as drawn
+                // 数据库中已存在则标记为已抽到
+                isDrawn = ownCard != null,
                 probability = 0.0
             )
         }.toMutableList()
 
         val adapter = GalleryCardAdapter(
             cards = galleryCards,
-            getCardImage = { number -> getBackgroundImage(galleryId, number) },  // 这里 getBackImage 返回正面资源
+            // getBackImage here returns the front-side resource
+            // 这里 getBackImage 返回正面资源
+            getCardImage = { number -> getBackgroundImage(galleryId, number) },
             onCardDraw = { card, pokerView ->
             }
         )
@@ -300,7 +304,9 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
                 showShortToast(getString(R.string.insufficient_points))
                 return@setOnClickListener
             }
-            val card = gallery.drawCardIgnoreDrawn() // draw a random card
+            // draw a random card
+            // 随机抽取一张卡
+            val card = gallery.drawCardIgnoreDrawn()
             if (card != null) {
                 card.isDrawn = true
 
@@ -321,10 +327,17 @@ class DrawCardActivity : BaseActivity<ActivityDrawCardBinding>() {
                         if (isDrawn) {
                             // If already revealed, flip back before flipping out again
                             // 如果已经翻出过，先翻回去再翻出
-                            pokerView.reset()                 // reset to the back
-                            pokerView.setBackImage(getBackgroundImage(galleryId, card.number)) // sets the front image
-                            pokerView.flipCard()              // flip to the front
+                            // reset to the back
+                            // 重置为背面
+                            pokerView.reset()
+                            // sets the front image
+                            // 设置正面图片
+                            pokerView.setBackImage(getBackgroundImage(galleryId, card.number))
+                            // flip to the front
+                            // 翻到正面
+                            pokerView.flipCard()
                         } else {
+                            // Flip out directly
                             // 直接翻出
                             pokerView.setBackImage(getBackgroundImage(galleryId, card.number))
                             pokerView.reset()

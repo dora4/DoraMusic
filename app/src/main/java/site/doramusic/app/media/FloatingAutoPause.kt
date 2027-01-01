@@ -31,6 +31,7 @@ import io.reactivex.disposables.Disposable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import site.doramusic.app.event.RefreshDarkModeEvent
 import site.doramusic.app.track.EventType
 import site.doramusic.app.track.TrackAnalysis
@@ -507,10 +508,13 @@ class FloatingAutoPause : BaseFloatingWindowService() {
      * @return 返回函数
      */
     override fun onDestroy() {
+        // Stop the countdown and cancel pending work so no callback runs after destroy
+        // 停止倒计时并取消待执行任务，确保销毁后不再有回调运行
         stopCountdown()
         waitingForResume = false
         tvTime = null
         disposable.clear()
+        scope.cancel()
         super.onDestroy()
     }
 }

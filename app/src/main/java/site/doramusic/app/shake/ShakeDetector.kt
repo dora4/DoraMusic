@@ -167,7 +167,10 @@ class ShakeDetector(val context: Context) : SensorEventListener {
      * 停止摇晃检测--取消监听器。
      */
     fun stop() {
+        // Remove pending debounce callbacks and unregister so the detector is fully idle after stop
+        // 移除待执行的防抖回调并注销监听，确保 stop 后探测器完全静止
         shakeHandler.removeCallbacks(resetShakeRunnable)
+        shakeHandler.removeCallbacksAndMessages(null)
         sensorManager.unregisterListener(this)
     }
 
@@ -188,12 +191,14 @@ class ShakeDetector(val context: Context) : SensorEventListener {
     }
 
     /**
-     * Sets on shake listener.
-     * 设置on 摇一摇监听器。
-     * @param l parameter of type OnShakeListener
-     * @param l 类型为 OnShakeListener 的参数
+     * Sets or clears the shake listener.
+     * 设置或清除摇一摇监听器。
+     * Pass null when the owner is destroyed to avoid holding a stale reference.
+     * 宿主销毁时传入 null，避免继续持有过期引用。
+     * @param l listener instance, null clears it
+     * @param l 监听器实例，传 null 表示清除
      */
-    fun setDeviceShakeListener(l: OnShakeListener) {
+    fun setDeviceShakeListener(l: OnShakeListener?) {
         this.onShakeListener = l
     }
 }

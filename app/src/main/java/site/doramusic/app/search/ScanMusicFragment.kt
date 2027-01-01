@@ -945,9 +945,15 @@ class ScanMusicFragment : BaseFragment<FragmentScanMusicBinding>() {
                 showShortToast(
                     resources.getQuantityString(
                         R.plurals.added_music_merge_template,
-                        result.added,        // used to pick the plural form (plurals quantity)
-                        result.added,        // fill %1$d
-                        selectedTotal - result.added  // fill %2$d
+                        // used to pick the plural form (plurals quantity)
+                        // 用于选择复数形式（plurals quantity）
+                        result.added,
+                        // fill %1$d
+                        // 填充 %1$d
+                        result.added,
+                        // fill %2$d
+                        // 填充 %2$d
+                        selectedTotal - result.added
                     )
                 )
             }

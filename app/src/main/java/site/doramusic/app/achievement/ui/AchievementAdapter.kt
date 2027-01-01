@@ -268,6 +268,7 @@ class AchievementAdapter(
          * @return 返回函数
          */
         private fun applyNormalAchievementStyle(ctx: Context, item: AchieveItemVM, accent: Int) {
+            // Restore the default click ripple
             // 恢复默认点击水波纹
             root.foreground = rippleDrawable(ctx)
             val (light, base) = AchTheme.rarityPair(ctx, item.rarity)

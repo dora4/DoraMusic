@@ -33,7 +33,9 @@ import java.util.regex.Pattern
  * Key behavior: Wraps risky work in try/catch and degrades instead of throwing; Drives the audio player or playback service.
  * 关键行为：用 try/catch 包裹有风险的操作，失败时降级而非抛出异常；驱动音频播放器或播放服务。
  */
-class MediaPlayerProxy private constructor(private var audioCachePath: String, // whether to cache the playback file
+// whether to cache the playback file
+// 是否缓存播放文件
+class MediaPlayerProxy private constructor(private var audioCachePath: String,
                                            private var needCacheAudio: Boolean = true) : MediaPlayer() {
 
     /**
@@ -45,7 +47,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      * buffering music URL list: used by add; initialized to ArrayList(); type MutableList<String>.
      * buffering 歌曲 URL 列表：被 add 使用；初始值为 ArrayList()；类型为 MutableList<String>。
      */
-    private var bufferingMusicUrlList: MutableList<String> = ArrayList() // network music URL being cached
+    // network music URL being cached
+    // 正在缓存的网络音乐 URL
+    private var bufferingMusicUrlList: MutableList<String> = ArrayList()
     /**
      * on cached progress update listener: initialized to null; type OnCachedProgressUpdateListener?.
      * on cached 进度更新监听器：初始值为 null；类型为 OnCachedProgressUpdateListener?。
@@ -55,12 +59,16 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      * latest proxy ID: initialized to 0; type Long.
      * latest 代理 ID：初始值为 0；类型为 Long。
      */
-    private var latestProxyId: Long = 0 // latest proxy ID
+    // latest proxy ID
+    // 最新的代理 ID
+    private var latestProxyId: Long = 0
     /**
      * curr proxy ID: initialized to 0; type Long.
      * curr 代理 ID：初始值为 0；类型为 Long。
      */
-    private var currProxyId: Long = 0 // current proxy ID
+    // current proxy ID
+    // 当前代理 ID
+    private var currProxyId: Long = 0
     /**
      * local server socket: initialized to null; type ServerSocket?.
      * 本地 server 套接字：初始值为 null；类型为 ServerSocket?。
@@ -95,22 +103,30 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      * curr play degree: initialized to 0.
      * curr 播放 degree：初始值为 0。
      */
-    private var currPlayDegree = 0 // current playback position
+    // current playback position
+    // 当前播放位置
+    private var currPlayDegree = 0
     /**
      * cached file length: initialized to 0; type Long.
      * cached 文件长度：初始值为 0；类型为 Long。
      */
-    private var cachedFileLength: Long = 0 // length of the cached file
+    // length of the cached file
+    // 已缓存文件长度
+    private var cachedFileLength: Long = 0
     /**
      * file total length: initialized to 0; type Long.
      * 文件总计长度：初始值为 0；类型为 Long。
      */
-    private var fileTotalLength: Long = 0 // total length of the file to cache
+    // total length of the file to cache
+    // 待缓存文件总长度
+    private var fileTotalLength: Long = 0
     /**
      * curr music cached progress: initialized to 0.
      * curr 歌曲 cached 进度：初始值为 0。
      */
-    private var currMusicCachedProgress = 0 // current buffered value of the song (buffer on the seek bar)
+    // current buffered value of the song (buffer on the seek bar)
+    // 当前歌曲缓冲值（进度条上的缓冲）
+    private var currMusicCachedProgress = 0
     /**
      * music control interface: initialized to null; type MusicControlInterface?.
      * 歌曲 control interface：初始值为 null；类型为 MusicControlInterface?。
@@ -167,7 +183,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
             val originalURI = URI.create(url)
             val remoteHost = originalURI.host
             if (TextUtils.isNotEmpty(remoteHost)) {
-                if (originalURI.port != -1) { // URL with port
+                // URL with port
+                // 带端口的 URL
+                if (originalURI.port != -1) {
                     Thread {
                         remoteAddress = InetSocketAddress(
                             remoteHost,
@@ -177,10 +195,14 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
                     localProxyUrl = url.replace(remoteHost + ":" + originalURI.port,
                             "$LOCALHOST:$localProxyPort")
                     remoteHostAndPort = remoteHost + ":" + originalURI.port
-                } else { // URL without port
+                // URL without port
+                // 不带端口的 URL
+                } else {
                     if (TextUtils.isNotEmpty(remoteHost)) {
                         Thread(Runnable {
-                            remoteAddress = InetSocketAddress(remoteHost, HTTP_PORT) // use port 80
+                            // use port 80
+                            // 使用 80 端口
+                            remoteAddress = InetSocketAddress(remoteHost, HTTP_PORT)
                         }).start()
                         localProxyUrl = url.replace(remoteHost, "$LOCALHOST:$localProxyPort")
                         remoteHostAndPort = remoteHost
@@ -242,7 +264,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      * 可能抛出 Exception 异常
      */
     @Throws(Exception::class)
-    fun sendRemoteRequest(): Socket { // creates a remote socket for network requests
+    // creates a remote socket for network requests
+    // 创建用于网络请求的远程 socket
+    fun sendRemoteRequest(): Socket {
         val remoteSocket = Socket()
         remoteSocket.connect(remoteAddress, SOCKET_TIMEOUT)
         remoteSocket.getOutputStream().write(socketRequestInfoStr.toByteArray())
@@ -270,10 +294,14 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun processTrueRequestInfo(remoteSocket: Socket, localSocket: Socket) { // instance declaration for writing to a local file
+    // instance declaration for writing to a local file
+    // 写入本地文件的实例声明
+    private fun processTrueRequestInfo(remoteSocket: Socket, localSocket: Socket) {
         var fileOutputStream: FileOutputStream? = null
         var file: File? = null
-        try { // fetches the music's network data
+        // fetches the music's network data
+        // 拉取音乐的网络数据
+        try {
             val inRemoteSocket = remoteSocket.getInputStream() ?: return
             val outLocalSocket = localSocket.getOutputStream() ?: return
             // Configure the relevant instances if writing to a file
@@ -285,18 +313,24 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
             try {
                 var readLength: Int
                 val remoteReply = ByteArray(4096)
-                var firstData = true // whether this is the first data received in the loop
+                // whether this is the first data received in the loop
+                // 是否为循环中收到的第一段数据
+                var firstData = true
                 // While remote data is still available and the player has not switched to another online track
                 // 当从远程还能取到数据且播放器还没切换另一首网络音乐
                 while (inRemoteSocket.read(remoteReply, 0, remoteReply.size).also
-                        { readLength = it } != -1 && currProxyId == latestProxyId) { // first get the total file length from the data
+                        // first get the total file length from the data
+                        // 先从数据中获取文件总长度
+                        { readLength = it } != -1 && currProxyId == latestProxyId) {
                     try {
                         if (firstData) {
                             firstData = false
                             val str = String(remoteReply, Charset.forName("utf-8"))
                             val pattern = Pattern.compile("Content-Length:\\s*(\\d+)")
                             val matcher = pattern.matcher(str)
-                            if (matcher.find()) { // gets the data size
+                            // gets the data size
+                            // 获取数据大小
+                            if (matcher.find()) {
                                 fileTotalLength = matcher.group(1)?.toLong() ?: 0
                             }
                         }
@@ -424,6 +458,29 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
     }
 
     /**
+     * Releases the proxy player together with the local proxy server and cached state.
+     * 释放代理播放器，同时关闭本地代理服务器并清理缓存状态。
+     * Overrides MediaPlayer.release so exit() also closes the listening socket and drops callbacks.
+     * 重写 MediaPlayer.release，使 exit() 同时关闭监听 socket 并清除回调。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    override fun release() {
+        // Close the proxy server socket so its accept() thread can exit
+        // 关闭代理服务器 socket，使其 accept() 线程可以退出
+        try {
+            localServerSocket?.close()
+        } catch (_: Exception) {
+        }
+        localServerSocket = null
+        // Drop buffering records and listener references
+        // 清空缓冲记录与监听器引用
+        bufferingMusicUrlList.clear()
+        onCachedProgressUpdateListener = null
+        super.release()
+    }
+
+    /**
      * Start the proxy server.
      * 启动代理服务器。
      *
@@ -438,7 +495,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
      */
     fun startProxy() {
         Thread(Runnable {
-            try { // listens for MediaPlayer requests: MediaPlayer -> proxy server
+            // listens for MediaPlayer requests: MediaPlayer -> proxy server
+            // 监听 MediaPlayer 的请求：MediaPlayer -> 代理服务器
+            try {
                 val localSocket = localServerSocket!!.accept()
                 // Obtain the real request info
                 // 获得真实请求信息
@@ -455,7 +514,9 @@ class MediaPlayerProxy private constructor(private var audioCachePath: String, /
                 // 处理真实请求信息
                 processTrueRequestInfo(remoteSocket, localSocket)
             } catch (_: Exception) {
-            } finally { // finally releases the local proxy server socket
+            // finally releases the local proxy server socket
+            // finally 中释放本地代理服务器 socket
+            } finally {
                 if (localServerSocket != null) {
                     try {
                         localServerSocket!!.close()

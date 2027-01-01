@@ -20,6 +20,7 @@ import dora.util.ToastUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 
 import site.doramusic.app.R
 import site.doramusic.app.achievement.AchHelper
@@ -47,6 +48,20 @@ class PlayModeControl(private val context: Context) : AppConfig {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /**
+     * Releases the coroutine scope used by tracking requests.
+     * 释放用于埋点请求的协程作用域。
+     * Called when the owning player page or bottom bar is disposed.
+     * 当所属播放页或底部控制条释放时调用。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    fun dispose() {
+        // Cancel pending tracking requests so the context is not retained
+        // 取消在途埋点请求，避免继续持有 context
+        scope.cancel()
+    }
+
+    /**
      * Refresh the button state.
      * 刷新按钮的状态。
      *
@@ -62,16 +77,24 @@ class PlayModeControl(private val context: Context) : AppConfig {
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (MediaManager.playMode) {
-            AppConfig.MPM_PLAYLIST_LOOP -> {   // 列表循环
+            // list loop
+            // 列表循环
+            AppConfig.MPM_PLAYLIST_LOOP -> {
                 playModeBtn.setImageResource(R.drawable.ic_playmode_list_loop)
             }
-            AppConfig.MPM_SINGLE_TRACK_LOOP -> {  // 单曲循环
+            // single repeat
+            // 单曲循环
+            AppConfig.MPM_SINGLE_TRACK_LOOP -> {
                 playModeBtn.setImageResource(R.drawable.ic_playmode_single_loop)
             }
-            AppConfig.MPM_SHUFFLE_PLAYBACK -> {   // 随机播放
+            // shuffle
+            // 随机播放
+            AppConfig.MPM_SHUFFLE_PLAYBACK -> {
                 playModeBtn.setImageResource(R.drawable.ic_playmode_random)
             }
-            AppConfig.MPM_SEQUENTIAL_PLAYBACK -> {    // 顺序播放
+            // sequential
+            // 顺序播放
+            AppConfig.MPM_SEQUENTIAL_PLAYBACK -> {
                 playModeBtn.setImageResource(R.drawable.ic_playmode_order)
             }
         }
@@ -95,7 +118,9 @@ class PlayModeControl(private val context: Context) : AppConfig {
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (MediaManager.playMode) {
-            AppConfig.MPM_PLAYLIST_LOOP -> {   // list loop -> sequential
+            // list loop -> sequential
+            // 列表循环 -> 顺序播放
+            AppConfig.MPM_PLAYLIST_LOOP -> {
                 TrackAnalysis.report(scope, EventType.EVENT_TYPE_CHANGE_PLAY_MODE,
                     mapOf(
                         "source" to "player",
@@ -107,7 +132,9 @@ class PlayModeControl(private val context: Context) : AppConfig {
                 MediaManager.playMode = AppConfig.MPM_SEQUENTIAL_PLAYBACK
                 ToastUtils.showShort(context.getString(R.string.sequential_playback))
             }
-            AppConfig.MPM_SEQUENTIAL_PLAYBACK -> {   // sequential -> shuffle
+            // sequential -> shuffle
+            // 顺序播放 -> 随机播放
+            AppConfig.MPM_SEQUENTIAL_PLAYBACK -> {
                 TrackAnalysis.report(scope, EventType.EVENT_TYPE_CHANGE_PLAY_MODE,
                     mapOf(
                         "source" to "player",
@@ -119,7 +146,9 @@ class PlayModeControl(private val context: Context) : AppConfig {
                 MediaManager.playMode = AppConfig.MPM_SHUFFLE_PLAYBACK
                 ToastUtils.showShort(context.getString(R.string.shuffle_playback))
             }
-            AppConfig.MPM_SHUFFLE_PLAYBACK -> {   // shuffle -> single repeat
+            // shuffle -> single repeat
+            // 随机播放 -> 单曲循环
+            AppConfig.MPM_SHUFFLE_PLAYBACK -> {
                 TrackAnalysis.report(scope, EventType.EVENT_TYPE_CHANGE_PLAY_MODE,
                     mapOf(
                         "source" to "player",
@@ -131,7 +160,9 @@ class PlayModeControl(private val context: Context) : AppConfig {
                 MediaManager.playMode = AppConfig.MPM_SINGLE_TRACK_LOOP
                 ToastUtils.showShort(context.getString(R.string.single_track_loop))
             }
-            AppConfig.MPM_SINGLE_TRACK_LOOP -> {  // single repeat -> list loop
+            // single repeat -> list loop
+            // 单曲循环 -> 列表循环
+            AppConfig.MPM_SINGLE_TRACK_LOOP -> {
                 TrackAnalysis.report(scope, EventType.EVENT_TYPE_CHANGE_PLAY_MODE,
                     mapOf(
                         "source" to "player",
@@ -204,7 +235,9 @@ class PlayModeControl(private val context: Context) : AppConfig {
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (MediaManager.playMode) {
-            AppConfig.MPM_PLAYLIST_LOOP -> {   // list loop -> sequential
+            // list loop -> sequential
+            // 列表循环 -> 顺序播放
+            AppConfig.MPM_PLAYLIST_LOOP -> {
                 TrackAnalysis.report(scope, EventType.EVENT_TYPE_CHANGE_PLAY_MODE,
                     mapOf(
                             "source" to "quick",
@@ -216,7 +249,9 @@ class PlayModeControl(private val context: Context) : AppConfig {
                 MediaManager.playMode = AppConfig.MPM_SEQUENTIAL_PLAYBACK
                 imageView.setImageResource(R.drawable.ic_playmode_order)
             }
-            AppConfig.MPM_SEQUENTIAL_PLAYBACK -> {    // sequential -> shuffle
+            // sequential -> shuffle
+            // 顺序播放 -> 随机播放
+            AppConfig.MPM_SEQUENTIAL_PLAYBACK -> {
                 TrackAnalysis.report(scope, EventType.EVENT_TYPE_CHANGE_PLAY_MODE,
                     mapOf(
                         "source" to "quick",
@@ -228,7 +263,9 @@ class PlayModeControl(private val context: Context) : AppConfig {
                 imageView.setImageResource(R.drawable.ic_playmode_random)
                 MediaManager.playMode = AppConfig.MPM_SHUFFLE_PLAYBACK
             }
-            AppConfig.MPM_SHUFFLE_PLAYBACK -> {   // shuffle -> single repeat
+            // shuffle -> single repeat
+            // 随机播放 -> 单曲循环
+            AppConfig.MPM_SHUFFLE_PLAYBACK -> {
                 TrackAnalysis.report(scope, EventType.EVENT_TYPE_CHANGE_PLAY_MODE,
                     mapOf(
                         "source" to "quick",
@@ -240,7 +277,9 @@ class PlayModeControl(private val context: Context) : AppConfig {
                 imageView.setImageResource(R.drawable.ic_playmode_single_loop)
                 MediaManager.playMode = AppConfig.MPM_SINGLE_TRACK_LOOP
             }
-            AppConfig.MPM_SINGLE_TRACK_LOOP -> {  // single repeat -> list loop
+            // single repeat -> list loop
+            // 单曲循环 -> 列表循环
+            AppConfig.MPM_SINGLE_TRACK_LOOP -> {
                 TrackAnalysis.report(scope, EventType.EVENT_TYPE_CHANGE_PLAY_MODE,
                     mapOf(
                         "source" to "quick",

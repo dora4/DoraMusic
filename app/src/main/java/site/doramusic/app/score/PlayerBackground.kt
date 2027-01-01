@@ -31,7 +31,9 @@ data class PlayerBackground(
     // 商城购买的背景才有价格
     val price: Int = 0,
     val imageRes: Int,
-    val bgType: Int     // 0 = system background, 1 = gallery background, 2 = store background
+    // 0 = system background, 1 = gallery background, 2 = store background
+    // 0 = 系统背景，1 = 图鉴背景，2 = 商店背景
+    val bgType: Int
 ) {
 
     /**

@@ -27,8 +27,8 @@ import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import dora.util.LogUtils
-import dora.util.ProcessUtils
 import dora.util.RxBus
+import io.reactivex.disposables.Disposable
 import site.doramusic.app.R
 import site.doramusic.app.conf.AppConfig
 import site.doramusic.app.conf.AppConfig.Companion.ACTION_FAVORITE
@@ -117,6 +117,12 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
     private lateinit var sysMsgWsManager: SysMsgWsManager
 
     /**
+     * System message subscription: disposed together with the service; initialized to null; type Disposable?.
+     * 系统消息订阅：随服务一起释放；初始值为 null；类型为 Disposable?。
+     */
+    private var sysMsgDisposable: Disposable? = null
+
+    /**
      * Callback for bind.
      * 绑定的回调。
      * Notes:
@@ -131,7 +137,11 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
      * @return 返回i binder，不可用时为 null
      */
     override fun onBind(intent: Intent): IBinder? {
-        binder = MediaServiceImpl()
+        // Reuse the existing binder so repeated binds never create parallel stubs
+        // 复用已有 Binder，避免重复绑定产生多个 Stub 实例
+        if (binder == null) {
+            binder = MediaServiceImpl()
+        }
         return binder
     }
 
@@ -181,7 +191,9 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
         detector.start()
         sysMsgWsManager = SysMsgWsManager()
         sysMsgWsManager.connect(AppConfig.URL_WS_SYS_MSG)
-        RxBus.getInstance().toObservable(SysMsgEvent::class.java)
+        // Keep the subscription reference so it can be disposed in onDestroy
+        // 保存订阅引用，便于在 onDestroy 中释放
+        sysMsgDisposable = RxBus.getInstance().toObservable(SysMsgEvent::class.java)
             .subscribe { event ->
                 val msg = event.sysMsg
                 val title = msg.title.ifBlank { "System Notification" }
@@ -201,14 +213,23 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
      * @return 返回函数
      */
     override fun onDestroy() {
-        super.onDestroy()
-        LogUtils.e("媒体服务被销毁")
+        // Release listeners, callbacks and subscriptions before the service is torn down
+        // 在服务销毁前释放监听器、回调与订阅
+        handler.removeCallbacksAndMessages(null)
+        detector.stop()
+        detector.setDeviceShakeListener(null)
+        sysMsgDisposable?.dispose()
+        sysMsgDisposable = null
         mc.exit()
         simplePlayer?.close()
         sysMsgWsManager.close()
-        // Service recycled: exit all processes immediately
-        // 服务被回收，直接退出所有进程
-        ProcessUtils.killAllProcesses()
+        binder = null
+        LogUtils.e("媒体服务被销毁")
+        super.onDestroy()
+        // Do not kill the whole process here: onDestroy also fires when the system reclaims the service,
+        // 不要在此杀掉整个进程：系统回收服务时同样会走到 onDestroy，
+        // and killing all processes would turn a normal recycle into an abnormal app exit.
+        // 此时杀掉所有进程会把一次正常的回收变成应用异常退出。
     }
 
     /**
@@ -905,6 +926,7 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
      * @return 返回待处理 Intent
      */
     private fun createPendingIntentForPlayback(context: Context, requestCode: Int, intent: Intent) : PendingIntent {
+        // Android 12+ requires FLAG_MUTABLE to deliver extras, otherwise the Intent may be null
         // Android 12+ 需要 FLAG_MUTABLE 才能传递 Extras，否则 Intent 可能为空。
         val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
@@ -992,12 +1014,16 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
          * notification ID music: immutable constant; initialized to 0x1.
          * 通知栏 ID 歌曲：不可变常量；初始值为 0x1。
          */
-        private const val NOTIFICATION_ID_MUSIC = 0x1// music notification
+        // music notification
+        // 音乐通知
+        private const val NOTIFICATION_ID_MUSIC = 0x1
         /**
          * notification ID sys message: immutable constant; initialized to 0x2.
          * 通知栏 ID sys 消息：不可变常量；初始值为 0x2。
          */
-        private const val NOTIFICATION_ID_SYS_MSG = 0x2  // system message notification
+        // system message notification
+        // 系统消息通知
+        private const val NOTIFICATION_ID_SYS_MSG = 0x2
         /**
          * notification title: immutable constant; initialized to "notification_title".
          * 通知栏标题：不可变常量；初始值为 "notification_title"。

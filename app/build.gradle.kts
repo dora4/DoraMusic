@@ -100,8 +100,13 @@ android {
         debug {
             // Local development uses the default debug signing; CI also runs a release build
             // 本地开发用默认 debug 签名，CI 上也会走 release
-            signingConfig = signingConfigs.getByName("release")
-                .takeIf { System.getenv("ANDROID_STORE_FILE") != null }
+            // When no CI keystore is provided, fall back to the built-in debug signing so the APK stays installable
+            // 未提供 CI 签名时回退到内置 debug 签名，保证 APK 可直接安装
+            if (System.getenv("ANDROID_STORE_FILE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
     compileOptions {

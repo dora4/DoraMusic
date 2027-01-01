@@ -138,7 +138,9 @@ class Gallery(val id: String, private val cards: List<GalleryCard>) {
             if (rand <= cumulative) {
                 // card.isDrawn is not modified here
                 // 这里不修改 card.isDrawn
-                return card.copy() // returns a copy without touching the original state
+                // returns a copy without touching the original state
+                // 返回副本，不修改原始状态
+                return card.copy()
             }
         }
         return null

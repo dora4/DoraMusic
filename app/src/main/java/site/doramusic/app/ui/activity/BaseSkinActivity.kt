@@ -210,8 +210,10 @@ abstract class BaseSkinActivity<T : ViewDataBinding> : BaseActivity<T>(),
      * @return 返回函数
      */
     override fun onDestroy() {
-        super.onDestroy()
+        // Detach the skin listener before the framework tears the Activity down
+        // 在框架销毁 Activity 之前先解绑皮肤监听
         SkinManager.removeListener(this)
+        super.onDestroy()
     }
 
     /**

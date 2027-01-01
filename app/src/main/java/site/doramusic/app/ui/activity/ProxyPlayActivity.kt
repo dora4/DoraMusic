@@ -28,6 +28,7 @@ import dora.util.IntentUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import site.doramusic.app.conf.AppConfig.Companion.EXTRA_URI
 import site.doramusic.app.media.FloatingPlayer
 import site.doramusic.app.track.EventType
@@ -64,6 +65,12 @@ class ProxyPlayActivity : Activity() {
      * 判断是否具有 nfc support：初始值为 false。
      */
     private var hasNfcSupport = false
+
+    /**
+     * scope: owns tracking requests launched by this relay page; type CoroutineScope.
+     * 作用域：承载该中转页发起的埋点请求；类型为 CoroutineScope。
+     */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /**
      * Callback for create.
@@ -183,7 +190,6 @@ class ProxyPlayActivity : Activity() {
      * @return 返回函数
      */
     private fun handleIntent(intent: Intent?) {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         // Branches by state or type to handle each case
         // 按状态或类型分支处理不同场景
         when (intent?.action) {
@@ -307,6 +313,19 @@ class ProxyPlayActivity : Activity() {
         } else {
             startActivity(IntentUtils.getRequestOverlayPermissionIntent(packageName))
         }
+    }
+
+    /**
+     * Callback for destroy.
+     * 销毁的回调。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    override fun onDestroy() {
+        // Cancel tracking requests so the finished relay page is not retained
+        // 取消埋点请求，避免已结束的中转页被持有
+        scope.cancel()
+        super.onDestroy()
     }
 
     /**

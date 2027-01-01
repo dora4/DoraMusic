@@ -46,6 +46,7 @@ import dora.util.ToastUtils
 import dora.widget.DoraLoadingDialog
 import dora.widget.DoraSingleButtonDialog
 import kotlinx.coroutines.CoroutineScope
+import io.reactivex.android.schedulers.AndroidSchedulers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import site.doramusic.app.BuildConfig
@@ -96,36 +97,43 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * 记录上次点击的时间，用于连续点击返回键的处理。
      */
     private var lastTime: Long = 0
+
     /**
      * home fragment: type HomeFragment.
      * home Fragment：类型为 HomeFragment。
      */
     private lateinit var homeFragment: HomeFragment
+
     /**
      * drawer header: type RelativeLayout.
      * 抽屉 header：类型为 RelativeLayout。
      */
     private lateinit var drawerHeader: RelativeLayout
+
     /**
      * back listeners: initialized to ArrayList(); type MutableList<OnBackListener>.
      * back listeners：初始值为 ArrayList()；类型为 MutableList<OnBackListener>。
      */
     private val backListeners: MutableList<OnBackListener> = ArrayList()
+
     /**
      * preferences manager: type PrefsManager.
      * 偏好设置管理器：类型为 PrefsManager。
      */
     private lateinit var prefsManager: PrefsManager
+
     /**
      * erc 20 addr view: initialized to null; type TextView?.
      * erc20 addr 视图：初始值为 null；类型为 TextView?。
      */
     private var erc20AddrView: TextView? = null
+
     /**
      * points view: initialized to null; type TextView?.
      * 音符视图：初始值为 null；类型为 TextView?。
      */
     private var pointsView: TextView? = null
+    
     /**
      * helper: type PermissionHelper.
      * 辅助类：类型为 PermissionHelper。
@@ -261,7 +269,9 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return 返回函数
      */
     override fun onSaveInstanceState(outState: Bundle) {
-//        super.onSaveInstanceState(outState)
+        // Let the framework save the view hierarchy and fragment state
+        // 交给框架保存视图层级与 Fragment 状态
+        super.onSaveInstanceState(outState)
     }
 
     /**
@@ -1048,7 +1058,9 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return 返回函数
      */
     override fun unregisterBackListener(listener: OnBackListener) {
-        if (!backListeners.contains(listener)) {
+        // Remove only when present; otherwise nothing happens
+        // 仅在存在时移除，否则什么都不做
+        if (backListeners.contains(listener)) {
             backListeners.remove(listener)
         }
     }
@@ -1073,5 +1085,27 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
     override fun onPause() {
         AchievementUnlockPresenter.detach(this)
         super.onPause()
+    }
+
+    /**
+     * Releases subscriptions, listeners and pending callbacks before the Activity is destroyed.
+     * Activity 销毁前释放订阅、监听器与待执行回调。
+     * Notes:
+     * 说明：
+     * - BaseActivity only auto-disposes when isAutoDispose() is true; MainActivity registers RxBus subscriptions itself.
+     * - BaseActivity 仅在 isAutoDispose() 为 true 时自动释放；MainActivity 自行注册了 RxBus 订阅。
+     * - Manual cleanup keeps a recreated Activity from receiving stale callbacks and leaks.
+     * - 手动清理可避免重建后的 Activity 收到过期回调并造成内存泄漏。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    override fun onDestroy() {
+        // Release subscriptions collected through addDisposable
+        // 释放通过 addDisposable 收集的订阅
+        dispose()
+        // Drop page back listeners held by the Activity
+        // 清空 Activity 持有的页面返回监听器
+        backListeners.clear()
+        super.onDestroy()
     }
 }

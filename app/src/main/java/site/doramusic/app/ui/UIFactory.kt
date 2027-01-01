@@ -56,6 +56,19 @@ abstract class UIFactory(protected var drawer: IPlayerLyricDrawer,
     }
 
     /**
+     * Releases the resources held by this page.
+     * 释放该页面持有的资源。
+     * Subclasses that register Rx subscriptions, handlers or coroutine scopes must override this method.
+     * 注册了 Rx 订阅、Handler 或协程作用域的子类必须重写此方法。
+     * The call is idempotent: it is safe to invoke more than once.
+     * 该调用是幂等的：多次调用是安全的。
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    open fun dispose() {
+    }
+
+    /**
      * Returns status bar height.
      * 返回状态栏 height。
      * @return the resulting int

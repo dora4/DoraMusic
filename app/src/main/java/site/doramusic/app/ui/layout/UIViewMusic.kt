@@ -53,6 +53,7 @@ import io.reactivex.disposables.Disposable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import site.doramusic.app.R
@@ -166,6 +167,11 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
      * 作用域：被 report 使用。
      */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /**
+     * is disposed: guards against releasing the page twice; initialized to false; type Boolean.
+     * 判断已释放：防止页面被重复释放；初始值为 false；类型为 Boolean。
+     */
+    private var isDisposed: Boolean = false
 
     /**
      * disposable: used by add, dispose; initialized to null; type CompositeDisposable?.
@@ -189,13 +195,36 @@ class UIViewMusic(drawer: IPlayerLyricDrawer, manager: UIManager) : UIFactory(dr
     }
 
     /**
-     * Disposes the target.
-     * 释放目标。
+     * Releases every resource held by the music list page.
+     * 释放歌曲列表页持有的全部资源。
+     * Unsubscribes RxBus, cancels the coroutine scope and dismisses a loading dialog that may still be shown.
+     * 取消 RxBus 订阅、取消协程作用域，并关闭可能仍在显示的加载弹窗。
+     * Idempotent: repeated calls are ignored.
+     * 幂等：重复调用会被忽略。
      * @return the resulting fun
      * @return 返回函数
      */
-    private fun dispose() {
+    override fun dispose() {
+        // Guard against a second release from another lifecycle path
+        // 防止来自另一条生命周期路径的重复释放
+        if (isDisposed) {
+            return
+        }
+        isDisposed = true
+        // Release RxBus subscriptions registered in init
+        // 释放 init 中注册的 RxBus 订阅
         disposable?.dispose()
+        disposable = null
+        // Cancel pending list loading and tracking requests
+        // 取消待执行的列表加载与埋点请求
+        scope.cancel()
+        // Dismiss the loading dialog so its window is not leaked
+        // 关闭加载弹窗，避免窗口泄漏
+        runCatching {
+            if (loadingDialog.isShowing) {
+                loadingDialog.dismiss()
+            }
+        }
     }
 
     init {

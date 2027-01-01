@@ -313,27 +313,37 @@ interface AppConfig {
          */
         // Playback state
         // 播放状态
-        const val MPS_NO_FILE = -1 // no music files
+        // no music files
+        // 没有音乐文件
+        const val MPS_NO_FILE = -1
         /**
          * mps invalid: immutable constant; initialized to 0.
          * mps invalid：不可变常量；初始值为 0。
          */
-        const val MPS_INVALID = 0 // the current music file is invalid
+        // the current music file is invalid
+        // 当前音乐文件无效
+        const val MPS_INVALID = 0
         /**
          * mps prepare: immutable constant; initialized to 1.
          * mps prepare：不可变常量；初始值为 1。
          */
-        const val MPS_PREPARE = 1 // ready
+        // ready
+        // 已就绪
+        const val MPS_PREPARE = 1
         /**
          * mps playing: immutable constant; initialized to 2.
          * mps 播放中：不可变常量；初始值为 2。
          */
-        const val MPS_PLAYING = 2 // playing
+        // playing
+        // 播放中
+        const val MPS_PLAYING = 2
         /**
          * mps pause: immutable constant; initialized to 3.
          * mps 暂停：不可变常量；初始值为 3。
          */
-        const val MPS_PAUSE = 3 // paused
+        // paused
+        // 已暂停
+        const val MPS_PAUSE = 3
 
         /**
          * mpm playlist loop: immutable constant; initialized to 0x1.
@@ -341,22 +351,30 @@ interface AppConfig {
          */
         // Play mode
         // 播放模式
-        const val MPM_PLAYLIST_LOOP = 0x1 // list loop
+        // list loop
+        // 列表循环
+        const val MPM_PLAYLIST_LOOP = 0x1
         /**
          * mpm sequential playback: immutable constant; initialized to 0x2.
          * mpm sequential playback：不可变常量；初始值为 0x2。
          */
-        const val MPM_SEQUENTIAL_PLAYBACK = 0x2 // sequential
+        // sequential
+        // 顺序播放
+        const val MPM_SEQUENTIAL_PLAYBACK = 0x2
         /**
          * mpm shuffle playback: immutable constant; initialized to 0x3.
          * mpm shuffle playback：不可变常量；初始值为 0x3。
          */
-        const val MPM_SHUFFLE_PLAYBACK = 0x3 // shuffle
+        // shuffle
+        // 随机播放
+        const val MPM_SHUFFLE_PLAYBACK = 0x3
         /**
          * mpm single track loop: immutable constant; initialized to 0x4.
          * mpm 单击埋点 loop：不可变常量；初始值为 0x4。
          */
-        const val MPM_SINGLE_TRACK_LOOP = 0x4 // single repeat
+        // single repeat
+        // 单曲循环
+        const val MPM_SINGLE_TRACK_LOOP = 0x4
 
         /**
          * scanner filter size: immutable constant; initialized to 1024 * 1024.
@@ -364,12 +382,16 @@ interface AppConfig {
          */
         // Scanner filter
         // 扫描器过滤器
-        const val SCANNER_FILTER_SIZE = 1024 * 1024 // 1MB
+        // 1MB
+        // 1 兆字节
+        const val SCANNER_FILTER_SIZE = 1024 * 1024
         /**
          * scanner filter duration: immutable constant; initialized to 60 * 1000.
          * 扫描器过滤时长：不可变常量；初始值为 60 * 1000。
          */
-        const val SCANNER_FILTER_DURATION = 60 * 1000 // 1 minute
+        // 1 minute
+        // 1 分钟
+        const val SCANNER_FILTER_DURATION = 60 * 1000
 
         /**
          * music list max list: immutable constant; initialized to 1000.
@@ -377,22 +399,30 @@ interface AppConfig {
          */
         // Basic configuration
         // 基本配置
-        const val MUSIC_LIST_MAX_LIST = 1000 // maximum playlist size
+        // maximum playlist size
+        // 播放队列最大长度
+        const val MUSIC_LIST_MAX_LIST = 1000
         /**
          * max recent music number: immutable constant; initialized to 100.
          * 最大 recent 歌曲数量：不可变常量；初始值为 100。
          */
-        const val MAX_RECENT_MUSIC_NUM = 100    // maximum recently played size
+        // maximum recently played size
+        // 最近播放最大数量
+        const val MAX_RECENT_MUSIC_NUM = 100
         /**
          * music menu pad grid column number: immutable constant; initialized to 6.
          * 歌曲 menu pad 网格列数量：不可变常量；初始值为 6。
          */
-        const val MUSIC_MENU_PAD_GRID_COLUMN_NUM = 6    // entries per row in the feature grid on landscape tablets
+        // entries per row in the feature grid on landscape tablets
+        // 横屏平板功能网格每行条目数
+        const val MUSIC_MENU_PAD_GRID_COLUMN_NUM = 6
         /**
          * music menu grid column number: immutable constant; initialized to 3.
          * 歌曲 menu 网格列数量：不可变常量；初始值为 3。
          */
-        const val MUSIC_MENU_GRID_COLUMN_NUM = 3    // number of entries per row in the feature grid
+        // number of entries per row in the feature grid
+        // 功能网格每行条目数
+        const val MUSIC_MENU_GRID_COLUMN_NUM = 3
         /**
          * color theme: immutable constant; initialized to "skin_theme_color".
          * 颜色主题：不可变常量；初始值为 "skin_theme_color"。

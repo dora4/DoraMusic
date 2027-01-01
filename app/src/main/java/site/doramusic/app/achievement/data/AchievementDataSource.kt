@@ -459,6 +459,7 @@ internal object ExploreFlags {
 
     /**
      * Boolean type: EXPLORE_ prefix and not in COUNTS -> one use suffices
+     * 布尔类型：EXPLORE_ 前缀且不在 COUNTS 中 -> 单次使用即可
      * @param source origin of the event or data
      * @param source 事件或数据的来源
      */

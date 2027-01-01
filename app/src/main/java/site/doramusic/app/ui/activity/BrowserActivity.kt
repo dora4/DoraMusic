@@ -216,7 +216,10 @@ class BrowserActivity : BaseSkinActivity<ActivityBrowserBinding>() {
      * @return 返回函数
      */
     override fun onDestroy() {
-        super.onDestroy()
+        // Destroy the AgentWeb instance before the activity is destroyed to stop page loading
+        // 在 Activity 销毁前销毁 AgentWeb 实例，停止页面加载
         agentWeb?.destroy()
+        agentWeb = null
+        super.onDestroy()
     }
 }

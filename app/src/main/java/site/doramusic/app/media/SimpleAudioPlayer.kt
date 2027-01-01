@@ -366,7 +366,9 @@ class SimpleAudioPlayer(private val context: Context) {
                     state = State.PAUSED
                     stateListener?.onPause()
                     isPlaying = false
-                    userPaused = true   // user paused
+                    // user paused
+                    // 用户主动暂停
+                    userPaused = true
                 }
             }
         } catch (e: Exception) {
@@ -396,7 +398,9 @@ class SimpleAudioPlayer(private val context: Context) {
                     it.start()
                     state = State.PLAYING
                     isPlaying = true
-                    userPaused = false // user resumed
+                    // user resumed
+                    // 用户主动恢复播放
+                    userPaused = false
                 }
             }
         } catch (e: IllegalStateException) {
@@ -434,6 +438,12 @@ class SimpleAudioPlayer(private val context: Context) {
 
         try {
             mediaPlayer?.release()
+        } catch (_: Exception) {
+        }
+        // Give the audio focus back so other apps can resume playback
+        // 归还音频焦点，让其它应用可以恢复播放
+        try {
+            audioManager.abandonAudioFocus(audioFocusListener)
         } catch (_: Exception) {
         }
         mediaPlayer = null
@@ -475,7 +485,9 @@ class SimpleAudioPlayer(private val context: Context) {
             when (focusChange) {
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                     pause()
-                    userPaused = false // system pause, not a user action
+                    // system pause, not a user action
+                    // 系统暂停，不是用户操作
+                    userPaused = false
                 }
                 AudioManager.AUDIOFOCUS_GAIN -> {
                     // Restores only the state of what was playing before the system interruption
