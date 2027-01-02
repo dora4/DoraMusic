@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通知栏跑马灯单页的显示高度与各宽度档位 -->
+    <dimen name="notification_marquee_page_height">22dp</dimen>
+    <dimen name="notification_marquee_page_w260">260dp</dimen>
+    <dimen name="notification_marquee_page_w300">300dp</dimen>
+    <dimen name="notification_marquee_page_w340">340dp</dimen>
+    <dimen name="notification_marquee_page_w380">380dp</dimen>
+    <dimen name="notification_marquee_page_w420">420dp</dimen>
+    <dimen name="notification_marquee_page_w460">460dp</dimen>
+    <dimen name="notification_marquee_page_w500">500dp</dimen>
+    <dimen name="notification_marquee_page_w540">540dp</dimen>
+    <dimen name="notification_marquee_page_w580">580dp</dimen>
+    <dimen name="notification_marquee_page_w620">620dp</dimen>
+    <dimen name="notification_marquee_page_w660">660dp</dimen>
+    <dimen name="notification_marquee_page_w700">700dp</dimen>
+</resources>
