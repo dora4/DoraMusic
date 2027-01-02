@@ -46,7 +46,7 @@ interface AppConfig {
          */
         // Product and copyright
         // 产品和版权
-        const val APP_NAME = "Clou Music"
+        const val APP_NAME = "Dora Music"
 
         /**
          * product name: immutable constant; initialized to "doramusic".
@@ -626,7 +626,7 @@ interface AppConfig {
          * 键数据行：不可变常量；初始值为 "rows_json"。
          */
         const val KEY_ROWS = "rows_json"
-
+        
         /**
          * shared preferences rows: immutable constant; initialized to "dora_music_achievement_rows".
          * 偏好设置数据行：不可变常量；初始值为 "dora_music_achievement_rows"。

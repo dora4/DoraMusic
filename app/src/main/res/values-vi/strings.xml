@@ -71,7 +71,6 @@
     <string name="music_scan_successfully">Đã phát hiện %1$d bài hát</string>
     <string name="no_songs_scanned">Không tìm thấy bài hát sau khi quét</string>
     <string name="donate_successfully">Đã nhận quyên góp. Cảm ơn sự hỗ trợ! Băm giao dịch: %1$s</string>
-    <string name="auto_connect_vpn_on_launch">Tự động kết nối VPN khi mở ứng dụng</string>
     <string name="check_update">Kiểm tra cập nhật</string>
     <string name="already_latest_version">Đã là phiên bản mới nhất.</string>
     <string name="donation_certificate">Giấy chứng nhận quyên góp</string>

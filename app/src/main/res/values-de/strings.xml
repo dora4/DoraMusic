@@ -71,7 +71,6 @@
     <string name="music_scan_successfully">%1$d Lieder gefunden</string>
     <string name="no_songs_scanned">Keine Lieder beim Scannen gefunden</string>
     <string name="donate_successfully">Spende erhalten. Vielen Dank für deine Unterstützung! Transaktionshash: %1$s</string>
-    <string name="auto_connect_vpn_on_launch">VPN beim Start automatisch verbinden</string>
     <string name="check_update">Nach Updates suchen</string>
     <string name="already_latest_version">Bereits die neueste Version.</string>
     <string name="donation_certificate">Spendenbescheinigung</string>

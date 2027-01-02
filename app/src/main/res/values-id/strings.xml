@@ -71,7 +71,6 @@
     <string name="music_scan_successfully">%1$d lagu ditemukan</string>
     <string name="no_songs_scanned">Tidak ada lagu ditemukan saat pemindaian</string>
     <string name="donate_successfully">Donasi diterima. Terima kasih atas dukungannya! Hash transaksi: %1$s</string>
-    <string name="auto_connect_vpn_on_launch">Hubungkan VPN secara otomatis saat aplikasi dibuka</string>
     <string name="check_update">Cek pembaruan</string>
     <string name="already_latest_version">Sudah versi terbaru.</string>
     <string name="donation_certificate">Sertifikat Donasi</string>

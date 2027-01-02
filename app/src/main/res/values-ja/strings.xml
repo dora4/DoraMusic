@@ -71,7 +71,6 @@
     <string name="music_scan_successfully">%1$d曲を検出しました</string>
     <string name="no_songs_scanned">曲がスキャンされませんでした</string>
     <string name="donate_successfully">寄付を受け付けました。ご支援ありがとうございます！トランザクションハッシュ：%1$s</string>
-    <string name="auto_connect_vpn_on_launch">起動時にVPN自動接続</string>
     <string name="check_update">アップデートを確認</string>
     <string name="already_latest_version">最新バージョンです。</string>
     <string name="donation_certificate">寄付証明書</string>

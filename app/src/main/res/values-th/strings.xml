@@ -71,7 +71,6 @@
     <string name="music_scan_successfully">ตรวจพบ %1$d เพลง</string>
     <string name="no_songs_scanned">ไม่พบเพลงที่สแกน</string>
     <string name="donate_successfully">ได้รับการบริจาคแล้ว ขอบคุณสำหรับการสนับสนุน! แฮชธุรกรรม: %1$s</string>
-    <string name="auto_connect_vpn_on_launch">เชื่อมต่อ VPN อัตโนมัติเมื่อเปิดแอป</string>
     <string name="check_update">ตรวจสอบการอัปเดต</string>
     <string name="already_latest_version">เป็นเวอร์ชันล่าสุดแล้ว</string>
     <string name="donation_certificate">ใบรับรองการบริจาค</string>

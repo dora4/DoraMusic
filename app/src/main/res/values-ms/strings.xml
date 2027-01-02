@@ -71,7 +71,6 @@
     <string name="music_scan_successfully">Telah mengesan %1$d lagu</string>
     <string name="no_songs_scanned">Tiada lagu diimbas</string>
     <string name="donate_successfully">Derma anda telah diterima. Terima kasih atas sokongan! Hash transaksi: %1$s</string>
-    <string name="auto_connect_vpn_on_launch">Sambung VPN Secara Automatik Semasa Buka Aplikasi</string>
     <string name="check_update">Semak Kemaskini</string>
     <string name="already_latest_version">Sudah versi terkini.</string>
     <string name="donation_certificate">Sijil Derma</string>
