@@ -71,9 +71,7 @@ android {
             // Identical to CI: STORE_PASSWORD / KEY_PASSWORD
             // 与 CI 完全一致：STORE_PASSWORD / KEY_PASSWORD
             val storePass = System.getenv("ANDROID_STORE_PASSWORD")
-                ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
             val keyPass = System.getenv("ANDROID_KEY_PASSWORD")
-                ?: storePass
             if (!storePath.isNullOrBlank() && !alias.isNullOrBlank() && !storePass.isNullOrBlank()) {
                 // CI passes an absolute path; project.file also accepts relative paths (relative to the module directory)
                 // CI 传的是绝对路径，project.file 也兼容相对路径（相对模块目录）
