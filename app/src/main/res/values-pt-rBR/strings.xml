@@ -44,6 +44,7 @@
     <string name="bass_boost">Aumento de graves</string>
     <string name="close_banner">Fechar banner</string>
     <string name="keep_alive">Manter tela ativa</string>
+    <string name="exit_playback_on_task_removed">Sair da reprodução ao fechar o aplicativo</string>
     <string name="logout">Sair</string>
     <string name="brand">Dora Music</string>
     <string name="slogan">Ouça a qualquer momento</string>

@@ -207,7 +207,8 @@
                 android:name=".media.MediaService"
                 android:exported="false"
                 android:foregroundServiceType="mediaPlayback"
-                android:label="DoraMusic Media">
+                android:label="DoraMusic Media"
+                android:stopWithTask="false">
             <intent-filter>
                 <action android:name="site.doramusic.app.service.ACTION_MEDIA_SERVICE" />
             </intent-filter>

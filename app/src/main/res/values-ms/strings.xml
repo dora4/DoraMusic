@@ -44,6 +44,7 @@
     <string name="bass_boost">Peningkatan Bass</string>
     <string name="close_banner">Tutup sepanduk</string>
     <string name="keep_alive">Pastikan skrin kekal menyala</string>
+    <string name="exit_playback_on_task_removed">Keluar daripada main balik apabila aplikasi ditutup</string>
     <string name="logout">Log Keluar</string>
     <string name="brand">Dora Music</string>
     <string name="slogan">Dengar Bila-bila Masa</string>

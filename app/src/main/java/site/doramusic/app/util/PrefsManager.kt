@@ -3,8 +3,8 @@
  * 文件：PrefsManager.kt
  * Package: site.doramusic.app.util
  * 包名：site.doramusic.app.util
- * Responsibility: Central SharedPreferences manager: reads and writes cold-start instant play, auto VPN, shake-to-skip, dark mode, bass boost, file filter thresholds, equalizer preset and decibels, banner switch, keep-awake and skin color.
- * 职责：SharedPreferences 集中管理：读写冷启动秒播/自动连 VPN、摇一摇切歌、深色模式、低音增强、文件过滤阈值、均衡器预设与分贝、Banner 开关、常亮与皮肤颜色等偏好。
+ * Responsibility: Central SharedPreferences manager: reads and writes cold-start instant play, auto VPN, shake-to-skip, dark mode, bass boost, file filter thresholds, equalizer preset and decibels, banner switch, keep-awake, exit playback on task removal and skin color.
+ * 职责：SharedPreferences 集中管理：读写冷启动秒播/自动连 VPN、摇一摇切歌、深色模式、低音增强、文件过滤阈值、均衡器预设与分贝、Banner 开关、常亮、划掉任务时退出播放与皮肤颜色等偏好。
  * Role: Data access / persistence
  * 角色：数据访问与持久化
  * Comments: English is the primary comment language; every English comment line is followed by its Simplified Chinese translation.
@@ -202,6 +202,38 @@ class PrefsManager(val context: Context) {
      */
     fun isKeepScreenOnEnabled(): Boolean {
         return SPUtils.readBoolean(context, PREFS_KEEP_ON, false)
+    }
+
+    /**
+     * Checks whether playback should exit when the user kills the app from the recent tasks list.
+     * 判断划掉任务（杀进程）时是否退出音乐播放。
+     * Defaults to false so the service keeps playing in the background.
+     * 默认值为 false，即默认不退出进程、继续播放。
+     * Notes:
+     * 说明：
+     * - Reads or writes persisted preferences.
+     * - 读写本地持久化偏好设置。
+     * @return true when exiting playback on task removal is enabled
+     * @return 启用杀进程时退出播放时为 true
+     */
+    fun isExitPlaybackOnTaskRemoved(): Boolean {
+        return SPUtils.readBoolean(context, PREFS_EXIT_PLAYBACK_ON_TASK_REMOVED, false)
+    }
+
+    /**
+     * Saves the exit-playback-on-task-removal switch.
+     * 保存杀进程时退出播放开关。
+     * Notes:
+     * 说明：
+     * - Reads or writes persisted preferences.
+     * - 读写本地持久化偏好设置。
+     * @param flag boolean flag
+     * @param flag 布尔标志
+     */
+    fun saveExitPlaybackOnTaskRemoved(flag: Boolean) {
+        // Reads or writes user preferences for persistence
+        // 读写用户偏好设置以持久化配置
+        SPUtils.writeBoolean(context, PREFS_EXIT_PLAYBACK_ON_TASK_REMOVED, flag)
     }
 
     /**
@@ -504,6 +536,12 @@ class PrefsManager(val context: Context) {
          * 保持主界面不息屏开关。
          */
         const val PREFS_KEEP_ON = "prefs_keep_on"
+
+        /**
+         * Exit playback when the user kills the app from the recent tasks list. Defaults to false.
+         * 划掉任务（杀进程）时退出音乐播放。默认值为 false。
+         */
+        const val PREFS_EXIT_PLAYBACK_ON_TASK_REMOVED = "prefs_exit_playback_on_task_removed"
 
         /**
          * Custom color used when the skin type is 0.

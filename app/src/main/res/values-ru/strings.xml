@@ -44,6 +44,7 @@
     <string name="bass_boost">Усиление баса</string>
     <string name="close_banner">Закрыть баннер</string>
     <string name="keep_alive">Не отключать экран</string>
+    <string name="exit_playback_on_task_removed">Выходить из воспроизведения при закрытии приложения</string>
     <string name="logout">Выйти</string>
     <string name="brand">Dora Music</string>
     <string name="slogan">Слушай в любое время</string>

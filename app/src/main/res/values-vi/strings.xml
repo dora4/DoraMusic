@@ -44,6 +44,7 @@
     <string name="bass_boost">Tăng cường âm trầm</string>
     <string name="close_banner">Đóng biểu ngữ</string>
     <string name="keep_alive">Giữ màn hình sáng</string>
+    <string name="exit_playback_on_task_removed">Thoát phát nhạc khi đóng ứng dụng</string>
     <string name="logout">Đăng xuất</string>
     <string name="brand">Dora Music</string>
     <string name="slogan">Nghe mọi lúc</string>
