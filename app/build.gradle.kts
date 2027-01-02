@@ -16,6 +16,7 @@ android {
     defaultConfig {
         applicationId = "site.doramusic.app"
         minSdk = 24
+        targetSdk = 36
         versionCode = code
         versionName = version
         buildFeatures {
