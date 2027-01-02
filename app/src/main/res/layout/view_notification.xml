@@ -29,15 +29,18 @@
             style="@style/AppTheme.Text.NotificationTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fadingEdge="horizontal"
-            android:fadingEdgeLength="8dp"
+            android:ellipsize="marquee"
             android:focusable="true"
             android:focusableInTouchMode="true"
+            android:marqueeRepeatLimit="marquee_forever"
+            android:scrollHorizontally="true"
             android:singleLine="true"
             android:layout_marginEnd="5dp"
             android:text=""
-            tools:text="歌曲名" />
+            tools:text="歌曲名">
+
+            <requestFocus />
+        </TextView>
 
         <TextView
             android:id="@+id/tv_nc_text"
@@ -46,9 +49,11 @@
             android:layout_height="wrap_content"
             android:layout_below="@+id/tv_nc_title"
             android:layout_marginTop="5dp"
-            android:ellipsize="end"
-            android:fadingEdge="horizontal"
-            android:fadingEdgeLength="8dp"
+            android:ellipsize="marquee"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:marqueeRepeatLimit="marquee_forever"
+            android:scrollHorizontally="true"
             android:singleLine="true"
             android:layout_marginEnd="5dp"
             android:text=""

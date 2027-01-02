@@ -258,7 +258,7 @@ No. 9–12　2,8 %\n
 No. 5–8　3,2 %\n
 No. 1–4　3,5 %\n
 \n
-Cet album compte 54 cartes au total. Chaque tirage coûte 10 points, avec une probabilité globale de 51,6 %.\n
+Cet album compte 54 cartes au total. Chaque tirage coûte 10 points.\n
 Remarque : La probabilité diminue à mesure que le numéro de carte augmente. La carte No. 54 (la dernière, en bas à droite) est la plus difficile à obtenir et la No. 1 la plus facile. Les tirages sont indépendants ; vous pouvez obtenir à nouveau des cartes déjà possédées.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Ma mise : %1$s %2$d point</item>

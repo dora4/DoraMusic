@@ -271,7 +271,7 @@ No. 9–12　2.8%\n
 No. 5–8　3.2%\n
 No. 1–4　3.5%\n
 \n
-This gallery has 54 cards in total. Each draw costs 10 points, with an overall probability of 51.6%.\n
+This gallery has 54 cards in total. Each draw costs 10 points.\n
 Note: The drop rate decreases as the card number increases, so No. 54 (the last card at the bottom right) is the hardest to obtain and No. 1 the easiest. Draws use independent probability and do not affect each other; cards you already own may be drawn again.</string>
     <plurals name="my_bet_format">
         <item quantity="one">My choice: %1$s %2$d point</item>

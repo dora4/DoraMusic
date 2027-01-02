@@ -258,7 +258,7 @@ No. 9–12　2,8 %\n
 No. 5–8　3,2 %\n
 No. 1–4　3,5 %\n
 \n
-Esta colección tiene 54 cartas en total. Cada tirada cuesta 10 puntos y la probabilidad global es del 51,6 %.\n
+Esta colección tiene 54 cartas en total. Cada tirada cuesta 10 puntos.\n
 Aviso: La probabilidad disminuye a medida que aumenta el número de carta, por lo que la No. 54 (la última, abajo a la derecha) es la más difícil de obtener y la No. 1 la más fácil. Cada tirada es independiente; puedes obtener de nuevo cartas que ya tienes.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Mi apuesta: %1$s %2$d punto</item>
