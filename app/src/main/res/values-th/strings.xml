@@ -44,6 +44,7 @@
     <string name="bass_boost">เพิ่มเสียงเบส</string>
     <string name="close_banner">ปิดแบนเนอร์</string>
     <string name="keep_alive">รักษาหน้าจอให้ติดอยู่</string>
+    <string name="exit_playback_on_task_removed">ออกจากการเล่นเพลงเมื่อปิดแอป</string>
     <string name="logout">ออกจากระบบ</string>
     <string name="brand">Dora Music</string>
     <string name="slogan">ฟังได้ทุกเวลา</string>

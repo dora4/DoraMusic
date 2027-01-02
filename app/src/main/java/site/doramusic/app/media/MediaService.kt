@@ -210,6 +210,54 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
     }
 
     /**
+     * Callback for task removal (user swipes the app away from recents / kills the app).
+     * 任务被移除时的回调（用户从最近任务划掉应用/杀进程）。
+     * Notes:
+     * 说明：
+     * - Reads the exit-playback switch: when off (default) the service keeps playing in the background,
+     *   读取退出播放开关：关闭时（默认）服务继续在后台播放，
+     * - when on, playback is stopped, the notification is removed and the process exits.
+     *   开启时则停止播放、移除通知并退出进程。
+     * @param rootIntent root intent passed by the system
+     * @param rootIntent 系统传入的根 Intent
+     * @return the resulting fun
+     * @return 返回函数
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val prefs = prefsManager ?: PrefsManager(applicationContext)
+        if (prefs.isExitPlaybackOnTaskRemoved()) {
+            LogUtils.i("MediaService: task removed, exit playback is enabled")
+            // Stop pending callbacks (for example a delayed shake-to-skip)
+            // 停止待执行回调（例如延迟的摇一摇切歌）
+            handler.removeCallbacksAndMessages(null)
+            try {
+                // Stop audio before tearing the service down
+                // 在销毁服务前先停止音频
+                mc.stop()
+            } catch (e: Exception) {
+                // Player may be uninitialized: exit() in onDestroy will still release it
+                // 播放器可能尚未初始化：onDestroy 里的 exit() 仍会释放它
+                LogUtils.e("MediaService", "stop playback on task removal failed", e)
+            }
+            // Drop the foreground notification
+            // 移除前台通知
+            cancelNotification()
+            // Release the binding and stop the service so onDestroy frees player resources
+            // 解除绑定并停止服务，使 onDestroy 释放播放器资源
+            MediaManager.disconnectMediaService(applicationContext)
+            stopSelf()
+            // Finish the process so killing the task really exits the app
+            // 结束进程，使杀进程时应用真正退出
+            android.os.Process.killProcess(android.os.Process.myPid())
+        } else {
+            // Default: keep the service and playback alive after the task is removed
+            // 默认：任务被移除后保留服务与播放
+            LogUtils.i("MediaService: task removed, keep playing in background")
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
+    /**
      * Callback for destroy.
      * 销毁的回调。
      * Notes:

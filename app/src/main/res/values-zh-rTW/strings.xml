@@ -44,6 +44,7 @@
     <string name="bass_boost">重低音</string>
     <string name="close_banner">關閉橫幅</string>
     <string name="keep_alive">保持主畫面不熄屏</string>
+    <string name="exit_playback_on_task_removed">結束應用程式時退出播放</string>
     <string name="logout">登出</string>
     <string name="brand">朵拉音樂</string>
     <string name="slogan">想聽就聽</string>

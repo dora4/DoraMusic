@@ -44,6 +44,7 @@
     <string name="bass_boost">Bass Boost</string>
     <string name="close_banner">Close banner</string>
     <string name="keep_alive">Keep screen on</string>
+    <string name="exit_playback_on_task_removed">Exit playback when app is killed</string>
     <string name="logout">Logout</string>
     <string name="brand">Dora Music</string>
     <string name="slogan">Listen Anytime</string>

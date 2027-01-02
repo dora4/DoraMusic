@@ -44,6 +44,7 @@
     <string name="bass_boost">バスブースト</string>
     <string name="close_banner">バナーを閉じる</string>
     <string name="keep_alive">画面をオンのままにする</string>
+    <string name="exit_playback_on_task_removed">앱 종료 시 재생 종료</string>
     <string name="logout">ログアウト</string>
     <string name="brand">Dora Music</string>
     <string name="slogan">いつでも音楽を</string>
