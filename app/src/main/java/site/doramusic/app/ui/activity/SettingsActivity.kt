@@ -127,7 +127,6 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
         val skinThemeColor = ThemeSelector.getThemeColor(this)
         binding.tbSettingsAutoPlay.checkedColor = skinThemeColor
         binding.tbSettingsExitPlaybackOnTaskRemoved.checkedColor = skinThemeColor
-        binding.tbSettingsAutoConnectVpn.checkedColor = skinThemeColor
         binding.tbSettingsShake.checkedColor = skinThemeColor
         binding.tbSettingsDarkMode.checkedColor = skinThemeColor
         binding.tbSettingsBassBoost.checkedColor = skinThemeColor
@@ -135,7 +134,6 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
         binding.tbSettingsKeepAlive.checkedColor = skinThemeColor
         binding.tbSettingsAutoPlay.isChecked = prefsManager.isColdLaunchAutoPlay()
         binding.tbSettingsExitPlaybackOnTaskRemoved.isChecked = prefsManager.isExitPlaybackOnTaskRemoved()
-        binding.tbSettingsAutoConnectVpn.isChecked = prefsManager.isColdLaunchAutoConnectVPN()
         binding.tbSettingsShake.isChecked = prefsManager.getShakeToChangeMusic()
         binding.tbSettingsDarkMode.isChecked = prefsManager.getDarkMode()
         binding.tbSettingsBassBoost.isChecked = prefsManager.getBassBoost()
@@ -178,17 +176,6 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                 }
                 binding.tbSettingsExitPlaybackOnTaskRemoved.isChecked = isChecked
                 prefsManager.saveExitPlaybackOnTaskRemoved(isChecked)
-            }
-        })
-        binding.tbSettingsAutoConnectVpn.setOnCheckedChangeListener(object : DoraToggleButton.OnCheckedChangeListener {
-            override fun onCheckedChanged(view: DoraToggleButton?, isChecked: Boolean) {
-                if (isChecked) {
-                    spmSelectContent("打开自动连接VPN开关")
-                } else {
-                    spmSelectContent("关闭自动连接VPN开关")
-                }
-                binding.tbSettingsAutoConnectVpn.isChecked = isChecked
-                prefsManager.saveColdLaunchAutoConnectVpnPreference(isChecked)
             }
         })
         binding.tbSettingsShake.setOnCheckedChangeListener(object : DoraToggleButton.OnCheckedChangeListener {
@@ -307,11 +294,6 @@ class SettingsActivity : BaseSkinActivity<ActivitySettingsBinding>(), AppConfig,
                 val isChecked = mBinding.tbSettingsExitPlaybackOnTaskRemoved.isChecked
                 mBinding.tbSettingsExitPlaybackOnTaskRemoved.isChecked = !isChecked
                 prefsManager.saveExitPlaybackOnTaskRemoved(!isChecked)
-            }
-            R.id.rl_settings_auto_connect_vpn -> {
-                val isChecked = mBinding.tbSettingsAutoConnectVpn.isChecked
-                mBinding.tbSettingsAutoConnectVpn.isChecked = !isChecked
-                prefsManager.saveColdLaunchAutoConnectVpnPreference(!isChecked)
             }
             R.id.rl_settings_shake -> {
                 val isChecked = mBinding.tbSettingsShake.isChecked

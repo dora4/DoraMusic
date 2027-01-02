@@ -163,22 +163,6 @@ interface AppConfig {
             "ws://dorachat.com:9696/api/ws/chat?partitionId=${Uri.encode(PRODUCT_NAME)}"
 
         /**
-         * dora fund access key: immutable constant; initialized to "vs42INhGWDnq".
-         * Dora fund access 键：不可变常量；初始值为 "vs42INhGWDnq"。
-         */
-        // api key (unused)
-        // api key（没有使用到）
-        const val DORA_FUND_ACCESS_KEY = "vs42INhGWDnq"
-
-        /**
-         * dora fund secret key: immutable constant; initialized to "".
-         * Dora fund 密钥键：不可变常量；初始值为 ""。
-         */
-        // api secret (unused)
-        // api secret（没有使用到）
-        const val DORA_FUND_SECRET_KEY = ""
-
-        /**
          * discord group invite code: immutable constant; initialized to "HUx8dDSZaP".
          * discord group invite 代码：不可变常量；初始值为 "HUx8dDSZaP"。
          */

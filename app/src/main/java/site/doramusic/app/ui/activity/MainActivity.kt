@@ -16,7 +16,6 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -50,7 +49,6 @@ import dora.pay.DoraFund
 import dora.util.ApkUtils
 import dora.util.IntentUtils
 import dora.util.LogUtils
-import dora.util.NetUtils
 import dora.util.PermissionHelper
 import dora.util.RxBus
 import dora.util.StatusBarUtils
@@ -60,8 +58,6 @@ import dora.widget.DoraDoubleButtonDialog
 import dora.widget.DoraLoadingDialog
 import dora.widget.DoraSingleButtonDialog
 import io.reactivex.android.schedulers.AndroidSchedulers
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import site.doramusic.app.BuildConfig
 import site.doramusic.app.R
 import site.doramusic.app.achievement.AchievementUnlockPresenter
@@ -73,8 +69,6 @@ import site.doramusic.app.chat.ReqJoinChannel
 import site.doramusic.app.ui.OnBackListener
 import site.doramusic.app.conf.ARoutePath
 import site.doramusic.app.conf.AppConfig
-import site.doramusic.app.conf.AppConfig.Companion.DORA_FUND_ACCESS_KEY
-import site.doramusic.app.conf.AppConfig.Companion.DORA_FUND_SECRET_KEY
 import site.doramusic.app.conf.AppConfig.Companion.EXTRA_ERC20
 import site.doramusic.app.conf.AppConfig.Companion.PRODUCT_NAME
 import site.doramusic.app.databinding.ActivityMainBinding
@@ -224,18 +218,12 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
     /**
      * Companion object — UI screen (Activity).
      * 伴生对象 — 界面（Activity）。
-     * Main screen: initializes the main UI and sidebar, imports external audio Uris, checks for updates, handles VPN permission and auto check-in, implements double-back-to-exit and skin refresh.
-     * 应用主界面：初始化主 UI 与侧边栏、处理外部音频 Uri 导入、版本检查、VPN 权限与自动签到、返回键双击退出及换肤刷新。
-     * Main members: REQUEST_VPN_PERMISSION, EVENT_TYPE_SCAN_PROMPT, EVENT_TYPE_SIGN_OUT, EVENT_TYPE_SHOW_UPDATE_INFO.
+     * Main screen: initializes the main UI and sidebar, imports external audio Uris, checks for updates and auto check-in, implements double-back-to-exit and skin refresh.
+     * 应用主界面：初始化主 UI 与侧边栏、处理外部音频 Uri 导入、版本检查与自动签到、返回键双击退出及换肤刷新。
+     * Main members: EVENT_TYPE_SCAN_PROMPT, EVENT_TYPE_SIGN_OUT, EVENT_TYPE_SHOW_UPDATE_INFO.
      * 主要成员：REQUEST_VPN_PERMISSION、EVENT_TYPE_SCAN_PROMPT、EVENT_TYPE_SIGN_OUT、EVENT_TYPE_SHOW_UPDATE_INFO。
      */
     companion object {
-
-        /**
-         * request VPN permission: immutable constant; initialized to 1.
-         * 请求 VPN permission：不可变常量；初始值为 1。
-         */
-        const val REQUEST_VPN_PERMISSION = 1
 
         /**
          * event type scan prompt: immutable constant; initialized to "scan_prompt".
@@ -254,54 +242,6 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
          * 事件类型显示更新信息：不可变常量；初始值为 "show_update_info"。
          */
         const val EVENT_TYPE_SHOW_UPDATE_INFO = "show_update_info"
-    }
-
-    /**
-     * Callback for activity result.
-     * 页面结果的回调。
-     * Notes:
-     * 说明：
-     * - Runs through coroutines/dispatchers to stay off the main thread.
-     * - 通过协程/调度器执行，避免占用主线程。
-     * - Starts asynchronous coroutine work.
-     * - 启动协程异步任务。
-     * - Talks to the system or other components via Intent or broadcast.
-     * - 通过 Intent 或广播与系统及其他组件通信。
-     * @param requestCode request code (Int)
-     * @param requestCode 请求代码（Int）
-     * @param resultCode result code (Int)
-     * @param resultCode 结果代码（Int）
-     * @param data payload data
-     * @param data 载荷数据
-     * @return the resulting fun
-     * @return 返回函数
-     */
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == RESULT_OK) {
-            if (requestCode == REQUEST_VPN_PERMISSION) {
-                // Launch inside lifecycleScope so the job is cancelled with the Activity
-                // 在 lifecycleScope 中启动，随 Activity 一起取消
-                lifecycleScope.launch(Dispatchers.IO) {
-                    DoraFund.connectVPN(this@MainActivity, DORA_FUND_ACCESS_KEY,
-                        DORA_FUND_SECRET_KEY)
-                }
-            }
-        }
-    }
-
-    /**
-     * Callback for save instance state.
-     * 保存实例状态的回调。
-     * @param outState out state (Bundle)
-     * @param outState 退出状态（Bundle）
-     * @return the resulting fun
-     * @return 返回函数
-     */
-    override fun onSaveInstanceState(outState: Bundle) {
-        // Let the framework save the view hierarchy and fragment state
-        // 交给框架保存视图层级与 Fragment 状态
-        super.onSaveInstanceState(outState)
     }
 
     /**
@@ -354,21 +294,6 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
             // Keep the main screen awake
             // 保持主界面不息屏
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
-        if (prefsManager.isColdLaunchAutoConnectVPN() && NetUtils.checkNetworkAvailable(this)) {
-            if (!PermissionHelper.hasStoragePermission(this)) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    startActivity(IntentUtils.getRequestStoragePermissionIntent(packageName))
-                } else {
-                    helper.permissions(PermissionHelper.Permission.WRITE_EXTERNAL_STORAGE).request {
-                        if (it) {
-                            requestVpnPermission()
-                        }
-                    }
-                }
-            } else {
-                requestVpnPermission()
-            }
         }
     }
 
@@ -426,31 +351,6 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
                     )
                 }
             }
-        }
-    }
-
-    /**
-     * Requests VPN permission.
-     * 请求VPN permission。
-     * Notes:
-     * 说明：
-     * - Navigates to another component or binds a system service.
-     * - 跳转到其他组件或绑定系统服务。
-     * - Checks or requests Android runtime permissions.
-     * - 检查或申请 Android 运行时权限。
-     * @return the resulting fun
-     * @return 返回函数
-     */
-    private fun requestVpnPermission() {
-        val intent = VpnService.prepare(this)
-        if (intent != null) {
-            startActivityForResult(intent, REQUEST_VPN_PERMISSION)
-        } else {
-            this@MainActivity.onActivityResult(
-                REQUEST_VPN_PERMISSION,
-                RESULT_OK,
-                null
-            )
         }
     }
 

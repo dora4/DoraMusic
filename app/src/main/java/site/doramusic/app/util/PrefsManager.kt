@@ -46,23 +46,6 @@ class PrefsManager(val context: Context) {
     }
 
     /**
-     * Checks whether cold launch auto connect VPN.
-     * 判断是否冷启动启动自动连接 VPN。
-     * Notes:
-     * 说明：
-     * - Reads or writes persisted preferences.
-     * - 读写本地持久化偏好设置。
-     * @return true when cold launch auto connect VPN holds
-     * @return 当冷启动启动自动连接 VPN成立时为 true
-     */
-    fun isColdLaunchAutoConnectVPN(): Boolean {
-        return SPUtils.readBoolean(
-            context, PREFS_COLD_LAUNCH_AUTO_CONNECT_VPN,
-            false
-        )
-    }
-
-    /**
      * Returns shake change music.
      * 返回摇一摇切换歌曲。
      * Notes:
@@ -281,22 +264,6 @@ class PrefsManager(val context: Context) {
     }
 
     /**
-     * Saves cold launch auto connect VPN.
-     * 保存冷启动启动自动连接 VPN。
-     * Notes:
-     * 说明：
-     * - Reads or writes persisted preferences.
-     * - 读写本地持久化偏好设置。
-     * @param flag boolean flag
-     * @param flag 布尔标志
-     */
-    fun saveColdLaunchAutoConnectVpnPreference(flag: Boolean) {
-        // Reads or writes user preferences for persistence
-        // 读写用户偏好设置以持久化配置
-        SPUtils.writeBoolean(context, PREFS_COLD_LAUNCH_AUTO_CONNECT_VPN, flag)
-    }
-
-    /**
      * Saves shake change music.
      * 保存摇一摇切换歌曲。
      * Notes:
@@ -488,12 +455,6 @@ class PrefsManager(val context: Context) {
          * 启用冷启动自动播放歌曲。
          */
         const val PREFS_COLD_LAUNCH_AUTO_PLAY = "prefs_auto_play"
-
-        /**
-         * Enable automatic VPN connection on cold start.
-         * 启用冷启动自动连接VPN。
-         */
-        const val PREFS_COLD_LAUNCH_AUTO_CONNECT_VPN = "prefs_auto_vpn"
 
         /**
          * Enable shake-to-skip songs.

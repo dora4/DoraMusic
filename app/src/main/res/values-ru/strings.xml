@@ -71,7 +71,6 @@
     <string name="music_scan_successfully">Найдено %1$d песен</string>
     <string name="no_songs_scanned">Песни не найдены при сканировании</string>
     <string name="donate_successfully">Пожертвование получено. Спасибо за поддержку! Хеш транзакции: %1$s</string>
-    <string name="auto_connect_vpn_on_launch">Автоматическое подключение VPN при запуске</string>
     <string name="check_update">Проверить обновления</string>
     <string name="already_latest_version">Установлена последняя версия.</string>
     <string name="donation_certificate">Сертификат пожертвования</string>

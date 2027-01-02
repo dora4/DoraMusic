@@ -71,7 +71,6 @@
     <string name="music_scan_successfully">已辨識%1$d首歌曲</string>
     <string name="no_songs_scanned">未掃描到歌曲</string>
     <string name="donate_successfully">我們已收到您的捐贈，感謝您的支援！交易雜湊：%1$s</string>
-    <string name="auto_connect_vpn_on_launch">啟動時自動連線VPN</string>
     <string name="check_update">檢查更新</string>
     <string name="already_latest_version">已是最新版本</string>
     <string name="donation_certificate">贊助者的感謝信</string>

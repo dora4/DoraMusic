@@ -123,45 +123,6 @@
                     android:background="@color/colorPanelBg" />
 
                 <RelativeLayout
-                    android:id="@+id/rl_settings_auto_connect_vpn"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/selector_item_common"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:onClick="@{v}"
-                    android:padding="5dp"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
-                        android:layout_marginStart="10dp"
-                        android:text="@string/auto_connect_vpn_on_launch"
-                        android:textColor="@color/colorTextPrimary"
-                        android:textSize="@dimen/setting_normal_text_size" />
-
-                    <dora.widget.DoraToggleButton
-                        android:id="@+id/tb_settings_auto_connect_vpn"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:scaleX="0.6"
-                        android:scaleY="0.6"
-                        app:dview_checkedColor="@color/skin_theme_color"
-                        app:dview_showIndicator="false"
-                        tools:ignore="RelativeOverlap" />
-                </RelativeLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1px"
-                    android:background="@color/colorPanelBg"
-                    android:visibility="gone" />
-
-                <RelativeLayout
                     android:id="@+id/rl_settings_shake"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
