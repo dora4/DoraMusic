@@ -1334,20 +1334,29 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(), AppConfig,
      */
     override fun onConnectCompletion(service: IMediaService) {
         applyEqualizerSettings()
-        // Returning from background may recreate this page while the service still holds an active playback session.
-        // 从后台恢复时页面可能被重建，而服务仍持有正在进行的播放会话。
-        // In that case restore the UI from the service state instead of loading the last song again, which would
-        // 这种情况下应从服务状态恢复界面，而不是重新加载上次的歌曲，否则会
-        // drop the queued PlayMusicEvent before this page subscribed and wipe the queue by reloading a one-song playlist.
-        // 在本页面完成订阅前丢弃 PlayMusicEvent，并通过只含一首歌的播放列表清空原队列。
         val curMusic = MediaManager.curMusic
         val playState = MediaManager.getPlayState()
-        if (curMusic != null && playState != AppConfig.MPS_NO_FILE && playState != AppConfig.MPS_INVALID) {
-            // Reuse the regular state update path so the bottom bar, player page, timer and notification all sync
-            // 复用常规状态刷新路径，使底部条、播放页、计时器与通知栏保持一致
+        val autoPlay = PrefsManager(requireContext()).isColdLaunchAutoPlay()
+        if (curMusic != null &&
+            playState != AppConfig.MPS_NO_FILE &&
+            playState != AppConfig.MPS_INVALID
+        ) {
+            // Restore the existing playback session and synchronize the UI
+            // 恢复现有播放会话并同步界面
             onPlayMusic(playState, MediaManager.pendingProgress())
+            // Resume or start playback only when auto-play is enabled
+            // 仅在开启自动播放时恢复或启动播放
+            if (autoPlay && playState != AppConfig.MPS_PLAYING) {
+                if (playState == AppConfig.MPS_PAUSE) {
+                    MediaManager.resume()
+                } else {
+                    MediaManager.playById(curMusic.songId)
+                }
+            }
             return
         }
+        // No valid playback session: load the last played song
+        // 没有有效播放会话：加载上次播放的歌曲
         bottomBar.initData()
     }
 
