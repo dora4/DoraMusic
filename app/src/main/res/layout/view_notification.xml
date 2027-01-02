@@ -24,46 +24,67 @@
         android:layout_centerVertical="true"
         android:layout_toEndOf="@+id/iv_nc_album">
 
-        <TextView
-            android:id="@+id/tv_nc_title"
-            style="@style/AppTheme.Text.NotificationTitle"
+        <FrameLayout
+            android:id="@+id/fl_nc_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="marquee"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:marqueeRepeatLimit="marquee_forever"
-            android:scrollHorizontally="true"
-            android:singleLine="true"
-            android:layout_marginEnd="5dp"
-            android:text=""
-            tools:text="歌曲名">
+            android:layout_marginEnd="5dp">
 
-            <requestFocus />
-        </TextView>
+            <TextView
+                android:id="@+id/tv_nc_title"
+                style="@style/AppTheme.Text.NotificationTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text=""
+                tools:text="歌曲名" />
 
-        <TextView
-            android:id="@+id/tv_nc_text"
-            style="@style/AppTheme.Text.NotificationText"
+            <ViewFlipper
+                android:id="@+id/vf_nc_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateFirstView="false"
+                android:autoStart="true"
+                android:flipInterval="5000"
+                android:inAnimation="@anim/notification_marquee_in"
+                android:outAnimation="@anim/notification_marquee_out" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/fl_nc_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/tv_nc_title"
+            android:layout_below="@+id/fl_nc_title"
             android:layout_marginTop="5dp"
-            android:ellipsize="marquee"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:marqueeRepeatLimit="marquee_forever"
-            android:scrollHorizontally="true"
-            android:singleLine="true"
-            android:layout_marginEnd="5dp"
-            android:text=""
-            tools:text="歌手名" />
+            android:layout_marginEnd="5dp">
+
+            <TextView
+                android:id="@+id/tv_nc_text"
+                style="@style/AppTheme.Text.NotificationText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text=""
+                tools:text="歌手名" />
+
+            <ViewFlipper
+                android:id="@+id/vf_nc_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateFirstView="false"
+                android:autoStart="true"
+                android:flipInterval="5000"
+                android:inAnimation="@anim/notification_marquee_in"
+                android:outAnimation="@anim/notification_marquee_out" />
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/ll_nc_control"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/tv_nc_text"
+            android:layout_below="@+id/fl_nc_text"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="10dp"
             android:baselineAligned="false">
