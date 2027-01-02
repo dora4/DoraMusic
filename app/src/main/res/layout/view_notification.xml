@@ -47,8 +47,8 @@
                 android:animateFirstView="false"
                 android:autoStart="true"
                 android:flipInterval="5000"
-                android:inAnimation="@anim/notification_marquee_in"
-                android:outAnimation="@anim/notification_marquee_out" />
+                android:inAnimation="@anim/anim_notification_marquee_in"
+                android:outAnimation="@anim/anim_notification_marquee_out" />
         </FrameLayout>
 
         <FrameLayout
@@ -76,8 +76,8 @@
                 android:animateFirstView="false"
                 android:autoStart="true"
                 android:flipInterval="5000"
-                android:inAnimation="@anim/notification_marquee_in"
-                android:outAnimation="@anim/notification_marquee_out" />
+                android:inAnimation="@anim/anim_notification_marquee_in"
+                android:outAnimation="@anim/anim_notification_marquee_out" />
         </FrameLayout>
 
         <LinearLayout
