@@ -299,7 +299,9 @@ class MainActivity : BaseSkinActivity<ActivityMainBinding>(), IMenuDrawer, IBack
      * @return 返回函数
      */
     override fun onSaveInstanceState(outState: Bundle) {
-//        super.onSaveInstanceState(outState)
+        // Let the framework save the view hierarchy and fragment state
+        // 交给框架保存视图层级与 Fragment 状态
+        super.onSaveInstanceState(outState)
     }
 
     /**
