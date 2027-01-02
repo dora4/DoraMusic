@@ -258,7 +258,7 @@ No. 9–12　2,8%\n
 No. 5–8　3,2%\n
 No. 1–4　3,5%\n
 \n
-Bộ sưu tập này có tổng cộng 54 lá. Mỗi lần rút tốn 10 điểm, tỷ lệ tổng hợp là 51,6%.\n
+Bộ sưu tập này có tổng cộng 54 lá. Mỗi lần rút tốn 10 điểm.\n
 Lưu ý: Tỷ lệ giảm dần khi số thẻ tăng, nên No. 54 (lá cuối cùng ở góc dưới bên phải) là khó nhận nhất và No. 1 là dễ nhất. Mỗi lần rút là độc lập, không ảnh hưởng lẫn nhau; những lá thẻ bạn đã có vẫn có thể rút trúng lại.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Lựa chọn của tôi: %1$s %2$d điểm</item>

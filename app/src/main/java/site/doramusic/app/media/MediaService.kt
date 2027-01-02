@@ -895,7 +895,6 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
         val channelId = APP_PACKAGE_NAME
         val channelName = APP_NAME
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Create the notification channel
             // 创建通知频道
@@ -911,7 +910,6 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
             }
             notificationManager.createNotificationChannel(channel)
         }
-
         // Create RemoteViews
         // 创建 RemoteViews
         remoteViews = RemoteViews(packageName, R.layout.view_notification).apply {
@@ -922,6 +920,17 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
             }
             setTextViewText(R.id.tv_nc_title, title)
             setTextViewText(R.id.tv_nc_text, name)
+            // Keep both text lines focusable so the built-in marquee runs once a line is focused.
+            // 让两行文字都可聚焦，使文字获得焦点后内置跑马灯即可滚动。
+            setBoolean(R.id.tv_nc_title, "setFocusable", true)
+            setBoolean(R.id.tv_nc_title, "setFocusableInTouchMode", true)
+            setBoolean(R.id.tv_nc_text, "setFocusable", true)
+            setBoolean(R.id.tv_nc_text, "setFocusableInTouchMode", true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                // Restore the focus to the title line when the notification view regains focus (Android 8.0+).
+                // 在 Android 8.0+ 上通知视图重新获得焦点时，把焦点恢复到标题行。
+                setBoolean(R.id.tv_nc_title, "setFocusedByDefault", true)
+            }
             setImageViewResource(
                 R.id.iv_nc_pause_resume,
                 if (mc.isPlaying) R.drawable.ic_notification_pause else R.drawable.ic_notification_play
@@ -931,7 +940,6 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
                 if (mc.curMusic?.favorite == 1) R.drawable.ic_favorite_checked else R.drawable.ic_favorite_unchecked
             )
         }
-
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(AppConfig.LAUNCH_FROM_NOTIFICATION, true)
@@ -941,7 +949,6 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_IMMUTABLE
             else PendingIntent.FLAG_UPDATE_CURRENT
         )
-
         val pauseResumeIntent = Intent(ACTION_PAUSE_RESUME).apply {
             component = ComponentName(packageName, MusicPlayReceiver::class.java.name)
             putExtra(NOTIFICATION_TITLE, title)
@@ -950,25 +957,21 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
         }
         val pauseResumePIntent = createPendingIntentForPlayback(this, 1, pauseResumeIntent)
         remoteViews?.setOnClickPendingIntent(R.id.fl_nc_pause_resume, pauseResumePIntent)
-
         val prevIntent = Intent(ACTION_PREV).apply {
             component = ComponentName(packageName, MusicPlayReceiver::class.java.name)
         }
         val prevPIntent = createPendingIntentForPlayback(this, 2, prevIntent)
         remoteViews?.setOnClickPendingIntent(R.id.fl_nc_previous, prevPIntent)
-
         val nextIntent = Intent(ACTION_NEXT).apply {
             component = ComponentName(packageName, MusicPlayReceiver::class.java.name)
         }
         val nextPIntent = createPendingIntentForPlayback(this, 3, nextIntent)
         remoteViews?.setOnClickPendingIntent(R.id.fl_nc_next, nextPIntent)
-
         val favoriteIntent = Intent(ACTION_FAVORITE).apply {
             component = ComponentName(packageName, MusicPlayReceiver::class.java.name)
         }
         val favoritePIntent = createPendingIntentForPlayback(this, 4, favoriteIntent)
         remoteViews?.setOnClickPendingIntent(R.id.fl_nc_favorite, favoritePIntent)
-
         val notification = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pi)
@@ -977,7 +980,6 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
             .setCustomContentView(remoteViews)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
-
         startForeground(NOTIFICATION_ID_MUSIC, notification)
     }
 
@@ -1059,7 +1061,6 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
             }
             notificationManager?.createNotificationChannel(channel)
         }
-
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(AppConfig.LAUNCH_FROM_NOTIFICATION, true)
@@ -1091,6 +1092,7 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
      * 主要成员：NOTIFICATION_ID_MUSIC、NOTIFICATION_ID_SYS_MSG、NOTIFICATION_TITLE、NOTIFICATION_NAME。
      */
     companion object {
+
         /**
          * notification ID music: immutable constant; initialized to 0x1.
          * 通知栏 ID 歌曲：不可变常量；初始值为 0x1。
@@ -1098,6 +1100,7 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
         // music notification
         // 音乐通知
         private const val NOTIFICATION_ID_MUSIC = 0x1
+
         /**
          * notification ID sys message: immutable constant; initialized to 0x2.
          * 通知栏 ID sys 消息：不可变常量；初始值为 0x2。
@@ -1105,11 +1108,13 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
         // system message notification
         // 系统消息通知
         private const val NOTIFICATION_ID_SYS_MSG = 0x2
+
         /**
          * notification title: immutable constant; initialized to "notification_title".
          * 通知栏标题：不可变常量；初始值为 "notification_title"。
          */
         const val NOTIFICATION_TITLE = "notification_title"
+
         /**
          * notification name: immutable constant; initialized to "notification_name".
          * 通知栏名称：不可变常量；初始值为 "notification_name"。

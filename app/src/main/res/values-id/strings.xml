@@ -258,7 +258,7 @@ No. 9–12　2,8%\n
 No. 5–8　3,2%\n
 No. 1–4　3,5%\n
 \n
-Album ini berisi 54 kartu. Setiap penarikan memerlukan 10 poin dengan probabilitas keseluruhan 51,6%.\n
+Album ini berisi 54 kartu. Setiap penarikan memerlukan 10 poin.\n
 Catatan: Probabilitas menurun seiring bertambahnya nomor kartu, sehingga No. 54 (kartu terakhir di pojok kanan bawah) paling sulit didapat dan No. 1 paling mudah. Setiap penarikan bersifat independen; kartu yang sudah dimiliki dapat muncul lagi.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Taruhan saya: %1$s %2$d poin</item>

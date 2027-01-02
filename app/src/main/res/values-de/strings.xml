@@ -258,7 +258,7 @@ No. 9–12　2,8 %\n
 No. 5–8　3,2 %\n
 No. 1–4　3,5 %\n
 \n
-Dieses Album umfasst insgesamt 54 Karten. Pro Zug werden 10 Punkte abgezogen, die Gesamtwahrscheinlichkeit beträgt 51,6 %.\n
+Dieses Album umfasst insgesamt 54 Karten. Pro Zug werden 10 Punkte abgezogen.\n
 Hinweis: Die Chance sinkt mit steigender Kartennummer. Karte No. 54 (die letzte unten rechts) ist am schwersten zu erhalten, No. 1 am leichtesten. Jeder Zug ist unabhängig; bereits vorhandene Karten können erneut gezogen werden.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Meine Wette: %1$s %2$d Punkt</item>

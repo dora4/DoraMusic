@@ -258,7 +258,7 @@ No. 9–12　2,8%\n
 No. 5–8　3,2%\n
 No. 1–4　3,5%\n
 \n
-Esta coleção tem 54 cartas no total. Cada sorteio custa 10 pontos e a probabilidade total é de 51,6%.\n
+Esta coleção tem 54 cartas no total. Cada sorteio custa 10 pontos.\n
 Observação: A probabilidade diminui conforme o número da carta aumenta, por isso a No. 54 (a última, no canto inferior direito) é a mais difícil de obter e a No. 1 é a mais fácil. Cada sorteio é independente; cartas que você já possui podem aparecer novamente.</string>
     <plurals name="my_bet_format">
         <item quantity="one">Minha aposta: %1$s %2$d ponto</item>
