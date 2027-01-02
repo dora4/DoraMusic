@@ -177,6 +177,32 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
     }
 
     /**
+     * Callback for start command.
+     * 启动命令的回调。
+     * The service is started with startService (in addition to being bound) so the system delivers
+     * Service.onTaskRemoved when the user removes the task from the system navigation / recents.
+     * 服务会通过 startService 启动（同时保持绑定），这样用户从系统导航/最近任务移除任务时，
+     * 系统才会回调 Service.onTaskRemoved。
+     * Returns START_NOT_STICKY so the system never resurrects the service after the process is killed.
+     * 返回 START_NOT_STICKY，确保进程被杀后系统不会重新拉起服务。
+     * Notes:
+     * 说明：
+     * - Manages the foreground notification and service lifecycle.
+     * - 管理前台通知与服务生命周期。
+     * @param intent intent passed by the system
+     * @param intent 系统传入的 Intent
+     * @param flags additional start flags
+     * @param flags 附加启动标志
+     * @param startId unique ID of this start request
+     * @param startId 本次启动请求的唯一 ID
+     * @return START_NOT_STICKY
+     * @return 返回 START_NOT_STICKY
+     */
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        return START_NOT_STICKY
+    }
+
+    /**
      * Callback for create.
      * 创建的回调。
      * Notes:
@@ -210,14 +236,14 @@ class MediaService : Service(), ShakeDetector.OnShakeListener {
     }
 
     /**
-     * Callback for task removal (user swipes the app away from recents / kills the app).
-     * 任务被移除时的回调（用户从最近任务划掉应用/杀进程）。
+     * Callback for task removal: fired when the user removes the task from the system navigation / recents.
+     * 任务被移除时的回调：用户在系统导航栏/最近任务中移除任务时触发。
      * Notes:
      * 说明：
      * - Reads the exit-playback switch: when off (default) the service keeps playing in the background,
      *   读取退出播放开关：关闭时（默认）服务继续在后台播放，
-     * - when on, playback is stopped, the notification is removed and the process exits.
-     *   开启时则停止播放、移除通知并退出进程。
+     * - when on, playback stops immediately and the whole playback process is killed (not only the UI).
+     *   开启时则立即停止播放并杀掉整个播放进程（不只是界面）。
      * @param rootIntent root intent passed by the system
      * @param rootIntent 系统传入的根 Intent
      * @return the resulting fun

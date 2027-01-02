@@ -141,6 +141,15 @@ object MediaManager : IMediaService.Stub(), AppConfig {
         val appContext = context.applicationContext ?: context
         val intent = Intent(AppConfig.MEDIA_SERVICE)
         intent.setClass(appContext, MediaService::class.java)
+        // Start (not only bind) the service: the system only delivers Service.onTaskRemoved to a started service
+        // 必须用 startService 真正启动服务（不能只绑定）：系统只会向已启动的服务回调 onTaskRemoved
+        try {
+            appContext.startService(intent)
+        } catch (e: Exception) {
+            // The app may be in the background where background service starts are restricted
+            // 应用可能处于后台，而后台启动服务会受到系统限制
+            LogUtils.e("MediaManager", "startService for media service failed", e)
+        }
         try {
             isBound = appContext.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
         } catch (e: SecurityException) {
@@ -182,7 +191,13 @@ object MediaManager : IMediaService.Stub(), AppConfig {
             isBound = false
         }
         mediaService = null
-        appContext.stopService(Intent(AppConfig.MEDIA_SERVICE))
+        // Use an explicit intent so stopService really stops the started service
+        // 使用显式 Intent，确保 stopService 能真正停止已启动的服务
+        try {
+            appContext.stopService(Intent(appContext, MediaService::class.java))
+        } catch (e: Exception) {
+            LogUtils.e("MediaManager", "stopService for media service failed", e)
+        }
     }
 
     /**
